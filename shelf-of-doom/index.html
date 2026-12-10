@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Shelf of Doom</title>
+<meta name="claude:search" content="A retro first-person shooter in the style of 90s raycaster games, set in a Christmas workshop. Play an elf with a candy-cane blaster fighting gingerbread men, possessed teddy bears and a giant robot vacuum boss to rescue a runaway baby elf. Pixel-art walls, status bar with health and ammo, keyboard and touch controls.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, gory-but-it's-frosting 90s shooter parody
+   IDEA: a beat-up arcade cabinet in a mall at Christmas
+   PICTURE: the game screen itself, big, framed by a pine-green cabinet
+   COLOUR and TYPE: pine cabinet, candy red accent, gold; Press Start 2P + Rubik
+   LAYOUT: back link, title, cabinet screen, touch controls, key legend */
+:root{color-scheme:dark;--bg:#0d0a09;--ink:#f6eadc;--cab:#1b4d36;--cab2:#0f2f21;--red:#d4213d;--gold:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.wrap{max-width:980px;margin:0 auto;padding:clamp(14px,3vw,32px) max(4vw,10px) 40px}
+.back{font:11px "Press Start 2P",monospace;color:var(--gold);text-decoration:none;display:inline-block;padding:10px 0}
+h1{font:clamp(22px,5vw,44px)/1.1 "Press Start 2P",monospace;margin:4px 0 6px;color:var(--red);text-shadow:3px 3px 0 #000,0 0 0 var(--gold)}
+.sub{margin:0 0 16px;opacity:.8}
+.cab{background:linear-gradient(170deg,#24694a,var(--cab) 40%,var(--cab2));border-radius:18px;padding:clamp(10px,2vw,22px);box-shadow:0 18px 40px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.2)}
+.scr{position:relative;aspect-ratio:8/5;background:#000;border:6px solid #111;border-radius:8px;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none;cursor:crosshair}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:5%;background:rgba(10,4,4,.82)}
+.ov[hidden]{display:none}
+.ov h2{font:clamp(14px,3vw,28px)/1.4 "Press Start 2P",monospace;color:var(--red);margin:0;text-shadow:2px 2px 0 #000}
+.ov p{margin:0;max-width:46ch;font-size:clamp(13px,1.9vw,17px)}
+.btn{font:clamp(11px,1.6vw,14px) "Press Start 2P",monospace;background:var(--gold);color:#2a1712;border:0;border-radius:8px;padding:14px 20px;min-height:44px;cursor:pointer;box-shadow:0 4px 0 #a5791c}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.pad{display:none;justify-content:space-between;align-items:center;gap:16px;margin-top:14px;touch-action:none;user-select:none;-webkit-user-select:none}
+@media (pointer:coarse){.pad{display:flex}}
+.stick{width:130px;height:130px;border-radius:50%;background:rgba(0,0,0,.35);border:3px solid rgba(255,255,255,.25);position:relative}
+.knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--gold);box-shadow:0 4px 0 #a5791c}
+.fire{width:110px;height:110px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ff8a96,var(--red) 60%,#7a0a1c);font:13px "Press Start 2P",monospace;color:#fff;box-shadow:0 6px 0 #4a0510}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px 24px;margin:20px 0 0;padding:0;list-style:none;font-size:15px}
+.keys b{color:var(--gold);font-weight:800}
+</style>
+<div class="wrap">
+<a class="back" href="../">← ARCADE</a>
+<h1>SHELF OF DOOM</h1>
+<p class="sub">Logan is missing. The workshop has turned on you. Ellie has a candy-cane blaster and nothing left to lose.</p>
+<div class="cab"><div class="scr">
+ <canvas id="c" width="320" height="200" aria-label="Game screen"></canvas>
+ <div class="ov" id="start"><h2>SHELF OF DOOM</h2><p>Clear the workshop. Unplug the Roomba King. Find Logan.</p><button class="btn" id="go">START</button><p style="font-size:13px;opacity:.7">Click the screen to aim with the mouse. Esc to release.</p></div>
+ <div class="ov" id="dead" hidden><h2>YOU HAVE BEEN PUT BACK ON THE SHELF</h2><p id="dmsg"></p><button class="btn" id="again">TRY AGAIN</button></div>
+ <div class="ov" id="won" hidden><h2>LOGAN FOUND</h2><p>He is covered in frosting and refuses to explain. He is grounded until New Year's.</p><p id="wstat"></p><button class="btn" id="again2">PLAY AGAIN</button></div>
+</div>
+<div class="pad"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><button class="fire" id="fire">FIRE</button></div>
+</div>
+<ul class="keys">
+ <li><b>W A S D / arrows</b><br>Move and turn</li>
+ <li><b>Mouse or Q / E</b><br>Aim and strafe</li>
+ <li><b>Space or click</b><br>Fire the candy cane</li>
+ <li><b>Cocoa</b> heals. <b>Candy canes</b> are ammo.</li>
+</ul>
+</div>
+<script>
+{
+const C=document.getElementById('c'),x=C.getContext('2d'),$=id=>document.getElementById(id);
+const W=320,H=200,VH=168,img=x.createImageData(W,VH),buf=new Uint32Array(img.data.buffer),zb=new Float32Array(W);
+const hx=h=>{const n=parseInt(h.slice(1),16);return(0xff000000|((n&255)<<16)|(n&0xff00)|(n>>16))>>>0};
+const dark=c=>(0xff000000|((c>>>1)&0x7f7f7f))>>>0;
+let ac=null;const beep=(f,d,t='square',v=.05)=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}};
+// ---- textures ----
+const T=32,rnd=(i,j)=>((Math.sin(i*12.9898+j*78.233)*43758.5453)%1+1)%1;
+function tex(fn){const a=new Uint32Array(T*T),b=new Uint32Array(T*T);for(let j=0;j<T;j++)for(let i=0;i<T;i++){a[j*T+i]=hx(fn(i,j));b[j*T+i]=dark(a[j*T+i])}return[a,b]}
+const TEX=[null,
+ tex((i,j)=>{const row=j>>3,off=row%2?8:0;if(j%8===7||((i+off)%16)===15)return'#cdb999';return rnd(((i+off)>>4)+row*3,row)>.5?'#8a2a1c':'#7a2417'}),
+ tex((i,j)=>((i+j)>>2)%2?(rnd(i,j)>.9?'#e8dccb':'#fff4e6'):(rnd(i,j)>.9?'#b81a30':'#d4213d')),
+ tex((i,j)=>{if(i>=14&&i<=17||j>=14&&j<=17)return(i===14||i===17||j===14||j===17)?'#f2c14e':'#d4213d';return(i%8===3&&j%8===3)?'#f2c14e':'#1e6b3c'}),
+ tex((i,j)=>i%8===0?'#3a2414':(rnd(i>>3,j>>1)>.85?'#6a3e22':'#7a4a2a'))];
+const ROWC=[];for(let y=0;y<VH;y++){if(y<VH/2){const k=y/(VH/2);ROWC.push(hx('#'+[11+12*k,26+32*k,20+26*k].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('')))}else{const k=(y-VH/2)/(VH/2);ROWC.push(hx('#'+[40+70*k,24+44*k,16+24*k].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('')))}}
+// ---- sprites ----
+const PAL={k:'#1a0f0a',r:'#d4213d',R:'#8f0a1f',w:'#fff4e6',s:'#f6c9a8',S:'#d99a7a',p:'#ef8f8f',g:'#2f9a52',G:'#1b5a30',y:'#f2c14e',B:'#4a2a16',u:'#8a5a34',U:'#5e3a1f',t:'#d9b48a',c:'#3cb8e6',C:'#1f6f9e',h:'#bdf0ff',m:'#6a6a76',d:'#2c2c34',x:'#ff3030',o:'#c8783a',O:'#9a5424'};
+function sp(rows){const w=Math.max(...rows.map(r=>r.length)),h=rows.length,px=new Uint32Array(w*h);rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(PAL[ch])px[j*w+i]=hx(PAL[ch])}));return{w,h,px}}
+const SPR={
+ ginger:sp(["....kkkk....","...koooook..","..kowoowok..","..koxooxok..","..kowwwwok..","...kooook...",".kkkoooookkk","koowoyoowook","kooookoooook",".kkkoyoookk.","...koooook..","...kowwwok..","..kook.kook.","..kook.kook.",".koook.koook",".kwwk...kwwk",".kkk.....kkk"]),
+ bear:sp(["..kk....kk..",".kUuk..kuUk.",".kuuukkuuuk.","..kuuuuuuk..",".kuuxuuxuuk.",".kuuuttuuuk.",".kuutkktuuk.","..kuuttuuk..",".kkuurruukk.","kuuuttttuuuk","kuuttttttuuk","kuuttttttuuk",".kuuttttuuk.","kuuukkkkuuuk","kttuk..kuttk",".kkk....kkk."]),
+ king:sp(["........y..y..y.........","........yyyyyyyy........","........yryyyyry........","........kkkkkkkk........","....kkkkmmmmmmmmkkkk....","..kkmmmmmmmmmmmmmmmmkk..",".kmmmmmmmmmxxmmmmmmmmmk.",".kmmmmmmmmxxxxmmmmmmmmk.","kddddddddddddddddddddddk","kdddmmddddddddddddmmdddk","kddddddddddddddddddddddk",".kkkkkkkkkkkkkkkkkkkkkk.","..kdk..............kdk..","..kkk..............kkk.."]),
+ mug:sp(["..w.w....","kkkkkkk..","kBBBBBk..","kwwwwwkk.","krrrrrk.k","kwwwwwk.k","kwwwwwkk.","kwwwwwk..",".kkkkk..."]),
+ cane:sp([".kkkk..","kwrwrk.","krk.kwk","kwk.krk","krk..k.","kwk....","krk....","kwk....","krk....",".k....."]),
+ orn:sp(["..kk..",".kyyk.","kkkkkk","khcccck","kccccCk",".kcCCk.","..kkk.."]),
+ crumbs:sp(["..............","...o....o.....",".o..oO.o..o...","oOoOooOoOoOo.."]),
+ fluff:sp(["..............","..w...t..w....",".wtw.utwt.w...","wtuwtwuttwuw.."]),
+ scrap:sp(["..............","...m..x...m...",".mdm.dmd.mkd..","dmkdmdkdmdmd.."]),
+ logan:sp(["kk..........","kwk.........",".krk........",".krrkkk.....","..krrrrrkk..","...kRrrrrrk.","..kwwwwwwwwk","..kSsssssssk","..kSsskssksk","..kSspsssspk","..kSsssksssk","...kkkkkkkk.","..krwwwwwrk.",".krrrrrrrrrk",".kRrwwwwwrRk","..kRrrrrRk..","..kwk..kwk..","..kkk..kkk.."])};
+const HEADMAP=["....kk....","...krrk...","..krrrrk..",".kwwwwwwk.",".kSssssSk.","kSkkSSkkSk","kSsksskssk","kSsssssssk",".kSsxxsSk.","..kkkkkk.."];
+// ---- map ----
+const MAP=[
+"222222222222222222222222",
+"2P.....1.......3.......2",
+"2..c...1...g...3...b...2",
+"2......1.......3.......2",
+"2......1...........m...2",
+"2222.111111.3333333.3332",
+"2..........1...........2",
+"2..g.......1....g...c..2",
+"2..........4...........2",
+"2....4444..4...44444...2",
+"2....4..4..4...4...4...2",
+"2.m..4..4......4.b.4...2",
+"2....4..4..4...4...4...2",
+"2....4.44..4...44.44...2",
+"2..........4.....g.....2",
+"22222.111111111111.11112",
+"2......1.......c...1...2",
+"2..b...1...g.......1.m.2",
+"2......1...........1...2",
+"2..c.......m...b.......2",
+"2......1...........1...2",
+"2.g....1...g...K...1..L2",
+"2......1...........1...2",
+"222222222222222222222222"];
+const MW=24,grid=[];let P,ents,proj,msg,msgT,flash,flashC,kills,total,shotT,hurtT,bob,won,run,bossOn;
+const DEF={g:{t:'ginger',hp:2,sp:2.3,dmg:8,sc:.62,die:'crumbs',name:'A gingerbread man crumbled.'},b:{t:'bear',hp:4,sp:1.2,dmg:10,sc:.7,shoot:2.6,die:'fluff',name:'Mr. Bear has been unstuffed.'},K:{t:'king',hp:24,sp:1,dmg:15,sc:1.1,shoot:1.4,die:'scrap',boss:1,name:'THE ROOMBA KING HAS BEEN UNPLUGGED.'}};
+function reset(){grid.length=0;ents=[];proj=[];kills=0;total=0;shotT=0;hurtT=0;bob=0;won=0;bossOn=0;flash=0;
+ MAP.forEach((r,j)=>{for(let i=0;i<MW;i++){const ch=r[i];grid.push(/[1-4]/.test(ch)?+ch:0);const cx=i+.5,cy=j+.5;
+  if(ch==='P')P={x:cx,y:cy,a:0.6,hp:100,ammo:30};
+  else if(DEF[ch]){ents.push({...DEF[ch],x:cx,y:cy,alive:1,awake:0,cd:1+Math.random()*2,hit:0,atk:0});total++}
+  else if(ch==='m')ents.push({t:'mug',x:cx,y:cy,sc:.35,pick:'hp'});else if(ch==='c')ents.push({t:'cane',x:cx,y:cy,sc:.4,pick:'ammo'});
+  else if(ch==='L')ents.push({t:'logan',x:cx,y:cy,sc:.5,logan:1,hidden:1})}});
+ say('FIND LOGAN. TRUST NO GINGERBREAD.')}
+const wall=(x0,y0)=>{const i=x0|0,j=y0|0;return i<0||j<0||i>=MW||j>=MW?1:grid[j*MW+i]};
+const free=(x0,y0,r=.22)=>!wall(x0-r,y0-r)&&!wall(x0+r,y0-r)&&!wall(x0-r,y0+r)&&!wall(x0+r,y0+r);
+function say(t){msg=t;msgT=180}
+function los(a,b){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),n=Math.ceil(d/.1);for(let i=1;i<n;i++)if(wall(a.x+dx*i/n,a.y+dy*i/n))return 0;return 1}
+function move(o,dx,dy){if(free(o.x+dx,o.y))o.x+=dx;if(free(o.x,o.y+dy))o.y+=dy}
+function hurt(n,why){if(won||!run)return;P.hp-=n;hurtT=12;beep(90,.25,'sawtooth',.08);if(P.hp<=0){P.hp=0;run=0;document.exitPointerLock?.();$('dmsg').textContent=why;$('dead').hidden=false}}
+// ---- input ----
+const K={};let mdx=0,joy={x:0,y:0},fireHeld=0;
+addEventListener('keydown',e=>{K[e.code]=1;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()});
+addEventListener('keyup',e=>K[e.code]=0);
+C.addEventListener('mousedown',()=>{if(!run)return;if(document.pointerLockElement!==C){try{const r=C.requestPointerLock();r&&r.catch&&r.catch(()=>{})}catch(e){}}fireHeld=1});
+addEventListener('mouseup',()=>fireHeld=0);
+addEventListener('mousemove',e=>{if(document.pointerLockElement===C)mdx+=e.movementX});
+const st=$('stick'),kn=$('knob');let sid=null;
+st.addEventListener('pointerdown',e=>{sid=e.pointerId;st.setPointerCapture(sid);stk(e)});
+st.addEventListener('pointermove',e=>{if(e.pointerId===sid)stk(e)});
+const unst=()=>{sid=null;joy={x:0,y:0};kn.style.transform=''};st.addEventListener('pointerup',unst);st.addEventListener('pointercancel',unst);
+function stk(e){const r=st.getBoundingClientRect();let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;const m=Math.hypot(dx,dy),lim=r.width/2-20;if(m>lim){dx*=lim/m;dy*=lim/m}joy={x:dx/lim,y:dy/lim};kn.style.transform=`translate(${dx}px,${dy}px)`}
+const fb=$('fire');fb.addEventListener('pointerdown',e=>{e.preventDefault();fireHeld=1});fb.addEventListener('pointerup',()=>fireHeld=0);fb.addEventListener('pointercancel',()=>fireHeld=0);
+// ---- update ----
+function shoot(){if(shotT>0)return;if(P.ammo<=0){if(shotT<=0){say('OUT OF CANDY CANES.');beep(200,.05);shotT=20}return}
+ P.ammo--;shotT=18;flash=6;beep(180,.12,'square',.07);beep(60,.15,'sawtooth',.05);
+ const dX=Math.cos(P.a),dY=Math.sin(P.a);let best=null,bd=1e9;
+ for(const e of ents){if(!e.alive)continue;const sx=e.x-P.x,sy=e.y-P.y,f=sx*dX+sy*dY;if(f<=.1)continue;const side=Math.abs(-sx*dY+sy*dX);
+  if(side<.32*(e.boss?1.6:1)&&f<bd&&los(P,e)){bd=f;best=e}}
+ if(best){best.hp--;best.hit=8;best.awake=1;if(best.hp<=0){best.alive=0;best.t=best.die;best.sc=.25;kills++;say(best.name);beep(300,.2,'triangle',.06);
+  if(best.boss){const l=ents.find(e=>e.logan);l.hidden=0;say('THE ROOMBA KING HAS BEEN UNPLUGGED. LOGAN IS NEAR.')}}}}
+function step(f){const dt=f/60;
+ let fw=0,tr=0,sf=0;if(K.KeyW||K.ArrowUp)fw+=1;if(K.KeyS||K.ArrowDown)fw-=1;if(K.KeyA||K.ArrowLeft)tr-=1;if(K.KeyD||K.ArrowRight)tr+=1;if(K.KeyQ)sf-=1;if(K.KeyE)sf+=1;
+ fw-=joy.y;tr+=joy.x*.9;P.a+=tr*2.6*dt+mdx*.0035;mdx=0;
+ const dX=Math.cos(P.a),dY=Math.sin(P.a),spd=3.2*dt;move(P,(dX*fw-dY*sf)*spd,(dY*fw+dX*sf)*spd);
+ if(fw||sf)bob+=f*.18;
+ if(K.Space||K.ControlLeft||fireHeld)shoot();
+ shotT-=f;if(flash>0)flash-=f;if(hurtT>0)hurtT-=f;if(msgT>0)msgT-=f;
+ for(const e of ents){if(e.hit>0)e.hit-=f;
+  if(e.pick&&Math.hypot(e.x-P.x,e.y-P.y)<.5){if(e.pick==='hp'){if(P.hp>=100)continue;P.hp=Math.min(100,P.hp+25);say('COCOA. +25 HEALTH. EMOTIONALLY, ALSO +25.')}else{P.ammo+=12;say('PICKED UP 12 CANDY CANES. WEAPONIZED.')}e.gone=1;beep(880,.1,'triangle')}
+  if(e.logan&&!e.hidden&&Math.hypot(e.x-P.x,e.y-P.y)<.7&&!won){won=1;run=0;document.exitPointerLock?.();$('wstat').textContent=`Kills: ${kills}/${total}`;$('won').hidden=false;beep(660,.2);setTimeout(()=>beep(990,.4),200)}
+  if(!e.alive||!e.hp)continue;const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy);
+  if(!e.awake&&d<11&&los(e,P)){e.awake=1;if(e.boss&&!bossOn){bossOn=1;say('THE ROOMBA KING HAS NOTICED YOU.')}}
+  if(!e.awake)continue;
+  if(d>.75)move(e,dx/d*e.sp*dt,dy/d*e.sp*dt);else if((e.atk-=f)<=0){e.atk=50;hurt(e.dmg,e.t==='ginger'?'Bitten by a gingerbread man. He was delicious and so was Ellie.':'Hugged too hard by '+(e.boss?'the Roomba King.':'Mr. Bear.'))}
+  if(e.shoot&&(e.cd-=dt)<=0&&d<10&&los(e,P)){e.cd=e.shoot;const n=e.boss?3:1;for(let k=0;k<n;k++){const a=Math.atan2(dy,dx)+(k-(n-1)/2)*.18;proj.push({x:e.x,y:e.y,vx:Math.cos(a)*4.5,vy:Math.sin(a)*4.5,dmg:e.boss?10:7,boss:e.boss})}beep(400,.08,'triangle',.03)}}
+ ents=ents.filter(e=>!e.gone);
+ for(const p of proj){p.x+=p.vx*dt;p.y+=p.vy*dt;if(wall(p.x,p.y))p.dead=1;else if(Math.hypot(p.x-P.x,p.y-P.y)<.35){p.dead=1;hurt(p.dmg,p.boss?'Struck by a royal ornament. The Roomba King is undefeated.':'Bonked by an ornament thrown by Mr. Bear.')}}
+ proj=proj.filter(p=>!p.dead)}
+// ---- render ----
+function render(){const dX=Math.cos(P.a),dY=Math.sin(P.a),plX=-dY*.66,plY=dX*.66;
+ for(let y=0;y<VH;y++)buf.fill(ROWC[y],y*W,y*W+W);
+ for(let c=0;c<W;c++){const cam=2*c/W-1,rx=dX+plX*cam,ry=dY+plY*cam;let mx=P.x|0,my=P.y|0;const ddx=Math.abs(1/rx),ddy=Math.abs(1/ry);
+  let sx,sy,sdx,sdy,side=0,hit=0;if(rx<0){sx=-1;sdx=(P.x-mx)*ddx}else{sx=1;sdx=(mx+1-P.x)*ddx}if(ry<0){sy=-1;sdy=(P.y-my)*ddy}else{sy=1;sdy=(my+1-P.y)*ddy}
+  for(let n=0;n<64&&!hit;n++){if(sdx<sdy){sdx+=ddx;mx+=sx;side=0}else{sdy+=ddy;my+=sy;side=1}hit=wall(mx+.5,my+.5)}
+  const pd=side?sdy-ddy:sdx-ddx;zb[c]=pd;const lh=VH/pd|0,y0=Math.max(0,(VH-lh)>>1),y1=Math.min(VH,(VH+lh)>>1);
+  let wx=side?P.x+pd*rx:P.y+pd*ry;wx-=Math.floor(wx);let tx=wx*T|0;if((!side&&rx>0)||(side&&ry<0))tx=T-1-tx;
+  const t=TEX[hit||1][side],stp=T/lh;let tp=(y0-VH/2+lh/2)*stp;for(let y=y0;y<y1;y++){buf[y*W+c]=t[((tp|0)&31)*T+tx];tp+=stp}
+  if(pd>6){const k=Math.min(.7,(pd-6)/10);for(let y=y0;y<y1;y++){const v=buf[y*W+c];buf[y*W+c]=(0xff000000|(((v&255)*(1-k))|0)|((((v>>8)&255)*(1-k))|0)<<8|((((v>>16)&255)*(1-k))|0)<<16)>>>0}}}
+ const inv=1/(plX*dY-dX*plY),list=[...ents.filter(e=>!e.hidden).map(e=>({e,s:SPR[e.t],sc:e.sc,z:0})),...proj.map(p=>({e:p,s:SPR.orn,sc:.2,z:.3}))];
+ for(const o of list){const sx=o.e.x-P.x,sy=o.e.y-P.y;o.tx=inv*(dY*sx-dX*sy);o.ty=inv*(-plY*sx+plX*sy)}
+ list.sort((a,b)=>b.ty-a.ty);
+ for(const o of list){if(o.ty<=.15)continue;const scr=W/2*(1+o.tx/o.ty),lh=VH/o.ty,sh=lh*o.sc,sw=sh*o.s.w/o.s.h,fl=VH/2+lh/2-o.z*lh,top=fl-sh+(o.e.awake&&o.e.alive?Math.sin(performance.now()/90+o.e.x)*sh*.03:0),x0=scr-sw/2;
+  const white=o.e.hit>0;for(let c=Math.max(0,x0|0);c<Math.min(W,x0+sw);c++){if(o.ty>=zb[c])continue;const tx=((c-x0)*o.s.w/sw)|0;
+   for(let y=Math.max(0,top|0);y<Math.min(VH,top+sh);y++){const v=o.s.px[(((y-top)*o.s.h/sh)|0)*o.s.w+tx];if(v)buf[y*W+c]=white?0xffffffff:v}}}
+ x.putImageData(img,0,0);x.imageSmoothingEnabled=false;
+ // weapon
+ const by=Math.sin(bob)*3,bx=Math.cos(bob*.5)*4,gx=148+bx,gy=110+Math.abs(by)+(shotT>8?6:0);
+ if(flash>0){x.fillStyle='#fff1a8';x.beginPath();for(let i=0;i<10;i++){const r=i%2?6:16,an=i*Math.PI/5;x.lineTo(gx+12+Math.cos(an)*r,gy-8+Math.sin(an)*r)}x.fill();x.fillStyle='rgba(255,220,120,.12)';x.fillRect(0,0,W,VH)}
+ x.fillStyle='#1a0f0a';x.fillRect(gx-1,gy-1,26,VH-gy+1);for(let i=0;i*6<VH-gy;i++){x.fillStyle=i%2?'#fff4e6':'#d4213d';x.fillRect(gx,gy+i*6,24,6)}
+ x.fillStyle='#f2c14e';x.fillRect(gx-3,gy-4,30,5);x.fillStyle='#1a0f0a';x.fillRect(gx+8,gy-4,8,3);
+ x.fillStyle='#1a0f0a';x.fillRect(gx-13,gy+33,50,VH-gy-33);x.fillStyle='#fff4e6';x.fillRect(gx-11,gy+35,46,16);x.fillStyle='#d4213d';x.fillRect(gx-11,gy+51,46,VH);
+ x.fillStyle='#fff8';x.fillRect(W/2-1,VH/2-1,2,2);
+ if(hurtT>0){x.fillStyle=`rgba(200,0,30,${hurtT/30})`;x.fillRect(0,0,W,VH)}
+ // HUD
+ x.fillStyle='#1a0f0a';x.fillRect(0,VH,W,H-VH);x.fillStyle='#4a2c1d';x.fillRect(0,VH+2,W,H-VH-2);x.fillStyle='#6b4226';x.fillRect(0,VH+2,W,2);
+ const box=(bx0,w,label,val,col)=>{x.fillStyle='#2a1810';x.fillRect(bx0,VH+6,w,24);x.fillStyle=col;x.font='12px "Press Start 2P",monospace';x.textAlign='center';x.fillText(val,bx0+w/2,VH+21);x.fillStyle='#d9b48a';x.font='5px "Press Start 2P",monospace';x.fillText(label,bx0+w/2,VH+28)};
+ box(6,70,'CANDY CANES',P.ammo,'#f2c14e');box(82,70,'HEALTH',P.hp+'%',P.hp<30?'#ff4040':'#f2c14e');
+ x.fillStyle='#2a1810';x.fillRect(W/2-14,VH+4,28,28);const hd=HEADMAP;const fc=P.hp<35?{S:'#d99a7a',s:'#e8a888'}:{};hd.forEach((r,j)=>[...r].forEach((ch,i)=>{const col=fc[ch]||PAL[ch];if(col){x.fillStyle=hurtT>0&&ch==='s'?'#ff8a8a':col;x.fillRect(W/2-10+i*2,VH+7+j*2+((hurtT>0)?1:0),2,2)}}));
+ box(W/2+20,70,'KILLS',`${kills}/${total}`,'#f2c14e');
+ const boss=ents.find(e=>e.boss&&e.alive);if(boss&&bossOn){x.fillStyle='#1a0f0a';x.fillRect(W/2+96,VH+6,W/2-102,24);x.fillStyle='#d9b48a';x.font='5px "Press Start 2P",monospace';x.fillText('ROOMBA KING',W/2+96+(W/2-102)/2,VH+14);x.fillStyle='#3a1a1a';x.fillRect(W/2+100,VH+18,W/2-110,6);x.fillStyle='#ff4040';x.fillRect(W/2+100,VH+18,(W/2-110)*boss.hp/24,6)}
+ x.textAlign='left';if(msgT>0){x.font='6px "Press Start 2P",monospace';x.fillStyle='#000';x.fillText(msg,5,11);x.fillStyle='#f2c14e';x.fillText(msg,4,10)}}
+let last=performance.now();run=0;reset();
+function loop(now){const f=Math.max(0,Math.min(3,(now-last)/16.67));last=now;if(run)step(f);render();requestAnimationFrame(loop)}
+function start(){reset();run=1;['start','dead','won'].forEach(i=>$(i).hidden=true);last=performance.now();beep(330,.1)}
+$('go').onclick=start;$('again').onclick=start;$('again2').onclick=start;
+requestAnimationFrame(loop);
+}
+</script>
+</body></html>
