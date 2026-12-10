@@ -76,12 +76,13 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const $=id=>document.getElementById(id);
+addEventListener('error',e=>{const l=document.getElementById('load');if(l)l.textContent='Error: '+(e.message||e.error||'unknown')});addEventListener('unhandledrejection',e=>{const l=document.getElementById('load');if(l)l.textContent='Error: '+(e.reason&&e.reason.message||e.reason)});
 const mobile=matchMedia('(pointer:coarse)').matches;let LOW=mobile;try{const q=new URLSearchParams(location.search).get('q')||localStorage.getItem('sodq');if(q==='low')LOW=true;if(q==='high')LOW=false}catch(e){}
 let R;try{R=new THREE.WebGLRenderer({canvas:$('view'),antialias:!mobile&&!LOW,powerPreference:LOW?'default':'high-performance'})}catch(e){$('go').textContent='3D UNAVAILABLE';$('load').innerHTML='Your browser has switched off 3D graphics for this page, usually after a crash. Fully close the browser app and reopen it, then try again. The other arcade games still work.';throw e}
 R.setPixelRatio(LOW?1:Math.min(devicePixelRatio,1.5));R.setSize(innerWidth,innerHeight);
 R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=!LOW;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x0a0604,.055);scene.background=new THREE.Color(0x050302);
-const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.25;
+if(!LOW){const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.25}
 const cam=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.03,60);cam.rotation.order='YXZ';scene.add(cam);
 let comp=null;if(!LOW){comp=new EffectComposer(R);comp.addPass(new RenderPass(scene,cam));comp.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.7,.55,.82));comp.addPass(new OutputPass())}
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight);comp&&comp.setSize(innerWidth,innerHeight)});
@@ -141,7 +142,7 @@ for(let i=0;i<4;i++){const g=new THREE.Group(),leg=new THREE.Mesh(new THREE.Cyli
 const win=new THREE.Group();win.position.set(-RS+.02,1.6,1);win.rotation.y=Math.PI/2;scene.add(win);
 const sky=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.4),new THREE.MeshBasicMaterial({map:tex(night,[1,1])}));win.add(sky);
 const frM=new THREE.MeshStandardMaterial({color:0x3a2412,roughness:.7});[[0,.74,1.8,.1],[0,-.74,1.8,.12],[-.84,0,.1,1.6],[.84,0,.1,1.6],[0,0,.06,1.4],[0,0,1.6,.06]].forEach(([x,y,w,h])=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,.12),frM);b.position.set(x,y,.04);win.add(b)});
-const moon=new THREE.DirectionalLight(0x6d8cff,.55);moon.position.set(-8,5,1);scene.add(moon);scene.add(new THREE.HemisphereLight(0x22305a,0x1a0c05,.25));
+const moon=new THREE.DirectionalLight(0x6d8cff,.55);moon.position.set(-8,5,1);scene.add(moon);scene.add(new THREE.HemisphereLight(0x22305a,0x1a0c05,.25));if(LOW){scene.add(new THREE.AmbientLight(0xffc89a,1.1));scene.add(new THREE.HemisphereLight(0xffd6a8,0x2a1408,.9))}
 // string lights along the walls
 const bulbCols=[0xff3344,0xffc23a,0x3aa8ff,0x4dff7a];const bulbG=new THREE.SphereGeometry(.035,10,8);const wireM=new THREE.LineBasicMaterial({color:0x0b1a0e});
 [[-RS+.05,-RS+.05,RS-.05,-RS+.05],[RS-.05,-RS+.05,RS-.05,RS-.05],[-RS+.05,-RS+.05,-RS+.05,RS-.05]].forEach(([x0,z0,x1,z1],wi)=>{const pts=[],n=48;for(let i=0;i<=n;i++){const t=i/n,sag=Math.abs(Math.sin(t*Math.PI*4))*.35;pts.push(new THREE.Vector3(x0+(x1-x0)*t,RH-.3-sag,z0+(z1-z0)*t))}
@@ -154,10 +155,12 @@ for(let i=0;i<5;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.25-i*.22,1.
 const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.5,10),logM);trunk.position.y=.25;tree.add(trunk);
 const ornC=[0xc2061f,0xd4af37,0x1f6fb0,0xe8e8e8];for(let i=0;i<34;i++){const lv=rnd(0,1),y=.5+lv*2.3,rad=(1.15-lv*1.0)*.92,a=rnd(0,7),o=new THREE.Mesh(new THREE.SphereGeometry(rnd(.05,.08),16,12),new THREE.MeshStandardMaterial({color:ornC[i%4],metalness:1,roughness:.12}));o.position.set(Math.cos(a)*rad,y,Math.sin(a)*rad);o.castShadow=true;tree.add(o)}
 const star=new THREE.Mesh(new THREE.OctahedronGeometry(.16),new THREE.MeshStandardMaterial({color:0xffd36a,emissive:0xffb020,emissiveIntensity:4,metalness:.5,roughness:.3}));star.position.y=3.05;tree.add(star);
-const treeL=new THREE.PointLight(0xffb060,2.2,5,2);treeL.position.set(0,1.6,0);tree.add(treeL);
+if(!LOW){const treeL=new THREE.PointLight(0xffb060,2.2,5,2);treeL.position.set(0,1.6,0);tree.add(treeL)}
 const giftCols=[[0xb00a1e,0xf2ece0],[0x0e5a2c,0xd4af37],[0xf2ece0,0xb00a1e]];for(let i=0;i<5;i++){const[c1,c2]=giftCols[i%3],s=rnd(.3,.5),g=new THREE.Group(),b=new THREE.Mesh(new THREE.BoxGeometry(s,s*.8,s),new THREE.MeshStandardMaterial({color:c1,roughness:.5})),r1=new THREE.Mesh(new THREE.BoxGeometry(s*1.01,s*.81,.06),new THREE.MeshStandardMaterial({color:c2,roughness:.3,metalness:.3})),r2=r1.clone();r2.rotation.y=Math.PI/2;g.add(b,r1,r2);g.position.set(rnd(-1.2,1.2),s*.4,rnd(-1.2,1.2)+(i%2?.9:-.2));g.rotation.y=rnd(0,3);g.children.forEach(m=>{m.castShadow=m.receiveShadow=true});tree.add(g)}
 // colliders (x,z,r)
 const COL=[[-4,-4,1.25],[0,-RS+.45,1.6]];
+function simplify(root){if(!LOW)return;root.traverse(o=>{if(!o.isMesh&&!o.isInstancedMesh)return;const m=o.material;if(!m||!(m.isMeshStandardMaterial||m.isMeshPhysicalMaterial))return;
+ const n=new THREE.MeshLambertMaterial({color:m.color,map:m.map,emissive:m.emissive,emissiveIntensity:m.emissiveIntensity,vertexColors:m.vertexColors,side:m.side,transparent:m.transparent,opacity:m.opacity});if(m.metalness>.5)n.color=m.color.clone().multiplyScalar(1.4);o.material=n})}
 // ---------- blaster ----------
 const gun=new THREE.Group();cam.add(gun);
 const path=new THREE.CatmullRomCurve3([new THREE.Vector3(0,-.16,.12),new THREE.Vector3(0,-.05,.16),new THREE.Vector3(0,.02,.09),new THREE.Vector3(0,.02,0),new THREE.Vector3(0,.02,-.46)]);
@@ -168,13 +171,14 @@ const sleeve=new THREE.Mesh(new THREE.CylinderGeometry(.06,.07,.3,14),new THREE.
 gun.position.set(.2,-.18,-.3);gun.traverse(m=>{if(m.isMesh)m.castShadow=false});
 const flashL=new THREE.PointLight(0xffd090,0,6,2);flashL.position.set(.2,-.12,-.8);cam.add(flashL);
 const flashS=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(flameC),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));flashS.scale.set(.09,.14,1);flashS.position.set(.2,-.16,-.8);cam.add(flashS);
+simplify(scene);
 // ---------- crumbs ----------
-const NC=400,crumbs=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(.025),new THREE.MeshStandardMaterial({color:0x8a4f22,roughness:.9}),NC);crumbs.castShadow=true;scene.add(crumbs);
+const NC=400,crumbs=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(.025),LOW?new THREE.MeshLambertMaterial({color:0x8a4f22}):new THREE.MeshStandardMaterial({color:0x8a4f22,roughness:.9}),NC);crumbs.castShadow=true;scene.add(crumbs);
 const cp=Array.from({length:NC},()=>({l:0,p:new THREE.Vector3(),v:new THREE.Vector3(),s:1}));let ci=0;const dm=new THREE.Object3D();
 function burst(at,n,pow=3){for(let i=0;i<n;i++){const c=cp[ci++%NC];c.l=rnd(1.5,3);c.p.copy(at);c.v.set(rnd(-1,1)*pow,rnd(.5,1.6)*pow,rnd(-1,1)*pow);c.s=rnd(.6,1.8)}}
 // ---------- enemies ----------
 let GB=null;const foes=[];
-function spawn(x,z){const m=GB.clone(true);m.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.castShadow=true;o.receiveShadow=true}});m.scale.setScalar(.82);m.position.set(x,0,z);scene.add(m);foes.push({m,hp:4,hit:0,dead:0,t:rnd(0,9),atk:0,fall:0})}
+function spawn(x,z){const m=GB.clone(true);m.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.castShadow=!LOW;o.receiveShadow=!LOW}});simplify(m);m.scale.setScalar(.82);m.position.set(x,0,z);scene.add(m);foes.push({m,hp:4,hit:0,dead:0,t:rnd(0,9),atk:0,fall:0})}
 const WAVES=[[[-3,-3],[3,-4],[4,1.5]],[[-4.5,2],[4.5,-1],[0,-4],[2,4]],[[-4,-1],[4,-4],[-2,-4.5],[4,3],[0,-2]]];let wave=0;
 // ---------- player / input ----------
 const P={x:0,z:4.5,yaw:0,pitch:0,hp:100,kills:0,run:0,bob:0,shot:0,shake:0};const K={};let fire=0,joy={x:0,y:0};
@@ -236,7 +240,8 @@ async function loadGinger(){try{
 }catch(e){$('load').textContent='The gingerbread failed to load: '+(e.message||e)}}
 loadGinger();
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();P.run=0;try{localStorage.setItem('sodq','low')}catch(_){}$('endT').textContent='GRAPHICS CRASHED';$('endP').textContent=LOW?'Your device ran out of graphics memory. Try closing other tabs, then reload.':'Your device could not keep up. Tap to reload in low-quality mode.';$('again').textContent='RELOAD';$('again').onclick=()=>location.reload();$('end').hidden=false});
-$('qual').innerHTML=LOW?'Low-quality mode (fast). <a href="?q=high" style="color:#f2c14e" onclick="try{localStorage.setItem(\'sodq\',\'high\')}catch(e){}">Try high quality</a>':'High-quality mode. <a href="?q=low" style="color:#f2c14e" onclick="try{localStorage.setItem(\'sodq\',\'low\')}catch(e){}">Switch to low quality</a>';
+let gpu='';try{const gl=R.getContext(),di=gl.getExtension('WEBGL_debug_renderer_info');gpu=di?gl.getParameter(di.UNMASKED_RENDERER_WEBGL):''}catch(e){}
+$('qual').innerHTML=(gpu?'GPU: '+gpu.replace(/[<>&]/g,'')+'<br>':'')+(LOW?'Low-quality mode (fast). <a href="?q=high" style="color:#f2c14e" onclick="try{localStorage.setItem(\'sodq\',\'high\')}catch(e){}">Try high quality</a>':'High-quality mode. <a href="?q=low" style="color:#f2c14e" onclick="try{localStorage.setItem(\'sodq\',\'low\')}catch(e){}">Switch to low quality</a>');
 frame();
 </script>
 </body></html>
