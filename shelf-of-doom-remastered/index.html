@@ -59,7 +59,7 @@ html,body{margin:0;height:100%;background:#050302;color:var(--ink);font:16px/1.5
 <a class="tag" href="../" style="pointer-events:auto;color:#f2c14e;text-decoration:none;opacity:.8">← Arcade</a>
 <div class="card" id="start"><div class="in">
  <h1>SHELF OF DOOM<span>REMASTERED</span></h1>
- <p>It's 2 a.m. The fire is still going. Something in the kitchen has come to life, and it smells like cinnamon.</p>
+ <p>You're Ellie. It's 2 a.m., Logan is missing, and the fire is still going. Something in the kitchen has come to life, and it smells like cinnamon.</p>
  <button class="go" id="go" disabled>LOADING…</button>
  <p class="load" id="load">Baking the gingerbread…</p>
  <p class="load" id="qual"></p>
@@ -204,8 +204,8 @@ function shoot(){P.shot=.22;flashL.intensity=14;flashS.material.opacity=1;flashS
   if(f.hp<=0){f.dead=1;P.kills++;$('kills').textContent=P.kills;burst(hit.point,60,3.2);say(LINES[P.kills%LINES.length]);sfx(80,.5,'sawtooth',.1,30)}}
  else{const w=ray.intersectObjects(scene.children,false)[0];if(w&&w.distance<20)burst(w.point,5,1.2)}}
 function hurt(n){P.hp=Math.max(0,P.hp-n);$('hp').textContent=Math.ceil(P.hp);$('hurt').style.opacity=.9;setTimeout(()=>$('hurt').style.opacity=0,180);P.shake=.12;sfx(70,.3,'sawtooth',.1);if(P.hp<=0)over(0)}
-function over(win){P.run=0;document.exitPointerLock?.();$('endT').textContent=win?'DEMO CLEARED':'YOU WERE EATEN';$('endP').textContent=win?`${P.kills} gingerbread men returned to crumbs. More rooms, more enemies and the Roomba King are coming.`:'The gingerbread got you. Nobody will believe how it happened.';$('end').hidden=false}
-function nextWave(){if(wave>=WAVES.length){over(1);return}WAVES[wave].forEach(([x,z])=>spawn(x,z));$('wave').textContent=`WAVE ${wave+1} / ${WAVES.length}`;say(wave?'More of them. From the kitchen.':'Something is moving by the fire.',2.6);wave++}
+function over(win){P.run=0;document.exitPointerLock?.();$('endT').textContent=win?'DEMO CLEARED':'YOU WERE EATEN';$('endP').textContent=win?`${P.kills} gingerbread men returned to crumbs. Logan is safe, and grounded. More rooms, more enemies and the Roomba King are coming.`:'The gingerbread got Ellie. Logan is still out there somewhere.';$('end').hidden=false}
+function nextWave(){if(wave>=WAVES.length){over(1);return}WAVES[wave].forEach(([x,z])=>spawn(x,z));$('wave').textContent=`WAVE ${wave+1} / ${WAVES.length}`;say(wave?(wave===2?'Logan, if you can hear this, stay on the shelf.':'More of them. From the kitchen.'):'Something is moving by the fire.',2.6);wave++}
 function start(){foes.forEach(f=>scene.remove(f.m));foes.length=0;wave=0;Object.assign(P,{x:0,z:4.5,yaw:0,pitch:0,hp:100,kills:0,run:1});$('hp').textContent=100;$('kills').textContent=0;$('start').hidden=true;$('end').hidden=true;
  if(!mobile)try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}nextWave()}
 $('go').onclick=start;$('again').onclick=start;
