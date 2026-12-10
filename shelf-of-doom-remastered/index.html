@@ -77,7 +77,7 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const $=id=>document.getElementById(id);
 const mobile=matchMedia('(pointer:coarse)').matches;let LOW=mobile;try{const q=new URLSearchParams(location.search).get('q')||localStorage.getItem('sodq');if(q==='low')LOW=true;if(q==='high')LOW=false}catch(e){}
-const R=new THREE.WebGLRenderer({canvas:$('view'),antialias:!mobile,powerPreference:'high-performance'});
+let R;try{R=new THREE.WebGLRenderer({canvas:$('view'),antialias:!mobile&&!LOW,powerPreference:LOW?'default':'high-performance'})}catch(e){$('go').textContent='3D UNAVAILABLE';$('load').innerHTML='Your browser has switched off 3D graphics for this page, usually after a crash. Fully close the browser app and reopen it, then try again. The other arcade games still work.';throw e}
 R.setPixelRatio(LOW?1:Math.min(devicePixelRatio,1.5));R.setSize(innerWidth,innerHeight);
 R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=!LOW;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x0a0604,.055);scene.background=new THREE.Color(0x050302);
