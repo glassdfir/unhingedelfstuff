@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Grand Theft Sleigh V</title>
+<meta name="claude:search" content="A 3D third-person open-world GTA V parody set in North Pole City. Switch between Logan, Ellie and Valarie with a sky-zoom character wheel, drive snowplows, sports cars and patrol SUVs, hit slow-mo stunt ramps, fly Santa's Sleigh over the rooftops, and escape a 5-star Naughty List chase.">
+<meta name="description" content="3D open-world North Pole chaos. Switch between Logan, Ellie and Valarie, hit stunt ramps, and fly Santa's Sleigh.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@500;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: blockbuster 3D holiday sandbox played completely straight
+   IDEA: GTA V in North Pole City — third-person driving, stunt jumps, flying sleigh & 3-elf sky-zoom switch wheel
+   PICTURE: full-bleed snowy 3D boulevard with glowing holiday storefronts, neon NORTH POLE hillside sign, crisp corner HUD
+   COLOUR and TYPE: midnight sky, snow white, candy red, siren green, gold stars; Press Start 2P + Rubik
+   LAYOUT: full-screen WebGL canvas, 2D minimap radar, top-right GTA HUD, bottom-right 3-elf wheel, adaptive touch controls */
+:root{color-scheme:dark;--bg:#080c18;--ink:#f6eadc;--red:#e0243f;--green:#2ecc71;--gold:#f2c14e;--blue:#5ec4ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.top-left{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));display:flex;gap:6px;align-items:center;z-index:10;flex-wrap:wrap}
+.pill{font:10px "Press Start 2P",monospace;background:rgba(10,12,20,.78);color:var(--gold);border:2px solid rgba(242,193,78,.45);border-radius:8px;padding:8px 10px;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px}
+.pill:hover,.pill:focus-visible{border-color:var(--gold);background:rgba(24,20,30,.92);outline:none}
+.pill.muted{opacity:.55;color:#bbb;border-color:rgba(255,255,255,.25)}
+.radio{font:9px "Press Start 2P",monospace;color:#8ef0b8;border-color:rgba(46,204,113,.45)}
+.hud-tr{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));text-align:right;z-index:9;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.9)}
+.elf-badge{display:inline-block;font:10px "Press Start 2P",monospace;padding:5px 9px;border-radius:6px;background:rgba(10,12,20,.78);border:2px solid var(--gold);color:#fff;margin-bottom:6px}
+.score{font:18px "Press Start 2P",monospace;color:var(--gold)}
+.combo{font:10px "Press Start 2P",monospace;color:var(--blue);min-height:14px;margin-top:3px}
+.stars{font:20px Rubik,sans-serif;letter-spacing:2px;margin:2px 0 4px}
+.stars span{color:rgba(255,255,255,.18)}
+.stars span.on{color:var(--gold)}
+.stars span.on.fl{color:#ff4d5e}
+.bars{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.barwrap{width:136px;background:rgba(10,12,20,.78);border:2px solid rgba(255,255,255,.18);border-radius:5px;padding:2px}
+.barfill{height:8px;border-radius:3px;background:var(--red);transition:width .1s}
+.barfill.car{background:var(--blue)}
+.barfill.alt{background:var(--green)}
+.barlbl{font:7px "Press Start 2P",monospace;opacity:.85;margin-top:2px}
+#radar{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:136px;height:136px;border-radius:12px;border:3px solid var(--gold);background:rgba(8,12,22,.82);z-index:9;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+.wheel-wrap{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:10;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.wheel{display:flex;gap:6px;background:rgba(10,12,20,.82);border:2px solid rgba(242,193,78,.5);border-radius:12px;padding:6px}
+.wbtn{font:8px/1.3 "Press Start 2P",monospace;border:2px solid rgba(255,255,255,.22);border-radius:8px;padding:8px 9px;background:rgba(255,255,255,.06);color:#f6eadc;cursor:pointer;min-width:64px;text-align:center}
+.wbtn small{display:block;font:700 10px Rubik,sans-serif;opacity:.75;margin-top:2px}
+.wbtn.on{border-color:var(--gold);background:rgba(242,193,78,.22);color:var(--gold);box-shadow:0 0 12px rgba(242,193,78,.3)}
+.wbtn:hover{border-color:#fff}
+.whint{font:8px "Press Start 2P",monospace;opacity:.7;text-shadow:0 2px 4px #000}
+.toast{position:fixed;left:50%;bottom:164px;transform:translateX(-50%);z-index:10;font:11px/1.4 "Press Start 2P",monospace;padding:10px 16px;border-radius:10px;background:rgba(10,12,20,.86);border:2px solid var(--gold);color:var(--gold);text-align:center;max-width:92vw;pointer-events:none;opacity:0;transition:opacity .2s}
+.toast.on{opacity:1}
+.prompt{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:10;font:10px "Press Start 2P",monospace;padding:8px 14px;border-radius:8px;background:rgba(10,12,20,.84);border:2px solid var(--gold);color:#fff;pointer-events:none;display:none}
+.stunt{position:fixed;left:50%;top:32%;transform:translateX(-50%);z-index:11;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}
+.stunt.on{opacity:1}
+.stunt h2{font:clamp(18px,4vw,34px)/1.2 "Press Start 2P",monospace;margin:0;color:var(--gold);text-shadow:3px 3px 0 var(--red),0 0 24px rgba(242,193,78,.6)}
+.stunt p{font:800 15px Rubik,sans-serif;margin:6px 0 0;color:#fff;text-shadow:0 2px 8px #000}
+.bustbar{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:10;text-align:center;pointer-events:none;display:none}
+.bustbar b{font:10px "Press Start 2P",monospace;color:#ff4d5e;text-shadow:0 2px 6px #000}
+.bustbar div{width:170px;height:10px;margin:6px auto 0;background:rgba(0,0,0,.75);border:2px solid #ff4d5e;border-radius:4px;overflow:hidden}
+.bustbar i{display:block;height:100%;width:0;background:#ff4d5e}
+.banner{position:fixed;inset:0;z-index:13;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(6,8,16,.55);pointer-events:none}
+.banner[hidden]{display:none}
+.banner h2{font:clamp(22px,6vw,52px)/1.2 "Press Start 2P",monospace;margin:0;text-align:center;padding:0 16px;text-shadow:4px 4px 0 #000}
+.banner p{font:800 clamp(14px,2.2vw,18px) Rubik,sans-serif;margin:12px 0 0;text-shadow:0 2px 10px #000;text-align:center;padding:0 16px}
+.card{position:fixed;inset:0;z-index:14;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 45%,rgba(28,16,38,.72),rgba(5,7,14,.94))}
+.card[hidden]{display:none}
+.in{max-width:560px;width:100%;text-align:center;background:rgba(12,14,24,.92);border:3px solid var(--gold);border-radius:16px;padding:clamp(18px,3.2vw,30px);box-shadow:0 0 0 5px #0c0e18,0 0 0 8px var(--red),0 24px 60px rgba(0,0,0,.75)}
+.in h1{font:clamp(19px,4.5vw,34px)/1.25 "Press Start 2P",monospace;margin:0 0 6px;color:var(--gold);text-shadow:3px 3px 0 var(--red);text-wrap:balance}
+.in .sub{font:900 13px Rubik,sans-serif;letter-spacing:.2em;color:#8ef0b8;text-transform:uppercase;margin:0 0 12px}
+.in p{margin:8px auto;max-width:48ch;font-size:clamp(13px,1.9vw,15px);opacity:.9}
+.best{font:11px "Press Start 2P",monospace;color:var(--gold);margin:10px 0}
+.btn{font:clamp(11px,1.7vw,13px) "Press Start 2P",monospace;background:var(--gold);color:#24120c;border:0;border-radius:10px;padding:14px 22px;min-height:46px;cursor:pointer;box-shadow:0 4px 0 #a5791c;margin:8px 4px 4px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a5791c}
+.btn.alt{background:#2d344a;color:#f6eadc;box-shadow:0 4px 0 #161a26}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;text-align:left;margin:14px 0 4px;padding:12px;border-radius:10px;background:rgba(255,255,255,.05);font-size:12.5px}
+.keys b{color:var(--gold);display:block;font-size:11.5px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0;text-align:left}
+.stat{background:rgba(255,255,255,.06);border-radius:8px;padding:10px 12px}
+.stat small{display:block;font-size:10px;opacity:.7;text-transform:uppercase;letter-spacing:.06em}
+.stat strong{font:12px "Press Start 2P",monospace;color:var(--gold)}
+.touch{position:fixed;inset:auto 0 0 0;z-index:10;pointer-events:none;display:none}
+@media (pointer:coarse){
+ .touch{display:block}.keys{display:none}.whint{display:none}
+ #radar{width:92px;height:92px;bottom:auto;top:56px;left:10px}
+ .wheel-wrap{right:10px;bottom:176px}
+ .wbtn{min-width:54px;padding:6px 6px;font-size:7px}
+ .radio{display:none}
+}
+.stick{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:rgba(12,14,22,.45);border:3px solid rgba(255,255,255,.28);pointer-events:auto;touch-action:none}
+.knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:var(--gold);box-shadow:0 4px 0 #a5791c}
+.tbtns{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,72px);gap:9px;pointer-events:auto}
+.tbtns button{height:64px;border:0;border-radius:15px;font:9px/1.25 "Press Start 2P",monospace;color:#fff;background:rgba(20,24,36,.84);border:2px solid rgba(255,255,255,.26);box-shadow:0 5px 0 rgba(0,0,0,.6);touch-action:none;cursor:pointer}
+.tbtns button.on{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.6)}
+.tbtns .act{background:radial-gradient(circle at 35% 30%,#ff7b8a,var(--red) 60%,#80081a);border-color:#ff9aa6}
+.tbtns .car{background:radial-gradient(circle at 35% 30%,#ffe49e,var(--gold) 60%,#a87616);color:#24120c;border-color:#fff2cc}
+.tbtns .sub{grid-column:span 2;height:42px;background:rgba(24,78,50,.84);border-color:rgba(125,255,154,.45)}
+</style>
+</head><body>
+<canvas id="view" aria-label="Grand Theft Sleigh V 3D game"></canvas>
+<div class="top-left">
+ <a class="pill" href="../">← ARCADE</a>
+ <button class="pill" id="pmute" aria-label="Toggle sound">🔊</button>
+ <button class="pill" id="ppause" aria-label="Pause">II</button>
+ <button class="pill radio" id="pradio" title="Change station (R)">📻 W-ELF 104.9</button>
+</div>
+<div class="hud-tr">
+ <div class="elf-badge" id="elfBadge">LOGAN</div>
+ <div class="score" id="score">0</div>
+ <div class="combo" id="combo"></div>
+ <div class="stars" id="stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+ <div class="bars">
+  <div class="barwrap"><div class="barfill" id="hpBar" style="width:100%"></div><div class="barlbl">ELF HP</div></div>
+  <div class="barwrap" id="carWrap" hidden><div class="barfill car" id="carBar" style="width:100%"></div><div class="barlbl" id="carLbl">RIDE</div></div>
+  <div class="barwrap" id="altWrap" hidden><div class="barfill alt" id="altBar" style="width:0%"></div><div class="barlbl" id="altLbl">ALT 0M</div></div>
+ </div>
+</div>
+<canvas id="radar" width="136" height="136" aria-hidden="true"></canvas>
+<div class="wheel-wrap">
+ <div class="wheel" id="wheel">
+  <button class="wbtn on" data-i="0">1 LOGAN<small>Chaos</small></button>
+  <button class="wbtn" data-i="1">2 ELLIE<small>Enforcer</small></button>
+  <button class="wbtn" data-i="2">3 VALARIE<small>Stacker</small></button>
+ </div>
+ <div class="whint">TAB / 1-3: SKY-ZOOM SWITCH</div>
+</div>
+<div class="bustbar" id="bustbar"><b>BUSTED WARNING! FLOOR IT!</b><div><i id="bustfill"></i></div></div>
+<div class="prompt" id="prompt"></div>
+<div class="stunt" id="stunt"><h2 id="stuntT">STUNT JUMP!</h2><p id="stuntP"></p></div>
+<div class="toast" id="toast"></div>
+<div class="touch" id="touch">
+ <div class="stick" id="stick"><div class="knob" id="knob"></div></div>
+ <div class="tbtns">
+  <button class="act" id="bact">TOSS</button>
+  <button class="car" id="bcar">CAR</button>
+  <button class="sub" id="bsub">JUMP / FLY</button>
+ </div>
+</div>
+<div class="banner" id="banner" hidden><h2 id="banT"></h2><p id="banP"></p></div>
+<div class="card" id="start">
+ <div class="in">
+  <h1>GRAND THEFT SLEIGH V</h1>
+  <p class="sub">3D North Pole City · 3-Elf Switch</p>
+  <p>Free-roam 3D chaos across North Pole City! Sky-zoom switch between <b>Logan</b>, <b>Ellie</b> and <b>Valarie</b> at any time. Hit glowing <b>stunt ramps</b> for slow-mo airtime, steal <b>Santa's Sleigh</b> and hold Space to <b>take off and fly</b> over the rooftops, and hit <b>Gift-Wrap Customs</b> (green blips) to clear your Naughty Stars.</p>
+  <p class="best" id="best"></p>
+  <button class="btn" id="go">START CHAOS</button>
+  <div class="keys">
+   <div><b>WASD / Arrows</b>Walk · Drive · Steer</div>
+   <div><b>E / Enter</b>Steal or exit vehicle</div>
+   <div><b>Space</b>Jump · Drift · Fly Sleigh!</div>
+   <div><b>Tab / 1-3</b>Sky-zoom switch elf</div>
+   <div><b>Click / F</b>Toss candy canes</div>
+   <div><b>H · R · M · P</b>Horn · Radio · Mute · Pause</div>
+  </div>
+ </div>
+</div>
+<div class="card" id="pause" hidden>
+ <div class="in">
+  <h1>PAUSED</h1>
+  <p>North Pole City is frozen in time. Your elves are definitely behaving.</p>
+  <button class="btn" id="resume">RESUME</button>
+  <button class="btn alt" id="restartP">NEW RUN</button>
+ </div>
+</div>
+<div class="card" id="over" hidden>
+ <div class="in">
+  <h1 id="overT">BACK ON THE SHELF</h1>
+  <p id="overP"></p>
+  <div class="stats" id="stats"></div>
+  <button class="btn" id="again">CAUSE MORE CHAOS</button>
+ </div>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+const $=id=>document.getElementById(id);
+const mobile=matchMedia('(pointer:coarse)').matches;
+
+// ---------- renderer ----------
+let R;
+try{
+ R=new THREE.WebGLRenderer({canvas:$('view'),antialias:!mobile,powerPreference:mobile?'default':'high-performance'});
+}catch(e){
+ $('go').textContent='3D UNAVAILABLE';
+ $('best').textContent='WebGL is disabled in your browser. Try closing and reopening the app—2D Grand Theft Sleigh still works!';
+ throw e;
+}
+R.setPixelRatio(mobile?1:Math.min(devicePixelRatio||1,1.5));
+R.setSize(innerWidth,innerHeight);
+R.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x091124);
+scene.fog=new THREE.FogExp2(0x091124,0.0082);
+const cam=new THREE.PerspectiveCamera(64,innerWidth/innerHeight,.2,280);
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+
+// Lighting (fast & festive, zero heavy shadow maps so phones run at 60fps!)
+const amb=new THREE.AmbientLight(0x88a4d4,.85);
+const hemi=new THREE.HemisphereLight(0xb8d4ff,0x2a1d18,.7);
+const moonL=new THREE.DirectionalLight(0xdce8ff,1.15);moonL.position.set(40,85,35);
+const plazaL=new THREE.PointLight(0xffcb6b,2.8,55,1.2);plazaL.position.set(0,11,0);
+scene.add(amb,hemi,moonL,plazaL);
+
+// ---------- audio + radio ----------
+let ac=null,muted=false;
+try{muted=localStorage.getItem('uesMute')==='1'}catch(e){}
+const updateMuteUI=()=>{$('pmute').textContent=muted?'🔇':'🔊';$('pmute').classList.toggle('muted',muted)};
+updateMuteUI();
+function sfx(f,d,type='square',v=.055,slide=0){
+ if(muted)return;
+ try{
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  if(ac.state==='suspended')ac.resume();
+  const o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.value=f;
+  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,slide),ac.currentTime+d);
+  g.gain.value=v;o.connect(g);g.connect(ac.destination);
+  o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d);
+ }catch(e){}
+}
+const STATIONS=[
+ {name:'W-ELF 104.9',sub:'All Jingle, No Chill',notes:[659,659,659,0,659,659,659,0,659,784,523,587,659,0,0,0],tempo:210,wave:'triangle'},
+ {name:'NORTH POLE SYNTH',sub:'Midnight Drift FM',notes:[220,262,330,262,247,294,349,294,196,247,294,247,220,330,440,330],tempo:165,wave:'square'},
+ {name:'SILENT NIGHT',sub:'Radio Off',notes:null,tempo:300,wave:'sine'}
+];
+let station=0,radioStep=0,radioAcc=0;
+function cycleRadio(){
+ station=(station+1)%STATIONS.length;
+ const st=STATIONS[station];
+ $('pradio').textContent='📻 '+st.name;
+ toast(`📻 ${st.name} — ${st.sub}`,'#8ef0b8');
+}
+$('pradio').onclick=cycleRadio;
+$('pmute').onclick=()=>{muted=!muted;try{localStorage.setItem('uesMute',muted?'1':'0')}catch(e){}updateMuteUI()};
+
+// ---------- procedural textures ----------
+function mkTex(w,h,fn,rep=[1,1]){
+ const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+function winTex(base,winCol,stripeCol){
+ return mkTex(128,128,(g,w,h)=>{
+  g.fillStyle=base;g.fillRect(0,0,w,h);
+  g.fillStyle=stripeCol;g.fillRect(0,0,w,10);g.fillRect(0,h-8,w,8);
+  for(let r=0;r<4;r++)for(let c=0;c<4;c++){
+   const lit=((r*7+c*13)%5)!==0;
+   g.fillStyle='#141824';g.fillRect(c*30+8,r*26+16,18,18);
+   g.fillStyle=lit?winCol:'#222c42';g.fillRect(c*30+10,r*26+18,14,14);
+   g.fillStyle='#141824';g.fillRect(c*30+16,r*26+18,2,14);g.fillRect(c*30+10,r*26+24,14,2);
+  }
+ });
+}
+const wrapTex=(c1,c2)=>mkTex(64,64,(g,w,h)=>{g.fillStyle=c1;g.fillRect(0,0,w,h);g.fillStyle=c2;g.fillRect(26,0,12,h);g.fillRect(0,26,w,12)});
+const rampTex=mkTex(64,64,(g,w,h)=>{g.fillStyle='#c8102e';g.fillRect(0,0,w,h);g.fillStyle='#f2c14e';for(let y=0;y<h;y+=16){g.beginPath();g.moveTo(0,y+12);g.lineTo(w/2,y);g.lineTo(w,y+12);g.lineTo(w,y+16);g.lineTo(w/2,y+4);g.lineTo(0,y+16);g.fill()}});
+
+const MAT=(opts)=>mobile?new THREE.MeshLambertMaterial(opts):new THREE.MeshStandardMaterial({roughness:.75,metalness:.05,...opts});
+
+// ---------- world layout (5x5 blocks = 180x180 meters centered at 0,0) ----------
+const TILE=36,GRID=5,ROAD=11,WALK=2,HALF=TILE*GRID/2; // -90 .. +90
+const BLD=[],GARAGES=[],RAMPS=[];
+
+// Ground plane (snowy sidewalks base)
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(HALF*2+80,HALF*2+80),MAT({color:0xdbe8f6}));
+ground.rotation.x=-Math.PI/2;scene.add(ground);
+
+// Asphalt road strips + dashed gold centerlines + candy-cane crosswalks
+const roadMat=MAT({color:0x222733}),dashMat=new THREE.MeshBasicMaterial({color:0xf2c14e});
+const cwW=new THREE.MeshBasicMaterial({color:0xfff4e6}),cwR=new THREE.MeshBasicMaterial({color:0xd41e26});
+for(let i=0;i<=GRID;i++){
+ const p=-HALF+i*TILE;
+ const rh=new THREE.Mesh(new THREE.PlaneGeometry(HALF*2+ROAD,ROAD),roadMat);rh.rotation.x=-Math.PI/2;rh.position.set(0,.02,p);scene.add(rh);
+ const rv=new THREE.Mesh(new THREE.PlaneGeometry(ROAD,HALF*2+ROAD),roadMat);rv.rotation.x=-Math.PI/2;rv.position.set(p,.025,0);scene.add(rv);
+ if(i>0&&i<GRID){
+  for(let k=-HALF+4;k<HALF-4;k+=6){
+   const d1=new THREE.Mesh(new THREE.PlaneGeometry(3,.35),dashMat);d1.rotation.x=-Math.PI/2;d1.position.set(k,.04,p);scene.add(d1);
+   const d2=new THREE.Mesh(new THREE.PlaneGeometry(.35,3),dashMat);d2.rotation.x=-Math.PI/2;d2.position.set(p,.04,k);scene.add(d2);
+  }
+ }
+}
+// Candy-cane crosswalk stripes at inner intersections
+for(let gy=1;gy<GRID;gy++)for(let gx=1;gx<GRID;gx++){
+ const ix=-HALF+gx*TILE,iz=-HALF+gy*TILE;
+ for(let k=-3.6;k<=3.6;k+=1.8){
+  const m=(Math.round((k+4)/1.8)%2)?cwW:cwR;
+  const s1=new THREE.Mesh(new THREE.PlaneGeometry(1,1.6),m);s1.rotation.x=-Math.PI/2;s1.position.set(ix+k,.045,iz-ROAD/2-1);scene.add(s1);
+  const s2=s1.clone();s2.position.set(ix+k,.045,iz+ROAD/2+1);scene.add(s2);
+  const s3=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1),m);s3.rotation.x=-Math.PI/2;s3.position.set(ix-ROAD/2-1,.045,iz+k);scene.add(s3);
+  const s4=s3.clone();s4.position.set(ix+ROAD/2+1,.045,iz+k);scene.add(s4);
+ }
+}
+
+// Building styles & construction
+const STYLES=[
+ ['#b82032','#ffe6a0','#fff4e6',12], // Toy Factory
+ ['#8c4824','#ffd88a','#f5e4c8',10], // Gingerbread Bakery
+ ['#1f5e42','#ffe89e','#f2c14e',16], // North Pole Mall
+ ['#2a426e','#cceeff','#fff4e6',15], // Elf Apartments
+ ['#5c2458','#ff9ec0','#6ec0f5',14], // Snowglobe Arcade
+ ['#9a1826','#ffe6a0','#f2c14e',11], // Candy Cane Co
+ ['#343440','#f2c14e','#ff5c6c',17], // Naughty List HQ
+ ['#5a3822','#ffcf86','#d9b48a',9],  // Reindeer Stables
+];
+const styleMats=STYLES.map(([b,w,s])=>MAT({map:winTex(b,w,s)}));
+const snowRoofMat=MAT({color:0xf2f7ff}),garageArchMat=MAT({color:0x1b7a46}),neonGreenMat=new THREE.MeshBasicMaterial({color:0x4dff9a});
+
+for(let gy=0;gy<GRID;gy++){
+ for(let gx=0;gx<GRID;gx++){
+  const bx=-HALF+gx*TILE+ROAD/2+WALK,bz=-HALF+gy*TILE+ROAD/2+WALK,bw=TILE-ROAD-WALK*2,bd=TILE-ROAD-WALK*2;
+  if(gx===2&&gy===2)continue; // Center Tree Plaza!
+  if((gx===1&&gy===2)||(gx===3&&gy===1)){
+   // Gift-Wrap Customs (Pay 'n' Spray)
+   const bh=6.5,bDepth=bd*.48;
+   const bm=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bDepth),MAT({map:winTex('#186a42','#9effc8','#f2c14e')}));
+   bm.position.set(bx+bw/2,bh/2,bz+bDepth/2);scene.add(bm);
+   const rf=new THREE.Mesh(new THREE.BoxGeometry(bw+.6,.6,bDepth+.6),snowRoofMat);rf.position.set(bx+bw/2,bh+.3,bz+bDepth/2);scene.add(rf);
+   BLD.push({x:bx,z:bz,w:bw,d:bDepth,h:bh,garage:true});
+   // Glowing drive-through bay pad in front
+   const gx0=bx+bw/2,gz0=bz+bd*.78,gw=bw*.72,gd=bd*.38;
+   const pad=new THREE.Mesh(new THREE.PlaneGeometry(gw,gd),new THREE.MeshBasicMaterial({color:0x164a30}));
+   pad.rotation.x=-Math.PI/2;pad.position.set(gx0,.05,gz0);scene.add(pad);
+   // Neon green drive-through archway
+   const postG=new THREE.BoxGeometry(.7,4.2,.7);
+   const p1=new THREE.Mesh(postG,garageArchMat);p1.position.set(gx0-gw/2+.5,2.1,gz0);
+   const p2=new THREE.Mesh(postG,garageArchMat);p2.position.set(gx0+gw/2-.5,2.1,gz0);
+   const beam=new THREE.Mesh(new THREE.BoxGeometry(gw,1.1,.9),garageArchMat);beam.position.set(gx0,4.5,gz0);
+   const sign=new THREE.Mesh(new THREE.BoxGeometry(gw-.8,.45,1.02),neonGreenMat);sign.position.set(gx0,4.5,gz0);
+   scene.add(p1,p2,beam,sign);
+   GARAGES.push({x:gx0,z:gz0,w:gw,d:gd,cool:0});
+   continue;
+  }
+  const si=(gx*5+gy*3)%STYLES.length;
+  const addB=(x0,z0,w0,d0,idx)=>{
+   const h=STYLES[idx][3]+((gx*11+gy*7)%5);
+   const m=new THREE.Mesh(new THREE.BoxGeometry(w0,h,d0),styleMats[idx]);
+   m.position.set(x0+w0/2,h/2,z0+d0/2);scene.add(m);
+   const rf=new THREE.Mesh(new THREE.BoxGeometry(w0+.5,.55,d0+.5),snowRoofMat);
+   rf.position.set(x0+w0/2,h+.27,z0+d0/2);scene.add(rf);
+   BLD.push({x:x0,z:z0,w:w0,d:d0,h});
+  };
+  if((gx+gy)%2===0){
+   const gap=3.8,w1=(bw-gap)/2;
+   addB(bx,bz,w1,bd,si);
+   addB(bx+w1+gap,bz,w1,bd,(si+3)%STYLES.length);
+  }else{
+   addB(bx,bz,bw,bd,si);
+  }
+ }
+}
+
+// Center Tree Plaza (0,0)
+const plazaFloor=new THREE.Mesh(new THREE.PlaneGeometry(TILE-ROAD-WALK*2,TILE-ROAD-WALK*2),MAT({color:0x1b4530}));
+plazaFloor.rotation.x=-Math.PI/2;plazaFloor.position.set(0,.03,0);scene.add(plazaFloor);
+const treeGroup=new THREE.Group();
+const trunkM=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.2,2.6,10),MAT({color:0x4a2a16}));trunkM.position.y=1.3;treeGroup.add(trunkM);
+const pineM=MAT({color:0x166032});
+for(let i=0;i<5;i++){
+ const cn=new THREE.Mesh(new THREE.ConeGeometry(4.4-i*.75,3.4,12),pineM);
+ cn.position.y=3.4+i*2.1;treeGroup.add(cn);
+}
+const starM=new THREE.Mesh(new THREE.OctahedronGeometry(.85),new THREE.MeshBasicMaterial({color:0xffe066}));
+starM.position.y=14.1;treeGroup.add(starM);
+const ornCols=[0xff3b52,0xf2c14e,0x5ec4ff,0x7dff9a];
+for(let i=0;i<24;i++){
+ const lv=i/24,y=2.6+lv*10.2,rad=(4.1-lv*3.5)*.92,a=i*2.4;
+ const o=new THREE.Mesh(new THREE.SphereGeometry(.26,8,6),new THREE.MeshBasicMaterial({color:ornCols[i%4]}));
+ o.position.set(Math.cos(a)*rad,y,Math.sin(a)*rad);treeGroup.add(o);
+}
+scene.add(treeGroup);
+
+// Iconic Hillside "NORTH POLE" Hollywood-style Sign overlooking the city!
+const hill=new THREE.Mesh(new THREE.ConeGeometry(58,28,7),MAT({color:0xdce8f8}));
+hill.scale.set(2.4,1,.7);hill.position.set(0,10,-HALF-36);scene.add(hill);
+const signTex=mkTex(512,96,(g,w,h)=>{
+ g.clearRect(0,0,w,h);
+ g.font='900 66px Rubik,sans-serif';g.textAlign='center';g.textBaseline='middle';
+ g.fillStyle='#1a1014';g.fillText('NORTH POLE',w/2+4,h/2+4);
+ g.fillStyle='#ffffff';g.fillText('NORTH POLE',w/2,h/2);
+});
+const holly=new THREE.Mesh(new THREE.PlaneGeometry(54,10),new THREE.MeshBasicMaterial({map:signTex,transparent:true,side:THREE.DoubleSide}));
+holly.position.set(0,22,-HALF-20);scene.add(holly);
+
+// Glowing Stunt Ramps placed at exciting avenues!
+function addRamp(rx,rz,ang){
+ // Ramp faces direction (sin(ang), cos(ang)) — drive up from behind!
+ const w=5.6,len=9.5,h=3.1;
+ const shape=new THREE.Shape();shape.moveTo(0,0);shape.lineTo(len,0);shape.lineTo(len,h);shape.closePath();
+ const geo=new THREE.ExtrudeGeometry(shape,{depth:w,bevelEnabled:false});
+ geo.translate(-len/2,0,-w/2);
+ const m=new THREE.Mesh(geo,MAT({map:rampTex,color:0xffffff}));
+ m.position.set(rx,0,rz);m.rotation.y=ang-Math.PI/2;scene.add(m);
+ RAMPS.push({x:rx,z:rz,ang,w,len,h});
+}
+addRamp(0,-18,Math.PI);       // Plaza North launch!
+addRamp(18,0,Math.PI/2);      // Plaza East launch!
+addRamp(-54,-18,0);           // West Ave south launch!
+addRamp(54,18,Math.PI);       // East Ave north launch!
+addRamp(-18,54,Math.PI/2);    // South Ave east launch!
+addRamp(18,-54,-Math.PI/2);   // North Ave west launch!
+
+// Starfield + falling snow particles
+const starPts=[];
+for(let i=0;i<500;i++){const a=Math.random()*6.28,e=.18+Math.random()*1.25;starPts.push(Math.cos(a)*Math.cos(e)*210,Math.sin(e)*190,Math.sin(a)*Math.cos(e)*210)}
+const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPts,3));
+scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xffffff,size:1.4,sizeAttenuation:false,fog:false})));
+
+const SN=mobile?260:620,snPos=new Float32Array(SN*3);
+for(let i=0;i<SN;i++){snPos[i*3]=(Math.random()-.5)*70;snPos[i*3+1]=Math.random()*32;snPos[i*3+2]=(Math.random()-.5)*70}
+const snGeo=new THREE.BufferGeometry();snGeo.setAttribute('position',new THREE.BufferAttribute(snPos,3));
+const snowPts=new THREE.Points(snGeo,new THREE.PointsMaterial({color:0xffffff,size:2.2,sizeAttenuation:false}));
+scene.add(snowPts);
+
+// ---------- 3D Elf Builder (Logan, Ellie, Valarie — exact Elf-on-the-Shelf look!) ----------
+function buildElfMesh(cfg){
+ const g=new THREE.Group();
+ const redM=MAT({color:0xd41e26}),whtM=MAT({color:0xf8f5f0}),skinM=MAT({color:0xf5c6b0});
+ const hairM=MAT({color:cfg.hair}),eyeM=new THREE.MeshBasicMaterial({color:0x227ec2}),blkM=new THREE.MeshBasicMaterial({color:0x100c12}),cheekM=new THREE.MeshBasicMaterial({color:0xea8f8d});
+ // Legs
+ const legG=new THREE.CylinderGeometry(.12,.11,.55,8);
+ const lL=new THREE.Mesh(legG,redM);lL.position.set(-.16,.28,0);
+ const lR=new THREE.Mesh(legG,redM);lR.position.set(.16,.28,0);
+ g.add(lL,lR);
+ // Torso (red onesie + big white pointed collar)
+ const torso=new THREE.Mesh(new THREE.CylinderGeometry(.24,.28,.62,10),redM);torso.position.y=.82;g.add(torso);
+ const collar=new THREE.Mesh(new THREE.ConeGeometry(.42,.26,6),whtM);collar.position.y=1.08;g.add(collar);
+ // Arms + puffy white mittens
+ const armG=new THREE.CylinderGeometry(.09,.08,.48,8),mitG=new THREE.SphereGeometry(.12,8,6);
+ const aL=new THREE.Group();aL.position.set(-.32,1.02,0);
+ const aLm=new THREE.Mesh(armG,redM);aLm.position.y=-.22;const mL=new THREE.Mesh(mitG,whtM);mL.position.y=-.46;aL.add(aLm,mL);
+ const aR=new THREE.Group();aR.position.set(.32,1.02,0);
+ const aRm=new THREE.Mesh(armG,redM);aRm.position.y=-.22;const mR=new THREE.Mesh(mitG,whtM);mR.position.y=-.46;aR.add(aRm,mR);
+ g.add(aL,aR);
+ // Head + dark hair cap + cute round ears + HUGE blue eyes + rosy cheeks
+ const head=new THREE.Group();head.position.y=1.42;
+ head.add(new THREE.Mesh(new THREE.SphereGeometry(.32,12,10),skinM));
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.33,12,10,0,Math.PI*2,0,Math.PI*.55),hairM);hair.rotation.x=-.25;head.add(hair);
+ const earG=new THREE.SphereGeometry(.08,6,6);
+ const eL=new THREE.Mesh(earG,skinM);eL.position.set(-.31,-.02,0);
+ const eR=new THREE.Mesh(earG,skinM);eR.position.set(.31,-.02,0);
+ head.add(eL,eR);
+ // Face (+Z is forward in elf local space)
+ const sclG=new THREE.SphereGeometry(.075,8,6),irG=new THREE.SphereGeometry(.048,6,6),chG=new THREE.SphereGeometry(.06,6,6);
+ [-.11,.11].forEach(ex=>{
+  const sc=new THREE.Mesh(sclG,whtM);sc.position.set(ex,.03,.28);sc.scale.set(1,1.15,.5);
+  const ir=new THREE.Mesh(irG,eyeM);ir.position.set(ex,.03,.31);
+  const pu=new THREE.Mesh(new THREE.SphereGeometry(.026,6,6),blkM);pu.position.set(ex,.03,.34);
+  const ch=new THREE.Mesh(chG,cheekM);ch.position.set(ex*1.35,-.07,.27);ch.scale.set(1,.7,.4);
+  head.add(sc,ir,pu,ch);
+ });
+ // Thick curved white hat brim + pointed red hat (NO pom-pom!)
+ const brim=new THREE.Mesh(new THREE.TorusGeometry(.29,.085,8,16),whtM);brim.rotation.x=Math.PI/2-.22;brim.position.set(0,.17,-.04);head.add(brim);
+ const hat=new THREE.Mesh(new THREE.ConeGeometry(.31,.68,12),redM);
+ hat.position.set(0,.46,cfg.floppy?-.16:-.05);
+ hat.rotation.x=cfg.floppy?-.58:-.18;
+ head.add(hat);
+ if(cfg.bow){
+  const bow=new THREE.Mesh(new THREE.BoxGeometry(.28,.1,.1),MAT({color:0xf2c14e}));
+  bow.position.set(0,.26,.22);head.add(bow);
+ }
+ g.add(head);
+ g.scale.setScalar(cfg.scale);
+ g.userData={lL,lR,aL,aR};
+ return g;
+}
+
+// ---------- 3D Vehicle Builder ----------
+const VTYPES={
+ sleigh:     {name:"Santa's Sleigh",w:2.3,l:4.4,acc:24,max:25,rev:9,turn:2.5,hp:210,mass:1.4,col:0xc8102e,col2:0xf2c14e,fly:true,horn:[659,784,1046],chaos:300},
+ convertible:{name:'Toy Convertible',w:2.1,l:4.0,acc:22,max:23,rev:9,turn:2.6,hp:140,mass:1.0,col:0xe0243f,col2:0xff6b7a,horn:[587,740],chaos:120},
+ van:        {name:'Gift Delivery Van',w:2.4,l:4.9,acc:16,max:18,rev:8,turn:2.0,hp:220,mass:2.0,col:0x1f7a46,col2:0xf2c14e,horn:[220,185],chaos:140},
+ plow:       {name:'Mall Snowplow',w:2.7,l:5.2,acc:15,max:16.5,rev:8,turn:1.8,hp:330,mass:3.2,col:0xe8a820,col2:0xd4213d,horn:[130,110],chaos:200},
+ roomba:     {name:'Turbo Roomba',w:2.5,l:2.5,acc:23,max:20,rev:12,turn:3.7,hp:150,mass:1.1,col:0x525460,col2:0xff3030,horn:[920,1180],chaos:180},
+ cop:        {name:'Elf Patrol SUV',w:2.3,l:4.5,acc:21,max:22,rev:9,turn:2.4,hp:185,mass:1.4,col:0xf5f2ee,col2:0xd41e26,cop:true,horn:[700,520],chaos:250},
+ minivan:    {name:"Ellie's Minivan",w:2.4,l:4.7,acc:20,max:21,rev:9,turn:2.2,hp:230,mass:1.7,col:0x7c1e34,col2:0xf5f2ee,horn:[330,311],chaos:300},
+};
+const CIV_KEYS=['convertible','convertible','van','van','roomba','plow'];
+const WRAPS=[[0xd41e26,0xf2c14e],[0x1e7a46,0xfff4e6],[0x2a62b8,0xfff4e6],[0x8a2ca0,0xf2c14e],[0xf2c14e,0xd41e26],[0x20a0a8,0xfff4e6]];
+const wheelGeo=new THREE.CylinderGeometry(.42,.42,.32,10);wheelGeo.rotateZ(Math.PI/2);
+const tireMat=MAT({color:0x1a1c22}),glassMat=MAT({color:0x2b4d6e}),headMat=new THREE.MeshBasicMaterial({color:0xfff6b0}),tailMat=new THREE.MeshBasicMaterial({color:0xff3030});
+
+function buildCarMesh(kind){
+ const sp=VTYPES[kind],g=new THREE.Group();
+ const bodyMat=MAT({color:sp.col}),trimMat=MAT({color:sp.col2});
+ g.userData={bodyMat,trimMat,sirL:null,sirR:null};
+ if(kind==='roomba'){
+  const disc=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.3,.55,18),bodyMat);disc.position.y=.35;g.add(disc);
+  const top=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,.12,16),tireMat);top.position.y=.65;g.add(top);
+  const led=new THREE.Mesh(new THREE.SphereGeometry(.18,8,6),new THREE.MeshBasicMaterial({color:0xff3030}));led.position.set(0,.74,.45);g.add(led);
+  return g;
+ }
+ // Wheels (except sleigh)
+ if(kind==='sleigh'){
+  const runG=new THREE.BoxGeometry(.16,.24,sp.l+.8);
+  const rL=new THREE.Mesh(runG,trimMat);rL.position.set(-sp.w/2-.05,.15,0);
+  const rR=new THREE.Mesh(runG,trimMat);rR.position.set(sp.w/2+.05,.15,0);
+  const sled=new THREE.Mesh(new THREE.BoxGeometry(sp.w,1.0,sp.l),bodyMat);sled.position.y=.85;
+  const trim=new THREE.Mesh(new THREE.BoxGeometry(sp.w+.08,.22,sp.l+.08),trimMat);trim.position.y=1.35;
+  const sack=new THREE.Mesh(new THREE.DodecahedronGeometry(.85),MAT({color:0x7a4822}));sack.position.set(0,1.5,-1.1);
+  g.add(rL,rR,sled,trim,sack);
+ }else{
+  [[-sp.w/2-.05,sp.l*.32],[sp.w/2+.05,sp.l*.32],[-sp.w/2-.05,-sp.l*.32],[sp.w/2+.05,-sp.l*.32]].forEach(([wx,wz])=>{
+   const w=new THREE.Mesh(wheelGeo,tireMat);w.position.set(wx,.42,wz);g.add(w);
+  });
+  const baseH=kind==='van'||kind==='plow'?1.1:.85;
+  const base=new THREE.Mesh(new THREE.BoxGeometry(sp.w,baseH,sp.l),bodyMat);base.position.y=.45+baseH/2;g.add(base);
+  if(kind==='van'){
+   const box=new THREE.Mesh(new THREE.BoxGeometry(sp.w-.05,1.25,sp.l*.72),MAT({map:wrapTex('#1f7a46','#f2c14e')}));
+   box.position.set(0,1.65,-.45);g.add(box);
+   const bow=new THREE.Mesh(new THREE.TorusGeometry(.38,.12,6,10),trimMat);bow.position.set(0,2.4,-.45);g.add(bow);
+  }else if(kind==='convertible'){
+   const ws=new THREE.Mesh(new THREE.BoxGeometry(sp.w-.25,.6,.14),glassMat);ws.position.set(0,1.45,.65);ws.rotation.x=-.35;g.add(ws);
+  }else{
+   const cab=new THREE.Mesh(new THREE.BoxGeometry(sp.w-.25,.95,sp.l*.52),kind==='cop'?bodyMat:bodyMat);cab.position.set(0,1.65,-.15);g.add(cab);
+   const ws=new THREE.Mesh(new THREE.BoxGeometry(sp.w-.32,.7,.1),glassMat);ws.position.set(0,1.68,sp.l*.12);g.add(ws);
+  }
+  if(kind==='plow'){
+   const blade=new THREE.Mesh(new THREE.BoxGeometry(sp.w+.9,1.0,.35),trimMat);blade.position.set(0,.65,sp.l/2+.45);blade.rotation.x=.22;g.add(blade);
+  }
+  if(kind==='cop'){
+   const bar=new THREE.Mesh(new THREE.BoxGeometry(1.4,.18,.32),tireMat);bar.position.set(0,2.22,-.1);g.add(bar);
+   const sL=new THREE.Mesh(new THREE.BoxGeometry(.55,.22,.34),new THREE.MeshBasicMaterial({color:0xff3030}));sL.position.set(-.38,2.24,-.1);
+   const sR=new THREE.Mesh(new THREE.BoxGeometry(.55,.22,.34),new THREE.MeshBasicMaterial({color:0x2ecc71}));sR.position.set(.38,2.24,-.1);
+   g.add(sL,sR);g.userData.sirL=sL;g.userData.sirR=sR;
+  }
+ }
+ // Headlights (+Z is forward) & taillights (-Z)
+ [-sp.w*.34,sp.w*.34].forEach(hx=>{
+  const hl=new THREE.Mesh(new THREE.BoxGeometry(.35,.22,.1),headMat);hl.position.set(hx,.82,sp.l/2+.04);g.add(hl);
+  const tl=new THREE.Mesh(new THREE.BoxGeometry(.38,.22,.1),tailMat);tl.position.set(hx,.82,-sp.l/2-.04);g.add(tl);
+ });
+ return g;
+}
+
+// ---------- 3D Props & Pedestrians ----------
+const snowM=MAT({color:0xf4f9ff}),carrotM=MAT({color:0xff7a20}),hatBlkM=MAT({color:0x1a1820});
+const crateGeo=new THREE.BoxGeometry(1.5,1.5,1.5),crateMats=[MAT({map:wrapTex('#d41e26','#f2c14e')}),MAT({map:wrapTex('#1f7a46','#fff4e6')}),MAT({map:wrapTex('#2a62b8','#f2c14e')})];
+const lampPoleM=MAT({color:0x323642}),lampBulbM=new THREE.MeshBasicMaterial({color:0xffe9a0});
+const gbrM=MAT({color:0xb86830}),grdM=MAT({color:0x1f6f9e});
+
+function buildPropMesh(kind){
+ const g=new THREE.Group();
+ if(kind==='snowman'){
+  const b1=new THREE.Mesh(new THREE.SphereGeometry(.72,10,8),snowM);b1.position.y=.65;
+  const b2=new THREE.Mesh(new THREE.SphereGeometry(.52,10,8),snowM);b2.position.y=1.5;
+  const b3=new THREE.Mesh(new THREE.SphereGeometry(.38,10,8),snowM);b3.position.y=2.15;
+  const nose=new THREE.Mesh(new THREE.ConeGeometry(.09,.45,6),carrotM);nose.rotation.x=Math.PI/2;nose.position.set(0,2.15,.44);
+  const hat=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.36,8),hatBlkM);hat.position.y=2.62;
+  g.add(b1,b2,b3,nose,hat);
+ }else if(kind==='crate'){
+  const m=new THREE.Mesh(crateGeo,crateMats[Math.floor(Math.random()*crateMats.length)]);m.position.y=.75;g.add(m);
+ }else{
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.1,.14,4.8,6),lampPoleM);pole.position.y=2.4;
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.32,8,6),lampBulbM);bulb.position.y=4.95;
+  g.add(pole,bulb);
+ }
+ return g;
+}
+
+function buildPedMesh(guard){
+ const g=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.BoxGeometry(.65,.9,.34),guard?grdM:gbrM);body.position.y=.75;
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.3,8,6),gbrM);head.position.y=1.45;
+ const eyeM=new THREE.MeshBasicMaterial({color:guard?0xff3030:0xfff4e6});
+ [-.1,.1].forEach(ex=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.05,5,5),eyeM);e.position.set(ex,1.5,.26);g.add(e)});
+ g.add(body,head);
+ return g;
+}
+
+// ---------- pooled explosion particles ----------
+const NP=160,pGeo=new THREE.BoxGeometry(.24,.24,.24);
+const pMeshes=[],pData=[];
+for(let i=0;i<NP;i++){
+ const m=new THREE.Mesh(pGeo,new THREE.MeshBasicMaterial({color:0xffffff}));
+ m.visible=false;scene.add(m);pMeshes.push(m);
+ pData.push({x:0,y:0,z:0,vx:0,vy:0,vz:0,l:0});
+}
+let pIdx=0;
+function burst(px,py,pz,cols,n=12,spd=9){
+ for(let i=0;i<n;i++){
+  const idx=pIdx++%NP,d=pData[idx],m=pMeshes[idx];
+  const a=Math.random()*6.28,sp=spd*(.3+Math.random()*.8);
+  d.x=px;d.y=py;d.z=pz;d.vx=Math.cos(a)*sp;d.vy=2+Math.random()*spd*.7;d.vz=Math.sin(a)*sp;d.l=.5+Math.random()*.55;
+  m.material.color.setHex(cols[i%cols.length]);m.visible=true;m.position.set(px,py,pz);
+ }
+}
+
+// ---------- collisions ----------
+function isBlocked(px,pz,r=.6){
+ if(px-r<-HALF+1||px+r>HALF-1||pz-r<-HALF+1||pz+r>HALF-1)return true;
+ for(const b of BLD){if(px+r>b.x&&px-r<b.x+b.w&&pz+r>b.z&&pz-r<b.z+b.d)return true}
+ if(Math.hypot(px,pz)<2.2+r)return true; // Plaza tree trunk
+ return false;
+}
+function pushOut(o,r){
+ o.x=Math.max(-HALF+1+r,Math.min(HALF-1-r,o.x));
+ o.z=Math.max(-HALF+1+r,Math.min(HALF-1-r,o.z));
+ let hit=false;
+ for(const b of BLD){
+  if((o.y||0)>b.h+.4)continue; // flying over rooftop!
+  const cx=Math.max(b.x,Math.min(o.x,b.x+b.w)),cz=Math.max(b.z,Math.min(o.z,b.z+b.d));
+  const dx=o.x-cx,dz=o.z-cz,d=Math.hypot(dx,dz);
+  if(d<r){
+   hit=true;
+   if(d>.001){o.x=cx+dx/d*r;o.z=cz+dz/d*r}
+   else{
+    const dl=o.x-b.x,dr=b.x+b.w-o.x,dt=o.z-b.z,db=b.z+b.d-o.z,m=Math.min(dl,dr,dt,db);
+    if(m===dl)o.x=b.x-r;else if(m===dr)o.x=b.x+b.w+r;else if(m===dt)o.z=b.z-r;else o.z=b.z+b.d+r;
+   }
+  }
+ }
+ if((o.y||0)<13){
+  const td=Math.hypot(o.x,o.z);
+  if(td<2.2+r&&td>.001){hit=true;o.x=o.x/td*(2.2+r);o.z=o.z/td*(2.2+r)}
+ }
+ return hit;
+}
+function rampHeightAt(px,pz){
+ for(const rm of RAMPS){
+  const dx=px-rm.x,dz=pz-rm.z,ca=Math.cos(rm.ang),sa=Math.sin(rm.ang);
+  const fwd=dx*sa+dz*ca,side=dx*ca-dz*sa;
+  if(Math.abs(side)<rm.w/2+.5&&Math.abs(fwd)<rm.len/2+.4){
+   const t=Math.max(0,Math.min(1,(fwd+rm.len/2)/rm.len));
+   return{h:t*rm.h,rm,t};
+  }
+ }
+ return null;
+}
+
+// ---------- game state ----------
+let best=0;try{best=+localStorage.getItem('gtsvBest')||0}catch(e){}
+const showBest=()=>{$('best').textContent=best?`HIGHEST CHAOS: ${best.toLocaleString()}`:''};showBest();
+
+let S=null;
+const dynGroup=new THREE.Group();scene.add(dynGroup);
+
+const ELF_DEFS=[
+ {name:'LOGAN',color:'#e0243f',hair:0x381e14,scale:.82,floppy:false,bow:false,spawn:[0,14],quip:'Logan was eyeing Santa\'s Sleigh.'},
+ {name:'ELLIE',color:'#ff8a96',hair:0x381e14,scale:1.0,floppy:true,bow:false,spawn:[-36,24],quip:'Ellie was glaring at an illegally parked Roomba.'},
+ {name:'VALARIE',color:'#7dff9a',hair:0x5e3418,scale:.94,floppy:false,bow:true,spawn:[36,-20],quip:'Valarie was measuring a present stack in traffic.'},
+];
+
+function addCar(kind,px,pz,ang,ai=null){
+ const sp=VTYPES[kind],m=buildCarMesh(kind);
+ m.position.set(px,0,pz);m.rotation.y=ang;dynGroup.add(m);
+ const c={kind,x:px,y:0,z:pz,vx:0,vy:0,vz:0,ang,pitch:0,hp:sp.hp,maxHp:sp.hp,ai,driver:ai?'npc':null,stolen:false,dead:false,mesh:m,airborne:false,stuntAir:0,flying:false};
+ S.cars.push(c);return c;
+}
+function spawnTraffic(kind=null,nearP=false){
+ const k=kind||CIV_KEYS[Math.floor(Math.random()*CIV_KEYS.length)];
+ for(let tr=0;tr<20;tr++){
+  const hz=Math.random()<.5,lane=Math.floor(Math.random()*(GRID-1))+1,dir=Math.random()<.5?1:-1;
+  const off=dir>0?2.6:-2.6;
+  const px=hz?-HALF+10+Math.random()*(HALF*2-20):-HALF+lane*TILE-off;
+  const pz=hz?-HALF+lane*TILE+off:-HALF+10+Math.random()*(HALF*2-20);
+  if(nearP){const p=curElf(),d=Math.hypot(px-p.x,pz-p.z);if(d<42||d>95)continue}
+  else if(Math.hypot(px,pz)<24)continue;
+  if(isBlocked(px,pz,3))continue;
+  const ang=hz?(dir>0?Math.PI/2:-Math.PI/2):(dir>0?0:Math.PI);
+  return addCar(k,px,pz,ang,{mode:'cruise',spd:6.5+Math.random()*3.5,turnCd:0});
+ }
+ return null;
+}
+function spawnProp(kind,px,pz){
+ const m=buildPropMesh(kind);m.position.set(px,0,pz);dynGroup.add(m);
+ S.props.push({kind,x:px,z:pz,r:kind==='lamp'?.65:1.1,alive:true,respawn:0,mesh:m});
+}
+function spawnPed(nearP=false,guard=false){
+ for(let tr=0;tr<22;tr++){
+  let px,pz;
+  if(nearP){const p=curElf(),a=Math.random()*6.28,d=34+Math.random()*28;px=p.x+Math.cos(a)*d;pz=p.z+Math.sin(a)*d}
+  else{px=(Math.random()-.5)*(HALF*2-14);pz=(Math.random()-.5)*(HALF*2-14)}
+  if(isBlocked(px,pz,1.2))continue;
+  if(Math.hypot(px-curElf().x,pz-curElf().z)<16)continue;
+  const m=buildPedMesh(guard);m.position.set(px,0,pz);dynGroup.add(m);
+  const pd={guard,x:px,z:pz,ang:Math.random()*6.28,t:Math.random()*3,alive:true,hp:guard?2:1,atkCd:0,flee:0,mesh:m};
+  S.peds.push(pd);return pd;
+ }
+ return null;
+}
+
+const curElf=()=>S.elves[S.active];
+
+function clearDynamic(){
+ while(dynGroup.children.length){dynGroup.remove(dynGroup.children[0])}
+ for(let i=0;i<NP;i++){pData[i].l=0;pMeshes[i].visible=false}
+}
+
+function initGame(){
+ clearDynamic();
+ S={
+  run:true,paused:false,t:0,active:0,
+  elves:[],cars:[],props:[],peds:[],shots:[],bombs:[],
+  chaos:0,combo:1,comboT:0,heat:0,stars:0,maxStars:0,coolT:0,
+  stunts:0,stolen:0,slowMo:0,shake:0,
+  sw:null, // sky-zoom switch animation state
+  camPos:new THREE.Vector3(0,8,24),camLook:new THREE.Vector3(0,1.5,14),
+  santaCd:0,
+ };
+ // Spawn all 3 playable elves in different spots of North Pole City!
+ ELF_DEFS.forEach((def,i)=>{
+  const m=buildElfMesh(def);m.position.set(def.spawn[0],0,def.spawn[1]);dynGroup.add(m);
+  S.elves.push({idx:i,def,x:def.spawn[0],y:0,z:def.spawn[1],vx:0,vy:0,vz:0,ang:Math.PI,hp:100,maxHp:100,car:null,anim:0,inv:0,throwCd:0,bust:0,mesh:m});
+ });
+ // Hero rides parked near each elf!
+ addCar('sleigh',-7,15,Math.PI/2,null);
+ addCar('convertible',7,15,-Math.PI/2,null);
+ addCar('minivan',-30,24,0,null);
+ addCar('plow',-42,20,Math.PI/2,null);
+ addCar('van',31,-20,Math.PI,null);
+ addCar('roomba',41,-22,0,null);
+ // Traffic
+ for(let i=0;i<14;i++)spawnTraffic(null,false);
+ // Sidewalk snowmen, present crates & street lamps
+ for(let gy=0;gy<GRID;gy++)for(let gx=0;gx<GRID;gx++){
+  const bx=-HALF+gx*TILE+ROAD/2+1,bz=-HALF+gy*TILE+ROAD/2+1,sp=TILE-ROAD-2;
+  spawnProp('snowman',bx+1.4,bz+1.4);
+  spawnProp('crate',bx+sp-1.4,bz+1.4);
+  spawnProp('lamp',bx+1.4,bz+sp-1.4);
+  spawnProp('snowman',bx+sp-1.4,bz+sp-1.4);
+ }
+ // Plaza snowmen ring
+ for(let i=0;i<6;i++){const a=i*Math.PI/3;spawnProp(i%2?'snowman':'crate',Math.cos(a)*8,Math.sin(a)*8)}
+ for(let i=0;i<18;i++)spawnPed(false,false);
+
+ $('start').hidden=true;$('over').hidden=true;$('pause').hidden=true;$('banner').hidden=true;
+ updateWheelUI();updateHudText();
+ toast('E: STEAL SLEIGH · SPACE: FLY SLEIGH · TAB: SWITCH ELF!','#f2c14e',4);
+ sfx(523,.1,'triangle',.06);setTimeout(()=>sfx(784,.15,'triangle',.06),90);
+}
+
+// ---------- GTA V Sky-Zoom Character Switch! ----------
+function switchElf(idx){
+ if(!S||!S.run||S.paused||S.sw||idx===S.active)return;
+ const from=curElf(),to=S.elves[idx];
+ S.sw={fromIdx:S.active,toIdx:idx,t:0,dur:1.35,fromP:S.camPos.clone(),fromL:S.camLook.clone()};
+ // Classic GTA V 3-thump switch SFX!
+ sfx(95,.18,'sine',.09,55);
+ setTimeout(()=>sfx(115,.18,'sine',.09,65),340);
+ setTimeout(()=>sfx(150,.22,'triangle',.08,90),720);
+ toast(`SWITCHING TO ${to.def.name}…`,to.def.color,1.4);
+}
+function updateWheelUI(){
+ if(!S)return;
+ const e=curElf();
+ $('elfBadge').textContent=e.def.name;$('elfBadge').style.borderColor=e.def.color;
+ document.querySelectorAll('.wbtn').forEach(b=>b.classList.toggle('on',+b.dataset.i===S.active));
+ $('bact').textContent=e.car?'DRIFT':'TOSS';
+ $('bcar').textContent=e.car?'EXIT':'CAR';
+ $('bsub').textContent=e.car&&VTYPES[e.car.kind].fly?'🚀 FLY SLEIGH':(e.car?'🔔 HORN':'JUMP');
+}
+document.querySelectorAll('.wbtn').forEach(b=>{
+ b.addEventListener('pointerdown',e=>{e.preventDefault();switchElf(+b.dataset.i)});
+});
+
+// ---------- HUD helpers ----------
+let toastTimer=0;
+function toast(msg,col='#f2c14e',dur=2.4){
+ const el=$('toast');el.textContent=msg;el.style.color=col;el.style.borderColor=col;el.classList.add('on');
+ toastTimer=dur;
+}
+let stuntTimer=0;
+function showStunt(title,sub){
+ $('stuntT').textContent=title;$('stuntP').textContent=sub;$('stunt').classList.add('on');stuntTimer=2.3;
+}
+function starsFor(h){return h>=95?5:h>=74?4:h>=50?3:h>=28?2:h>=10?1:0}
+function addChaos(pts,heatAdd,label=null){
+ S.comboT=3.4;
+ const g=Math.round(pts*S.combo);
+ S.chaos+=g;S.combo=Math.min(10,+(S.combo+.25).toFixed(2));
+ if(heatAdd>0){
+  S.heat=Math.min(100,S.heat+heatAdd);S.coolT=6.5;
+  const ns=starsFor(S.heat);
+  if(ns>S.stars){
+   S.stars=ns;if(ns>S.maxStars)S.maxStars=ns;
+   const ms=['','★ NAUGHTY LIST! GINGERBREAD PATROL ALERTED','★★ ELF PATROL SUV IN PURSUIT!','★★★ HIGH-SPEED HOLIDAY CHASE!','★★★★ ROOMBA SWAT DEPLOYED!','★★★★★ SANTA COAL STRIKE INBOUND!'];
+   toast(ms[ns],'#ff5c6c',3.2);
+   sfx(440,.14,'sawtooth',.07,660);setTimeout(()=>sfx(660,.18,'sawtooth',.07,880),120);
+  }
+ }
+ if(label)toast(`${label} +${g}`,S.combo>=3?'#5ec4ff':'#f2c14e',1.3);
+}
+
+// ---------- input ----------
+const K={};let joy={x:0,y:0},actHeld=false,subHeld=false;
+addEventListener('keydown',e=>{
+ if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code))e.preventDefault();
+ K[e.code]=true;
+ if(!S||!S.run){if((e.code==='Space'||e.code==='Enter')&&(!$('start').hidden||!$('over').hidden))initGame();return}
+ if(e.code==='KeyP'||e.code==='Escape'){togglePause();return}
+ if(e.code==='KeyM'){$('pmute').click();return}
+ if(e.code==='KeyR'){cycleRadio();return}
+ if(S.paused)return;
+ if(e.code==='Tab'){switchElf((S.active+1)%3);return}
+ if(e.code==='Digit1'){switchElf(0);return}
+ if(e.code==='Digit2'){switchElf(1);return}
+ if(e.code==='Digit3'){switchElf(2);return}
+ if(e.code==='KeyE'||e.code==='Enter')toggleCar();
+ if(e.code==='KeyH')honk();
+ if(e.code==='KeyF')if(!curElf().car)tossCane();
+});
+addEventListener('keyup',e=>{K[e.code]=false});
+$('view').addEventListener('mousedown',()=>{if(!S||!S.run||S.paused||S.sw)return;if(curElf().car)honk();else tossCane()});
+
+const st=$('stick'),kn=$('knob');let sid=null;
+function mvStick(e){
+ const r=st.getBoundingClientRect();let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;
+ const m=Math.hypot(dx,dy),lim=r.width/2-18;if(m>lim){dx*=lim/m;dy*=lim/m}
+ joy={x:dx/lim,y:dy/lim};kn.style.transform=`translate(${dx}px,${dy}px)`;
+}
+const endStick=()=>{sid=null;joy={x:0,y:0};kn.style.transform=''};
+st.addEventListener('pointerdown',e=>{e.preventDefault();sid=e.pointerId;st.setPointerCapture(sid);mvStick(e)});
+st.addEventListener('pointermove',e=>{if(e.pointerId===sid)mvStick(e)});
+st.addEventListener('pointerup',endStick);st.addEventListener('pointercancel',endStick);
+
+const bindBtn=(id,dn,up)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');dn()});const o=()=>{b.classList.remove('on');up&&up()};b.addEventListener('pointerup',o);b.addEventListener('pointercancel',o)};
+bindBtn('bact',()=>{actHeld=true;if(S&&S.run&&!S.paused&&!curElf().car)tossCane()},()=>{actHeld=false});
+bindBtn('bcar',()=>{if(S&&S.run&&!S.paused)toggleCar()});
+bindBtn('bsub',()=>{subHeld=true;if(S&&S.run&&!S.paused&&curElf().car&&!VTYPES[curElf().car.kind].fly)honk()},()=>{subHeld=false});
+
+function togglePause(){if(!S||!S.run)return;S.paused=!S.paused;$('pause').hidden=!S.paused}
+$('ppause').onclick=togglePause;$('resume').onclick=togglePause;
+$('go').onclick=initGame;$('again').onclick=initGame;$('restartP').onclick=initGame;
+
+// ---------- actions ----------
+function toggleCar(){
+ const p=curElf();if(S.sw)return;
+ if(p.car){
+  const c=p.car;
+  if(c.y>2.5){toast('LAND THE SLEIGH FIRST!','#ff5c6c',1.4);return}
+  p.x=c.x+Math.cos(c.ang)*2.6;p.z=c.z-Math.sin(c.ang)*2.6;p.y=0;p.vx=c.vx*.2;p.vz=c.vz*.2;p.ang=c.ang;
+  pushOut(p,.6);
+  c.driver=null;c.ai=null;p.car=null;p.mesh.visible=true;
+  updateWheelUI();sfx(260,.08,'triangle',.05,180);return;
+ }
+ let bestC=null,bd=5.6;
+ for(const c of S.cars){if(c.dead)continue;const d=Math.hypot(c.x-p.x,c.z-p.z);if(d<bd){bd=d;bestC=c}}
+ if(!bestC){toast('WALK CLOSER TO A VEHICLE!','#f2c14e',1.2);return}
+ // Check if another playable elf was inside
+ for(const o of S.elves){if(o!==p&&o.car===bestC){o.car=null;o.mesh.visible=true;o.x=bestC.x-2.4;o.z=bestC.z}}
+ bestC.ai=null;bestC.driver=p;p.car=bestC;p.bust=0;p.mesh.visible=(bestC.kind==='sleigh'||bestC.kind==='convertible'||bestC.kind==='roomba');
+ updateWheelUI();
+ const sp=VTYPES[bestC.kind];
+ if(!bestC.stolen){
+  bestC.stolen=true;S.stolen++;
+  addChaos(sp.chaos,bestC.kind==='cop'||bestC.kind==='minivan'?8:bestC.kind==='sleigh'?5:3.5,bestC.kind==='sleigh'?'GRAND THEFT SLEIGH!':'HIJACKED!');
+  toast(sp.fly?`${sp.name.toUpperCase()} — HOLD SPACE TO FLY!`:`HIJACKED ${sp.name.toUpperCase()}!`,'#f2c14e',2.4);
+ }else toast(sp.fly?`${sp.name.toUpperCase()} (HOLD SPACE TO FLY!)`:sp.name.toUpperCase(),'#fff4e6',1.4);
+ sfx(330,.08,'square',.05,520);
+}
+
+function honk(){
+ const c=curElf().car;
+ if(!c){sfx(784,.07,'triangle',.05,980);return}
+ VTYPES[c.kind].horn.forEach((f,i)=>setTimeout(()=>sfx(f,.11,c.kind==='sleigh'?'triangle':'sawtooth',.06),i*70));
+ for(const pd of S.peds)if(pd.alive&&!pd.guard&&Math.hypot(pd.x-c.x,pd.z-c.z)<14)pd.flee=3;
+}
+
+function tossCane(){
+ const p=curElf();if(p.throwCd>0)return;
+ p.throwCd=.28;
+ const m=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,.7),new THREE.MeshBasicMaterial({color:0xff4d5e}));
+ const dx=Math.sin(p.ang),dz=Math.cos(p.ang);
+ m.position.set(p.x+dx,p.y+1.1,p.z+dz);dynGroup.add(m);
+ S.shots.push({x:m.position.x,y:m.position.y,z:m.position.z,vx:dx*28,vz:dz*28,l:.9,mesh:m});
+ sfx(720,.08,'triangle',.05,360);
+}
+
+function hurtElf(dmg,why){
+ const p=curElf();if(p.inv>0||!S.run)return;
+ p.hp=Math.max(0,p.hp-dmg);p.inv=.5;S.shake=Math.max(S.shake,.45);
+ sfx(110,.22,'sawtooth',.08,55);burst(p.x,p.y+1,p.z,[0xff6b7a,0xfff4e6],8,7);
+ if(p.hp<=0)endRun('wasted',why||'Too much North Pole chaos at once.');
+}
+
+function explodeCar(c){
+ if(c.dead)return;c.dead=true;c.mesh.visible=false;
+ burst(c.x,c.y+1,c.z,[0xff5c6c,0xf2c14e,0xfff4e6,0x2ecc71],28,15);
+ S.shake=.7;sfx(90,.4,'sawtooth',.09,32);
+ const p=curElf();
+ if(p.car===c){c.y=0;toggleCar();hurtElf(32,'Your ride burst into wrapping-paper confetti.')}
+ addChaos(240,6,'UNWRAPPED!');
+}
+
+function endRun(kind,why){
+ if(!S.run)return;S.run=false;
+ if(S.chaos>best){best=S.chaos;try{localStorage.setItem('gtsvBest',best)}catch(e){}}
+ showBest();
+ $('banT').textContent=kind==='busted'?'BACK ON THE SHELF':'ON THE NAUGHTY LIST';
+ $('banT').style.color=kind==='busted'?'#5ec4ff':'#ff4d5e';
+ $('banP').textContent=why;$('banner').hidden=false;
+ sfx(330,.2,'sawtooth',.08,160);setTimeout(()=>sfx(160,.45,'sawtooth',.08,70),180);
+ setTimeout(()=>{
+  $('banner').hidden=true;
+  $('overT').textContent=kind==='busted'?'BACK ON THE SHELF':'ON THE NAUGHTY LIST';
+  $('overP').textContent=why;
+  $('stats').innerHTML=`
+   <div class="stat"><small>Chaos Score</small><strong>${S.chaos.toLocaleString()}</strong></div>
+   <div class="stat"><small>Best Chaos</small><strong>${best.toLocaleString()}</strong></div>
+   <div class="stat"><small>Stunt Jumps</small><strong>${S.stunts}</strong></div>
+   <div class="stat"><small>Peak Naughty</small><strong>${'★'.repeat(S.maxStars)||'NICE'}</strong></div>`;
+  $('over').hidden=false;
+ },1500);
+}
+
+// ---------- update ----------
+function update(rawDt){
+ // Slow-mo during epic stunt jumps!
+ if(S.slowMo>0)S.slowMo-=rawDt;
+ const dt=S.slowMo>0?rawDt*.42:rawDt;
+ S.t+=dt;
+ if(toastTimer>0&&(toastTimer-=rawDt)<=0)$('toast').classList.remove('on');
+ if(stuntTimer>0&&(stuntTimer-=rawDt)<=0)$('stunt').classList.remove('on');
+ if(S.comboT>0&&(S.comboT-=dt)<=0)S.combo=1;
+ if(S.shake>0)S.shake=Math.max(0,S.shake-rawDt*1.8);
+
+ // Radio
+ const st=STATIONS[station];
+ if(st.notes&&!muted){
+  radioAcc+=rawDt*1000;
+  if(radioAcc>=st.tempo){radioAcc-=st.tempo;const n=st.notes[radioStep%st.notes.length];radioStep++;if(n)sfx(n,st.tempo/1400,st.wave,.015)}
+ }
+
+ // Handle GTA V Sky-Zoom Character Switch animation!
+ if(S.sw){
+  S.sw.t+=rawDt;
+  const k=Math.min(1,S.sw.t/S.sw.dur);
+  const to=S.elves[S.sw.toIdx],destX=to.x,destZ=to.z,destY=to.y;
+  const endPos=new THREE.Vector3(destX-Math.sin(to.ang)*9,destY+4.8,destZ-Math.cos(to.ang)*9);
+  const endLook=new THREE.Vector3(destX,destY+1.4,destZ);
+  // Smooth bell curve up to sky (+55m) and back down!
+  const sky=Math.sin(k*Math.PI);
+  const ease=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+  S.camPos.lerpVectors(S.sw.fromP,endPos,ease);S.camPos.y+=sky*56;
+  S.camLook.lerpVectors(S.sw.fromL,endLook,ease);
+  if(k>=1){
+   S.active=S.sw.toIdx;S.sw=null;updateWheelUI();
+   toast(curElf().def.quip,curElf().def.color,2.4);
+  }
+  return;
+ }
+
+ // Heat cooldown
+ if(S.stars>0){
+  if(S.coolT>0)S.coolT-=dt;
+  else{S.heat=Math.max(0,S.heat-dt*6);const ns=starsFor(S.heat);if(ns<S.stars){S.stars=ns;if(ns===0)toast('ESCAPED THE NAUGHTY LIST!','#2ecc71',2.2)}}
+ }
+
+ const p=curElf();
+ if(p.inv>0)p.inv-=dt;
+ if(p.throwCd>0)p.throwCd-=dt;
+
+ // Controls (keyboard + touch stick)
+ const turnIn=(K.KeyA||K.ArrowLeft?1:0)-(K.KeyD||K.ArrowRight?1:0)-(Math.abs(joy.x)>.12?joy.x:0);
+ const fwdIn=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)-(Math.abs(joy.y)>.12?joy.y:0);
+ const spaceHeld=K.Space||subHeld;
+ const driftHeld=K.ShiftLeft||K.ShiftRight||actHeld;
+
+ if(!p.car){
+  // Third-person on-foot elf movement
+  p.ang+=turnIn*2.8*dt;
+  const spd=p.def.name==='LOGAN'?10.5:9.2;
+  const fx=Math.sin(p.ang),fz=Math.cos(p.ang);
+  p.vx=fx*fwdIn*spd;p.vz=fz*fwdIn*spd;
+  p.x+=p.vx*dt;p.z+=p.vz*dt;
+  pushOut(p,.55);
+  // Jump
+  if(spaceHeld&&p.y<=.01){p.vy=9.2;sfx(520,.1,'triangle',.04,760)}
+  p.vy-=24*dt;p.y+=p.vy*dt;
+  const rm=rampHeightAt(p.x,p.z);const floorY=rm?rm.h:0;
+  if(p.y<floorY){p.y=floorY;p.vy=0}
+  if(Math.abs(fwdIn)>.1)p.anim+=dt*11;
+  if(actHeld&&p.throwCd<=0)tossCane();
+ }else{
+  // Third-person driving + FLYABLE SANTA'S SLEIGH + STUNT RAMPS!
+  const c=p.car,sp=VTYPES[c.kind];
+  const fx=Math.sin(c.ang),fz=Math.cos(c.ang),rx=fz,rz=-fx;
+  let fwd=c.vx*fx+c.vz*fz,lat=c.vx*rx+c.vz*rz;
+  if(fwdIn>0)fwd+=fwdIn*sp.acc*dt;
+  else if(fwdIn<0)fwd+=fwdIn*(fwd>2?sp.acc*1.35:sp.rev*2.0)*dt;
+  else fwd*=Math.pow(.35,dt);
+  const topSpd=sp.fly&&c.y>1.2?sp.max*1.25:sp.max;
+  fwd=Math.max(-sp.rev,Math.min(topSpd,fwd));
+  const turnF=c.y>1.2?1:Math.min(1,Math.abs(fwd)/4)*(fwd>=0?1:-1);
+  c.ang+=turnIn*sp.turn*(driftHeld?1.3:1)*turnF*dt;
+  const grip=c.y>1.2?.92:(driftHeld?.88:.68);
+  lat*=Math.pow(1-grip,dt*7);
+  const nfx=Math.sin(c.ang),nfz=Math.cos(c.ang),nrx=nfz,nrz=-nfx;
+  c.vx=nfx*fwd+nrx*lat;c.vz=nfz*fwd+nrz*lat;
+
+  // Flying Santa's Sleigh! Hold Space to boost & lift off into the snowy sky!
+  if(sp.fly&&spaceHeld){
+   c.flying=true;
+   if(fwd<14)fwd=Math.min(18,fwd+18*dt);
+   c.vx=nfx*fwd+nrx*lat;c.vz=nfz*fwd+nrz*lat;
+   c.vy=Math.min(10,c.vy+24*dt);
+   c.pitch+=(-.26-c.pitch)*Math.min(1,dt*6);
+   if(Math.random()<.5)burst(c.x-nfx*2.2,c.y+.4,c.z-nfz*2.2,[0xf2c14e,0xfff4e6],1,3);
+  }else{
+   c.flying=false;
+   c.vy-=(sp.fly&&c.y>1.5?9.5:22)*dt; // Sleigh glides gently down!
+   c.pitch+=(0-c.pitch)*Math.min(1,dt*5);
+  }
+  c.y+=c.vy*dt;
+  if(c.y>34){c.y=34;c.vy=Math.min(0,c.vy)}
+
+  // Check stunt ramps!
+  const rm=rampHeightAt(c.x,c.z);
+  const groundY=rm?rm.h:0;
+  if(rm&&c.y<=groundY+.35&&!c.flying){
+   c.y=groundY;
+   // Launch off the top lip of the ramp!
+   if(rm.t>.82&&Math.abs(fwd)>10){
+    c.vy=Math.min(14.5,Math.abs(fwd)*.58);
+    c.airborne=true;c.stuntAir=0;S.slowMo=1.15;
+    sfx(440,.22,'triangle',.06,880);
+    toast('🚀 BIG AIR!','#f2c14e',1.2);
+   }else{c.vy=Math.max(0,c.vy)}
+  }else if(c.y<=0){
+   if(c.airborne&&c.stuntAir>.65){
+    S.stunts++;addChaos(800,3);
+    showStunt('STUNT JUMP COMPLETED!',`${(c.stuntAir*14).toFixed(0)}m AIRTIME · +800 CHAOS`);
+    sfx(523,.1,'triangle',.07);setTimeout(()=>sfx(1046,.22,'triangle',.07),90);
+   }
+   c.y=0;c.vy=0;c.airborne=false;c.stuntAir=0;
+  }else if(c.airborne){c.stuntAir+=dt}
+
+  if(c.kind==='sleigh'&&Math.abs(fwd)>8&&Math.random()<.35){
+   burst(c.x-nfx*2.1,c.y+.3,c.z-nfz*2.1,[0xf2c14e],1,2);
+  }
+  p.x=c.x;p.y=c.y;p.z=c.z;p.ang=c.ang;
+ }
+
+ // Gift-Wrap Customs (Pay 'n' Spray)
+ for(const g of GARAGES){
+  if(g.cool>0)g.cool-=dt;
+  if(p.car&&p.car.y<1.5&&g.cool<=0&&Math.abs(p.x-g.x)<g.w/2&&Math.abs(p.z-g.z)<g.d/2){
+   const c=p.car,wr=WRAPS[Math.floor(Math.random()*WRAPS.length)];
+   c.mesh.userData.bodyMat.color.setHex(wr[0]);
+   c.mesh.userData.trimMat.color.setHex(wr[1]);
+   c.hp=c.maxHp;p.hp=p.maxHp;S.heat=0;S.stars=0;g.cool=6;
+   burst(c.x,c.y+1.4,c.z,[0xf2c14e,0xfff4e6,wr[0],wr[1]],24,11);
+   sfx(523,.1,'triangle',.07);setTimeout(()=>sfx(1046,.22,'triangle',.07),100);
+   toast('🎁 GIFT-WRAP CUSTOMS! REPAIRED & NAUGHTY LIST CLEARED!','#2ecc71',3);
+  }
+ }
+
+ // Pursuit spawning (gradual, balanced!)
+ const chaseCops=S.cars.filter(c=>!c.dead&&c.ai&&c.ai.mode==='chase'&&c.kind==='cop').length;
+ const needCops=S.stars>=4?3:S.stars>=3?2:S.stars>=2?1:0;
+ if(chaseCops<needCops&&Math.random()<dt*.36){
+  const c=spawnTraffic('cop',true);if(c)c.ai={mode:'chase',spd:12.5+S.stars*1.1};
+ }
+ if(S.stars>=4&&S.cars.filter(c=>!c.dead&&c.ai&&c.ai.mode==='chase'&&c.kind==='roomba').length<1&&Math.random()<dt*.28){
+  const c=spawnTraffic('roomba',true);if(c)c.ai={mode:'chase',spd:15.5};
+ }
+ if(S.stars>=5){
+  S.santaCd-=dt;
+  if(S.santaCd<=0){
+   S.santaCd=3.6;
+   const lx=p.x+(p.car?p.car.vx*.35:p.vx*.35)+(Math.random()-.5)*6,lz=p.z+(p.car?p.car.vz*.35:p.vz*.35)+(Math.random()-.5)*6;
+   const ring=new THREE.Mesh(new THREE.RingGeometry(2.6,3.4,20),new THREE.MeshBasicMaterial({color:0xff3030,side:THREE.DoubleSide}));
+   ring.rotation.x=-Math.PI/2;ring.position.set(lx,.08,lz);dynGroup.add(ring);
+   const coal=new THREE.Mesh(new THREE.DodecahedronGeometry(.7),MAT({color:0x1a1a22}));
+   coal.position.set(lx,26,lz);dynGroup.add(coal);
+   S.bombs.push({x:lx,z:lz,t:1.6,maxT:1.6,ring,coal});
+   sfx(600,.22,'sine',.04,180);
+  }
+ }
+ if(S.cars.length<16&&Math.random()<dt*.35)spawnTraffic(null,true);
+
+ // Update vehicles
+ for(const c of S.cars){
+  if(c.dead)continue;
+  const sp=VTYPES[c.kind];
+  if(c.ai){
+   if(c.ai.mode==='cruise'){
+    c.vx=Math.sin(c.ang)*c.ai.spd;c.vz=Math.cos(c.ang)*c.ai.spd;
+    c.ai.turnCd-=dt;
+    const nx=Math.abs(((c.x+HALF+ROAD/2)%TILE)-ROAD/2)<1.4,nz=Math.abs(((c.z+HALF+ROAD/2)%TILE)-ROAD/2)<1.4;
+    if(nx&&nz&&c.ai.turnCd<=0&&Math.random()<.08){c.ang+=Math.random()<.5?Math.PI/2:-Math.PI/2;c.ai.turnCd=2}
+    if(Math.abs(c.x)>HALF-8||Math.abs(c.z)>HALF-8){c.ang+=Math.PI;c.ai.turnCd=1.2}
+   }else if(c.ai.mode==='chase'){
+    if(S.stars===0){c.ai.mode='cruise';c.ai.spd=8;c.ai.turnCd=1}
+    else{
+     const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz);
+     if(d<28&&p.y<6)S.coolT=Math.max(S.coolT,4.5);
+     const targ=Math.atan2(dx,dz);
+     let da=targ-c.ang;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;
+     c.ang+=Math.max(-2.6*dt,Math.min(2.6*dt,da));
+     const spd=d<7?c.ai.spd*.6:c.ai.spd;
+     c.vx+=(Math.sin(c.ang)*spd-c.vx)*Math.min(1,dt*3.5);
+     c.vz+=(Math.cos(c.ang)*spd-c.vz)*Math.min(1,dt*3.5);
+    }
+   }
+  }else if(c!==p.car){c.vx*=Math.pow(.08,dt);c.vz*=Math.pow(.08,dt)}
+  c.x+=c.vx*dt;c.z+=c.vz*dt;
+  const rad=Math.max(sp.w,sp.l)*.36;
+  if(pushOut(c,rad)){
+   const spd=Math.hypot(c.vx,c.vz);
+   if(spd>10&&c===p.car){c.hp-=spd*.4;S.shake=Math.max(S.shake,.25);sfx(120,.14,'sawtooth',.05,50);burst(c.x,c.y+1,c.z,[0xfff4e6,0xf2c14e],6,7)}
+   if(c.ai)c.ang+=c.ai.mode==='cruise'?Math.PI/2:1.1;
+   c.vx*=-.35;c.vz*=-.35;
+  }
+  if(c===p.car){p.x=c.x;p.z=c.z}
+  if(c.hp<=0)explodeCar(c);
+  // Siren lights flash
+  if(c.mesh.userData.sirL){
+   const fl=Math.floor(S.t*10)%2;
+   c.mesh.userData.sirL.material.color.setHex(fl?0xff3030:0x2ecc71);
+   c.mesh.userData.sirR.material.color.setHex(fl?0x2ecc71:0xff3030);
+  }
+  c.mesh.position.set(c.x,c.y,c.z);
+  c.mesh.rotation.set(c.pitch,c.ang,0,'YXZ');
+ }
+
+ // Car-to-car collisions (when at similar altitude)
+ for(let i=0;i<S.cars.length;i++){
+  const a=S.cars[i];if(a.dead)continue;
+  for(let j=i+1;j<S.cars.length;j++){
+   const b=S.cars[j];if(b.dead||Math.abs(a.y-b.y)>2)continue;
+   const ra=Math.max(VTYPES[a.kind].w,VTYPES[a.kind].l)*.38,rb=Math.max(VTYPES[b.kind].w,VTYPES[b.kind].l)*.38;
+   const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz),md=ra+rb;
+   if(d<md&&d>.001){
+    const nx=dx/d,nz=dz/d,ov=md-d,ma=VTYPES[a.kind].mass,mb=VTYPES[b.kind].mass,mt=ma+mb;
+    a.x-=nx*ov*(mb/mt);a.z-=nz*ov*(mb/mt);b.x+=nx*ov*(ma/mt);b.z+=nz*ov*(ma/mt);
+    const vn=(b.vx-a.vx)*nx+(b.vz-a.vz)*nz;
+    if(vn<0){
+     const imp=-1.4*vn/mt;a.vx-=imp*mb*nx;a.vz-=imp*mb*nz;b.vx+=imp*ma*nx;b.vz+=imp*ma*nz;
+     if(-vn>9){
+      a.hp-=(-vn)*.5*(mb/ma);b.hp-=(-vn)*.5*(ma/mb);
+      if(a===p.car||b===p.car){
+       S.shake=Math.max(S.shake,.3);sfx(140,.14,'sawtooth',.06,60);burst((a.x+b.x)/2,1,(a.z+b.z)/2,[0xf2c14e,0xfff4e6],9,9);
+       const oth=a===p.car?b:a;addChaos(oth.kind==='cop'?150:75,oth.kind==='cop'?4:1.5,'SMASH!');
+      }
+     }
+    }
+   }
+  }
+ }
+
+ // Props smashing
+ for(const pr of S.props){
+  if(!pr.alive){pr.respawn-=dt;if(pr.respawn<=0&&Math.hypot(pr.x-p.x,pr.z-p.z)>45){pr.alive=true;pr.mesh.visible=true}continue}
+  for(const c of S.cars){
+   if(c.dead||c.y>2.2)continue;
+   if(Math.hypot(c.vx,c.vz)>4&&Math.hypot(c.x-pr.x,c.z-pr.z)<pr.r+1.8){smashProp(pr,c===p.car);break}
+  }
+ }
+
+ // Candy cane shots
+ for(const sh of S.shots){
+  sh.x+=sh.vx*dt;sh.z+=sh.vz*dt;sh.l-=dt;sh.mesh.position.set(sh.x,sh.y,sh.z);sh.mesh.rotation.y+=dt*14;
+  if(isBlocked(sh.x,sh.z,.25)){sh.l=0;burst(sh.x,sh.y,sh.z,[0xfff4e6,0xd41e26],5,6)}
+  else{
+   for(const pr of S.props)if(pr.alive&&Math.hypot(sh.x-pr.x,sh.z-pr.z)<pr.r+.6){smashProp(pr,true);sh.l=0;break}
+   if(sh.l>0)for(const pd of S.peds)if(pd.alive&&Math.hypot(sh.x-pd.x,sh.z-pd.z)<1.1){pd.hp--;sh.l=0;burst(pd.x,1,pd.z,[0xb86830,0xfff4e6],8,8);if(pd.hp<=0)bonkPed(pd);break}
+  }
+  if(sh.l<=0)dynGroup.remove(sh.mesh);
+ }
+ S.shots=S.shots.filter(s=>s.l>0);
+
+ // Pedestrians & Gingerbread guards
+ if(S.stars>=1&&S.peds.filter(pd=>pd.alive&&pd.guard).length<Math.min(3,S.stars)&&Math.random()<dt*.42)spawnPed(true,true);
+ let trapped=false;
+ for(const pd of S.peds){
+  if(!pd.alive)continue;
+  const dx=p.x-pd.x,dz=p.z-pd.z,d=Math.hypot(dx,dz);
+  if(pd.guard&&S.stars>0&&p.y<3){
+   if(d<20)S.coolT=Math.max(S.coolT,3.5);
+   pd.ang=Math.atan2(dx,dz);const sp=6.2+S.stars*.4;
+   pd.x+=Math.sin(pd.ang)*sp*dt;pd.z+=Math.cos(pd.ang)*sp*dt;
+   if(d<1.8){
+    if(!p.car){pd.atkCd-=dt;if(pd.atkCd<=0){pd.atkCd=1.05;hurtElf(7,'Tackled by Gingerbread Security.')}trapped=true}
+    else if(Math.hypot(p.car.vx,p.car.vz)<2.4)trapped=true;
+   }
+  }else if(pd.flee>0){
+   pd.flee-=dt;pd.ang=Math.atan2(-dx,-dz);pd.x+=Math.sin(pd.ang)*7.5*dt;pd.z+=Math.cos(pd.ang)*7.5*dt;
+  }else{
+   pd.t-=dt;if(pd.t<=0){pd.t=1.5+Math.random()*3;pd.ang+=(Math.random()-.5)*2}
+   pd.x+=Math.sin(pd.ang)*2.6*dt;pd.z+=Math.cos(pd.ang)*2.6*dt;
+  }
+  if(pushOut(pd,.45))pd.ang+=2.2;
+  pd.mesh.position.set(pd.x,0,pd.z);pd.mesh.rotation.y=pd.ang;
+  for(const c of S.cars){
+   if(c.dead||c.y>1.5)continue;
+   if(Math.hypot(c.x-pd.x,c.z-pd.z)<1.9&&Math.hypot(c.vx,c.vz)>4.5){if(c===p.car)bonkPed(pd);else{pd.alive=false;pd.mesh.visible=false}break}
+  }
+ }
+
+ // Check if pinned by patrol SUV
+ if(S.stars>=2&&p.y<2){
+  for(const c of S.cars){
+   if(!c.dead&&c.ai&&c.ai.mode==='chase'&&Math.hypot(c.x-p.x,c.z-p.z)<4.2){
+    const sp=p.car?Math.hypot(p.car.vx,p.car.vz):Math.hypot(p.vx,p.vz);
+    if(sp<2.4)trapped=true;
+   }
+  }
+ }
+ if(trapped&&S.stars>0){
+  p.bust+=dt;
+  if(p.bust>3.5)endRun('busted',`North Pole Patrol put ${p.def.name} right back on the shelf.`);
+ }else p.bust=Math.max(0,p.bust-dt*1.8);
+
+ // Santa coal bombs
+ for(const b of S.bombs){
+  b.t-=dt;const k=1-b.t/b.maxT;
+  b.coal.position.y=Math.max(.5,(1-k)*26);b.ring.scale.setScalar(.3+k*.7);
+  if(b.t<=0){
+   dynGroup.remove(b.ring);dynGroup.remove(b.coal);
+   burst(b.x,1,b.z,[0x222228,0xff5c6c,0xf2c14e],22,12);
+   S.shake=.55;sfx(85,.3,'sawtooth',.08,35);
+   if(Math.hypot(p.x-b.x,p.z-b.z)<4.2&&p.y<4){
+    if(p.car){p.car.hp-=38;toast('💥 COAL STRIKE!','#ff5c6c',1.4)}
+    else hurtElf(24,"Hit by Santa's tactical coal drop.");
+   }
+  }
+ }
+ S.bombs=S.bombs.filter(b=>b.t>0);
+
+ // Update all 3 elf meshes
+ for(const e of S.elves){
+  if(e.car){
+   e.x=e.car.x;e.y=e.car.y;e.z=e.car.z;e.ang=e.car.ang;
+   e.mesh.position.set(e.x,e.y+.55,e.z);e.mesh.rotation.y=e.ang;
+  }else{
+   e.mesh.position.set(e.x,e.y,e.z);e.mesh.rotation.y=e.ang;
+   const sw=e===p?Math.sin(e.anim)*.65:0;
+   e.mesh.userData.lL.rotation.x=sw;e.mesh.userData.lR.rotation.x=-sw;
+   e.mesh.userData.aL.rotation.x=-sw;e.mesh.userData.aR.rotation.x=sw;
+  }
+ }
+
+ // Update particles & falling snow
+ for(let i=0;i<NP;i++){
+  const d=pData[i];if(d.l<=0)continue;
+  d.l-=dt;d.vy-=18*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;
+  if(d.y<.12){d.y=.12;d.vy*=-.35;d.vx*=.7;d.vz*=.7}
+  pMeshes[i].position.set(d.x,d.y,d.z);
+  if(d.l<=0)pMeshes[i].visible=false;
+ }
+ const sa=snGeo.attributes.position;
+ for(let i=0;i<SN;i++){sa.array[i*3+1]-=dt*3.8;if(sa.array[i*3+1]<0)sa.array[i*3+1]+=32}
+ sa.needsUpdate=true;snowPts.position.set(p.x,Math.max(0,p.y-2),p.z);
+ starM.rotation.y=S.t*1.2;
+
+ // Smooth GTA V Third-Person Chase Camera!
+ const spd=p.car?Math.hypot(p.car.vx,p.car.vz):0;
+ const dist=p.car?(S.slowMo>0?12.5:9.2+spd*.12):6.2;
+ const camH=p.car?(S.slowMo>0?5.5:4.4+p.car.y*.06):3.1;
+ const sideOff=S.slowMo>0?Math.sin(S.t*2)*5:0;
+ const wantP=new THREE.Vector3(
+  p.x-Math.sin(p.ang)*dist+Math.cos(p.ang)*sideOff,
+  p.y+camH,
+  p.z-Math.cos(p.ang)*dist-Math.sin(p.ang)*sideOff
+ );
+ const wantL=new THREE.Vector3(p.x+Math.sin(p.ang)*2.5,p.y+1.3,p.z+Math.cos(p.ang)*2.5);
+ S.camPos.lerp(wantP,Math.min(1,dt*6.5));
+ S.camLook.lerp(wantL,Math.min(1,dt*9));
+ const wantFov=64+Math.min(14,spd*.55);
+ cam.fov+=(wantFov-cam.fov)*Math.min(1,dt*4);cam.updateProjectionMatrix();
+
+ updateHudText();
+}
+
+function smashProp(pr,byP){
+ pr.alive=false;pr.respawn=24;pr.mesh.visible=false;
+ const cols=pr.kind==='snowman'?[0xffffff,0xd8eeff,0xff7a20,0x1a1820]:pr.kind==='crate'?[0xd41e26,0xf2c14e,0x2ecc71]:[0xffe9a0,0x323642];
+ burst(pr.x,1,pr.z,cols,14,9);
+ if(byP){
+  S.shake=Math.max(S.shake,.22);sfx(pr.kind==='snowman'?260:190,.12,'square',.05,80);
+  const p=curElf();
+  if(pr.kind==='crate'&&p.hp<p.maxHp&&Math.random()<.35){p.hp=Math.min(p.maxHp,p.hp+20);toast('☕ HOT COCOA +20 HP!','#8ef0b8',1.5);sfx(880,.1,'triangle',.06)}
+  else addChaos(pr.kind==='snowman'?150:110,pr.kind==='snowman'?2:1.2,pr.kind==='snowman'?'SNOWMAN SMASHED!':pr.kind==='crate'?'GIFT CRASHED!':'LAMP DOWN!');
+ }
+}
+function bonkPed(pd){
+ pd.alive=false;pd.mesh.visible=false;
+ burst(pd.x,1,pd.z,[0xb86830,0xfff4e6,0xf2c14e],12,9);sfx(210,.13,'sawtooth',.06,70);
+ addChaos(pd.guard?220:130,pd.guard?4:2.5,pd.guard?'SECURITY CRUMBLED!':'MY FROSTING!');
+}
+
+// ---------- HUD + 2D Radar ----------
+const radC=$('radar'),rg=radC.getContext('2d');
+function updateHudText(){
+ const p=curElf();
+ $('score').textContent=S.chaos.toLocaleString();
+ $('combo').textContent=S.combo>1.2?`CHAOS x${S.combo.toFixed(1)}`:'';
+ const spans=$('stars').children,fl=Math.floor(S.t*6)%2===0;
+ for(let i=0;i<5;i++){spans[i].className=i<S.stars?(fl?'on fl':'on'):''}
+ $('hpBar').style.width=`${(p.hp/p.maxHp)*100}%`;
+ $('carWrap').hidden=!p.car;
+ if(p.car){$('carBar').style.width=`${Math.max(0,(p.car.hp/p.car.maxHp)*100)}%`;$('carLbl').textContent=VTYPES[p.car.kind].name.toUpperCase()}
+ const showAlt=p.car&&VTYPES[p.car.kind].fly&&p.car.y>.5;
+ $('altWrap').hidden=!showAlt;
+ if(showAlt){$('altBar').style.width=`${Math.min(100,(p.car.y/34)*100)}%`;$('altLbl').textContent=`ALT ${Math.round(p.car.y)}M`}
+ // Busted warning
+ $('bustbar').style.display=p.bust>.25?'block':'none';
+ $('bustfill').style.width=`${Math.min(100,(p.bust/3.5)*100)}%`;
+ // Steal prompt
+ if(!p.car&&S.run&&!S.sw){
+  let near=null,bd=5.6;
+  for(const c of S.cars)if(!c.dead){const d=Math.hypot(c.x-p.x,c.z-p.z);if(d<bd){bd=d;near=c}}
+  if(near){$('prompt').style.display='block';$('prompt').textContent=`[E] STEAL ${VTYPES[near.kind].name.toUpperCase()}`}
+  else $('prompt').style.display='none';
+ }else $('prompt').style.display='none';
+ // Draw 2D radar
+ const rw=radC.width,sc=rw/(HALF*2);
+ rg.fillStyle='#0a101d';rg.fillRect(0,0,rw,rw);
+ rg.fillStyle='rgba(255,255,255,.16)';
+ for(const b of BLD)rg.fillRect((b.x+HALF)*sc,(b.z+HALF)*sc,b.w*sc,b.d*sc);
+ rg.fillStyle='#1d5a3a';rg.fillRect((HALF-11)*sc,(HALF-11)*sc,22*sc,22*sc);
+ // Stunt ramps (gold triangles)
+ rg.fillStyle='#f2c14e';
+ for(const rm of RAMPS)rg.fillRect((rm.x+HALF)*sc-1.5,(rm.z+HALF)*sc-1.5,3,3);
+ // Gift-Wrap Customs (bright green dots)
+ rg.fillStyle='#2ecc71';
+ for(const g of GARAGES){rg.beginPath();rg.arc((g.x+HALF)*sc,(g.z+HALF)*sc,4,0,7);rg.fill()}
+ // Patrol cars (flashing)
+ for(const c of S.cars){
+  if(c.dead||c===p.car)continue;
+  if(c.ai&&c.ai.mode==='chase'){
+   rg.fillStyle=Math.floor(S.t*10)%2?'#ff3030':'#2ecc71';
+   rg.beginPath();rg.arc((c.x+HALF)*sc,(c.z+HALF)*sc,3,0,7);rg.fill();
+  }
+ }
+ // Other 2 playable elves (colored dots)
+ for(const e of S.elves){
+  if(e===p)continue;
+  rg.fillStyle=e.def.color;rg.beginPath();rg.arc((e.x+HALF)*sc,(e.z+HALF)*sc,3.2,0,7);rg.fill();
+ }
+ // Active elf (bright white dot + heading tick)
+ const px=(p.x+HALF)*sc,pz=(p.z+HALF)*sc;
+ rg.fillStyle='#fff';rg.beginPath();rg.arc(px,pz,3.8,0,7);rg.fill();
+ rg.strokeStyle='#fff';rg.lineWidth=2;rg.beginPath();rg.moveTo(px,pz);rg.lineTo(px+Math.sin(p.ang)*7,pz+Math.cos(p.ang)*7);rg.stroke();
+}
+
+// ---------- main loop ----------
+const clock=new THREE.Clock();
+function frame(){
+ const dt=Math.min(.05,clock.getDelta());
+ if(S&&S.run&&!S.paused)update(dt);
+ if(S){
+  const sh=S.shake;
+  cam.position.set(S.camPos.x+(Math.random()-.5)*sh,S.camPos.y+(Math.random()-.5)*sh,S.camPos.z+(Math.random()-.5)*sh);
+  cam.lookAt(S.camLook);
+ }
+ R.render(scene,cam);
+ requestAnimationFrame(frame);
+}
+$('view').addEventListener('webglcontextlost',e=>{e.preventDefault();if(S)S.run=0;$('overT').textContent='GRAPHICS RESET';$('overP').textContent='WebGL context was lost. Tap below to reload.';$('again').textContent='RELOAD';$('again').onclick=()=>location.reload();$('over').hidden=false});
+
+initGame();S.run=false;$('start').hidden=false;
+frame();
+</script>
+</body></html>
