@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Grand Theft Sleigh</title>
+<meta name="claude:search" content="A top-down retro GTA-style holiday sandbox game starring Baby Logan causing free-roam chaos in North Pole City. Steal Santa's sleigh, Roombas, snowplows and patrol cars, smash snowmen, outrun Ellie and a 5-star Naughty List chase, and visit the Gift-Wrap Garage to clear your wanted level.">
+<meta name="description" content="Top-down holiday chaos sandbox. Play as Baby Logan, hijack sleighs and snowplows, outrun Ellie and the 5-star Naughty List.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@500;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: unhinged 90s top-down GTA chaos at 11pm on Christmas Eve
+   IDEA: North Pole City seen from above with 2.5D parallax roofs, headlights, sirens and snow
+   PICTURE: full-bleed city streets, neon arcade HUD, corner radar
+   COLOUR and TYPE: midnight asphalt, snow white, candy red, siren green, gold stars; Press Start 2P + Rubik
+   LAYOUT: full-screen canvas, crisp corner HUD, adaptive mobile controls, centered start/end cards */
+:root{color-scheme:dark;--bg:#0b0d14;--ink:#f6eadc;--red:#e0243f;--green:#2ecc71;--gold:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.top-left{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));display:flex;gap:6px;align-items:center;z-index:8}
+.pill{font:10px "Press Start 2P",monospace;background:rgba(12,10,16,.78);color:var(--gold);border:2px solid rgba(242,193,78,.45);border-radius:8px;padding:8px 10px;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px}
+.pill:hover,.pill:focus-visible{border-color:var(--gold);background:rgba(28,20,24,.92);outline:none}
+.pill.muted{opacity:.55;color:#bbb;border-color:rgba(255,255,255,.25)}
+.radio{font:9px "Press Start 2P",monospace;color:#8ef0b8;border-color:rgba(46,204,113,.45);max-width:44vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card{position:fixed;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 45%,rgba(36,12,18,.74),rgba(6,8,14,.92))}
+.card[hidden]{display:none}
+.in{max-width:540px;width:100%;text-align:center;background:rgba(16,12,16,.88);border:3px solid var(--gold);border-radius:16px;padding:clamp(18px,3.5vw,32px);box-shadow:0 0 0 5px #140c10,0 0 0 8px var(--red),0 24px 60px rgba(0,0,0,.7)}
+.in h1{font:clamp(20px,4.8vw,38px)/1.2 "Press Start 2P",monospace;margin:0 0 8px;color:var(--gold);text-shadow:3px 3px 0 var(--red);text-wrap:balance}
+.in .sub{font:800 13px Rubik,sans-serif;letter-spacing:.18em;color:#ff8a96;text-transform:uppercase;margin:0 0 14px}
+.in p{margin:10px auto;max-width:46ch;font-size:clamp(14px,2vw,16px);opacity:.9}
+.best{font:11px "Press Start 2P",monospace;color:var(--gold);margin:10px 0}
+.btn{font:clamp(11px,1.8vw,14px) "Press Start 2P",monospace;background:var(--gold);color:#24120c;border:0;border-radius:10px;padding:15px 24px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 #a5791c;margin:8px 4px 4px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a5791c}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.btn.alt{background:#342c38;color:#f6eadc;box-shadow:0 4px 0 #1a141c}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;text-align:left;margin:16px 0 4px;padding:12px;border-radius:10px;background:rgba(255,255,255,.05);font-size:13px}
+.keys b{color:var(--gold);display:block;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0;text-align:left}
+.stat{background:rgba(255,255,255,.06);border-radius:8px;padding:10px 12px}
+.stat small{display:block;font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.06em}
+.stat strong{font:13px "Press Start 2P",monospace;color:var(--gold)}
+.banner{position:fixed;inset:0;z-index:11;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;background:rgba(10,6,10,.45)}
+.banner[hidden]{display:none}
+.banner h2{font:clamp(24px,6vw,54px)/1.2 "Press Start 2P",monospace;margin:0;text-align:center;padding:0 16px;text-shadow:4px 4px 0 #000}
+.banner p{font:800 clamp(14px,2.2vw,19px) Rubik,sans-serif;margin:12px 0 0;text-shadow:0 2px 10px #000}
+.touch{position:fixed;inset:auto 0 0 0;z-index:9;pointer-events:none;display:none}
+@media (pointer:coarse){.touch{display:block}.keys{display:none}}
+.stick{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;background:rgba(12,14,22,.45);border:3px solid rgba(255,255,255,.28);pointer-events:auto;touch-action:none}
+.knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--gold);box-shadow:0 4px 0 #a5791c}
+.tbtns{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,74px);gap:10px;pointer-events:auto}
+.tbtns button{height:68px;border:0;border-radius:16px;font:10px/1.25 "Press Start 2P",monospace;color:#fff;background:rgba(24,24,34,.82);border:2px solid rgba(255,255,255,.25);box-shadow:0 5px 0 rgba(0,0,0,.6);touch-action:none;cursor:pointer}
+.tbtns button:active,.tbtns button.on{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.6)}
+.tbtns .act{background:radial-gradient(circle at 35% 30%,#ff7b8a,var(--red) 60%,#80081a);border-color:#ff9aa6}
+.tbtns .car{background:radial-gradient(circle at 35% 30%,#ffe49e,var(--gold) 60%,#a87616);color:#24120c;border-color:#fff2cc}
+.tbtns .horn{grid-column:span 2;height:44px;background:rgba(24,78,50,.82);border-color:rgba(125,255,154,.45)}
+@media (max-width:600px){.radio{display:none}}
+</style>
+</head><body>
+<canvas id="c" aria-label="Grand Theft Sleigh game screen"></canvas>
+<div class="top-left">
+ <a class="pill" href="../">← ARCADE</a>
+ <button class="pill" id="pmute" aria-label="Toggle sound">🔊</button>
+ <button class="pill" id="ppause" aria-label="Pause">II</button>
+ <button class="pill radio" id="pradio" title="Change station (R)">📻 W-ELF 104.9</button>
+</div>
+<div class="touch" id="touch">
+ <div class="stick" id="stick"><div class="knob" id="knob"></div></div>
+ <div class="tbtns">
+  <button class="act" id="bact">TOSS</button>
+  <button class="car" id="bcar">CAR</button>
+  <button class="horn" id="bhorn">🔔 HORN</button>
+ </div>
+</div>
+<div class="banner" id="banner" hidden><h2 id="banT"></h2><p id="banP"></p></div>
+<div class="card" id="start">
+ <div class="in">
+  <h1>GRAND THEFT SLEIGH</h1>
+  <p class="sub">North Pole City · Free-Roam Chaos</p>
+  <p>Baby Logan has escaped into downtown North Pole at 11 p.m. Hijack sleighs, snowplows, Roombas and patrol cars. Smash snowmen. Outrun Ellie and the 5-star Naughty List. Hit the <b>Gift-Wrap Garage</b> (green icon on radar) to lose the heat.</p>
+  <p class="best" id="best"></p>
+  <button class="btn" id="go">START CHAOS</button>
+  <div class="keys">
+   <div><b>WASD / Arrows</b>Walk or drive</div>
+   <div><b>E / Enter</b>Steal or exit ride</div>
+   <div><b>Space / Click</b>Candy toss · Drift</div>
+   <div><b>H · R · M · P</b>Horn · Radio · Mute · Pause</div>
+  </div>
+ </div>
+</div>
+<div class="card" id="pause" hidden>
+ <div class="in">
+  <h1>PAUSED</h1>
+  <p>Ellie is catching her breath. The gingerbread patrol is re-icing.</p>
+  <button class="btn" id="resume">RESUME</button>
+  <button class="btn alt" id="restartP">NEW RUN</button>
+ </div>
+</div>
+<div class="card" id="over" hidden>
+ <div class="in">
+  <h1 id="overT">BACK ON THE SHELF</h1>
+  <p id="overP"></p>
+  <div class="stats" id="stats"></div>
+  <button class="btn" id="again">CAUSE MORE CHAOS</button>
+ </div>
+</div>
+<script>
+{
+const cv=document.getElementById('c'),x=cv.getContext('2d'),$=id=>document.getElementById(id);
+let VW=960,VH=600,DPR=1;
+function resize(){
+ DPR=Math.min(window.devicePixelRatio||1,2);
+ VW=window.innerWidth;VH=window.innerHeight;
+ cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);
+}
+addEventListener('resize',resize);resize();
+
+// ---------- audio + radio ----------
+let ac=null,muted=false;
+try{muted=localStorage.getItem('uesMute')==='1'}catch(e){}
+const updateMuteUI=()=>{$('pmute').textContent=muted?'🔇':'🔊';$('pmute').classList.toggle('muted',muted)};
+updateMuteUI();
+function sfx(f,d,type='square',v=.06,slide=0){
+ if(muted)return;
+ try{
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  if(ac.state==='suspended')ac.resume();
+  const o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.value=f;
+  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,slide),ac.currentTime+d);
+  g.gain.value=v;o.connect(g);g.connect(ac.destination);
+  o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d);
+ }catch(e){}
+}
+const STATIONS=[
+ {name:'W-ELF 104.9',sub:'All Jingle, No Chill',notes:[659,659,659,0,659,659,659,0,659,784,523,587,659,0,0,0],tempo:210,wave:'triangle'},
+ {name:'CANDY CANE FM',sub:'North Pole Synthwave',notes:[220,262,330,262,247,294,349,294,196,247,294,247,220,330,440,330],tempo:165,wave:'square'},
+ {name:'SILENT NIGHT',sub:'Radio Off',notes:null,tempo:300,wave:'sine'}
+];
+let station=0,radioStep=0,radioAcc=0;
+function cycleRadio(){
+ station=(station+1)%STATIONS.length;
+ const st=STATIONS[station];
+ $('pradio').textContent='📻 '+st.name;
+ toast(`📻 ${st.name} — ${st.sub}`,'#8ef0b8');
+}
+$('pradio').onclick=cycleRadio;
+$('pmute').onclick=()=>{muted=!muted;try{localStorage.setItem('uesMute',muted?'1':'0')}catch(e){}updateMuteUI()};
+
+// ---------- world layout (5x5 city blocks = 2400x2400) ----------
+const TILE=480,GRID=5,ROAD=124,WALK=24,WORLD=TILE*GRID; // block interior = 356, building pad = 308
+const BLD=[],GARAGES=[];
+const NAMES=[
+ ['TOY FACTORY','#b82032','#d83648','#fff4e6',46],
+ ['GINGERBREAD BAKERY','#8f4a24','#b36234','#f5e4c8',38],
+ ['REINDEER STABLES','#5a3622','#784b30','#d9b48a',34],
+ ['NORTH POLE MALL','#225a42','#2f7a5a','#f2c14e',56],
+ ['CANDY CANE CO.','#c41e3a','#e33450','#ffffff',44],
+ ['HOT COCOA CAFE','#6b3822','#8c4d30','#f2c14e',36],
+ ['ELVES APARTMENTS','#2a4068','#3a568a','#f6eadc',52],
+ ['NAUGHTY LIST HQ','#3a2438','#52324f','#ff5c6c',60],
+ ['WRAPPING DEPOT','#1d5e3a','#2c8252','#f2c14e',40],
+ ['SNOWGLOBE ARCADE','#4a245c','#6a3482','#6ec0f5',46],
+ ['COAL STORAGE','#2c2c34','#40404c','#f2c14e',36],
+ ['SANTAS GARAGE','#9c1420','#c42030','#f2c14e',48],
+];
+// Build city blocks: center block (2,2) is Festive Tree Plaza; block (1,2) has Gift-Wrap Garage; block (3,1) has second Gift-Wrap Garage
+for(let gy=0;gy<GRID;gy++){
+ for(let gx=0;gx<GRID;gx++){
+  const bx=gx*TILE+ROAD/2+WALK,by=gy*TILE+ROAD/2+WALK,bw=TILE-ROAD-WALK*2,bh=TILE-ROAD-WALK*2;
+  if(gx===2&&gy===2)continue; // Tree Plaza!
+  if((gx===1&&gy===2)||(gx===3&&gy===1)){
+   // Gift-Wrap Garage (Pay 'n' Spray) — drive-through bay in the south half, building in north half
+   BLD.push({x:bx,y:by,w:bw,h:bh*.52,hgt:38,c1:'#186a42',c2:'#26945c',trim:'#f2c14e',name:'GIFT-WRAP GARAGE',garage:true});
+   GARAGES.push({x:bx+bw/2,y:by+bh*.78,w:bw*.72,h:bh*.36,cool:0});
+   continue;
+  }
+  const st=NAMES[(gx*5+gy*3)%NAMES.length];
+  // Split some blocks into two buildings with an alley for fun shortcuts!
+  if((gx+gy)%2===0){
+   const gap=44,w1=(bw-gap)/2;
+   const st2=NAMES[(gx*7+gy*2+5)%NAMES.length];
+   BLD.push({x:bx,y:by,w:w1,h:bh,hgt:st[4],c1:st[1],c2:st[2],trim:st[3],name:st[0]});
+   BLD.push({x:bx+w1+gap,y:by,w:w1,h:bh,hgt:st2[4],c1:st2[1],c2:st2[2],trim:st2[3],name:st2[0]});
+  }else{
+   BLD.push({x:bx,y:by,w:bw,h:bh,hgt:st[4],c1:st[1],c2:st[2],trim:st[3],name:st[0]});
+  }
+ }
+}
+const PLAZA={x:2*TILE+ROAD/2+WALK,y:2*TILE+ROAD/2+WALK,w:TILE-ROAD-WALK*2,h:TILE-ROAD-WALK*2};
+const PLAZA_CX=PLAZA.x+PLAZA.w/2,PLAZA_CY=PLAZA.y+PLAZA.h/2;
+
+// ---------- vehicle specs ----------
+const VTYPES={
+ convertible:{name:'Toy Convertible',w:24,h:44,acc:540,max:390,rev:150,turn:3.4,drift:.94,hp:110,mass:1.0,col:'#e0243f',col2:'#ff6b7a',horn:[587,740],chaos:120},
+ van:        {name:'Gift Delivery Van',w:30,h:56,acc:380,max:290,rev:120,turn:2.5,drift:.90,hp:190,mass:2.0,col:'#1f7a46',col2:'#f2c14e',horn:[220,185],chaos:140},
+ sleigh:     {name:"Santa's Sleigh",w:28,h:52,acc:640,max:460,rev:180,turn:3.5,drift:.96,hp:170,mass:1.4,col:'#c8102e',col2:'#f2c14e',horn:[659,784,1046],chaos:300},
+ roomba:     {name:'Turbo Roomba',w:30,h:30,acc:580,max:340,rev:240,turn:5.4,drift:.92,hp:120,mass:1.1,col:'#525460',col2:'#ff3030',horn:[920,1180],chaos:180},
+ plow:       {name:'Mall Snowplow',w:34,h:60,acc:340,max:265,rev:130,turn:2.2,drift:.88,hp:290,mass:3.2,col:'#e8a820',col2:'#d4213d',horn:[130,110],chaos:200},
+ cop:        {name:'Elf Patrol Car',w:26,h:48,acc:560,max:385,rev:155,turn:3.3,drift:.93,hp:155,mass:1.3,col:'#f5f2ee',col2:'#d41e26',horn:[700,520],chaos:250,cop:true},
+ minivan:    {name:"Ellie's Minivan",w:29,h:54,acc:510,max:365,rev:145,turn:3.0,drift:.92,hp:210,mass:1.7,col:'#7c1e34',col2:'#f5f2ee',horn:[330,311],chaos:320,ellie:true},
+};
+const CIV_KEYS=['convertible','convertible','van','van','roomba','plow','sleigh'];
+const WRAPS=[['#d41e26','#f2c14e'],['#1e7a46','#fff4e6'],['#2a62b8','#fff4e6'],['#8a2ca0','#f2c14e'],['#f2c14e','#d41e26'],['#20a0a8','#fff4e6']];
+
+// ---------- state ----------
+let best=0;try{best=+localStorage.getItem('gtsBest')||0}catch(e){}
+const showBest=()=>{$('best').textContent=best?`HIGHEST CHAOS: ${best.toLocaleString()}`:''};showBest();
+
+let S=null;
+function roadCoord(idx){return idx*TILE}
+function isInsideBuilding(px,py,r=0){
+ if(px-r<16||py-r<16||px+r>WORLD-16||py+r>WORLD-16)return true;
+ for(const b of BLD){if(px+r>b.x&&px-r<b.x+b.w&&py+r>b.y&&py-r<b.y+b.h)return true}
+ // Big Christmas tree trunk in center of plaza
+ if(Math.hypot(px-PLAZA_CX,py-PLAZA_CY)<26+r)return true;
+ return false;
+}
+function pushOutBuildings(o,r){
+ o.x=Math.max(16+r,Math.min(WORLD-16-r,o.x));
+ o.y=Math.max(16+r,Math.min(WORLD-16-r,o.y));
+ let hit=false;
+ for(const b of BLD){
+  const cx=Math.max(b.x,Math.min(o.x,b.x+b.w)),cy=Math.max(b.y,Math.min(o.y,b.y+b.h));
+  const dx=o.x-cx,dy=o.y-cy,d=Math.hypot(dx,dy);
+  if(d<r){
+   hit=true;
+   if(d>0.001){o.x=cx+dx/d*r;o.y=cy+dy/d*r}
+   else{
+    const dl=o.x-b.x,dr=b.x+b.w-o.x,dt=o.y-b.y,db=b.y+b.h-o.y,m=Math.min(dl,dr,dt,db);
+    if(m===dl)o.x=b.x-r;else if(m===dr)o.x=b.x+b.w+r;else if(m===dt)o.y=b.y-r;else o.y=b.y+b.h+r;
+   }
+  }
+ }
+ const tdx=o.x-PLAZA_CX,tdy=o.y-PLAZA_CY,td=Math.hypot(tdx,tdy);
+ if(td<26+r&&td>0.001){hit=true;o.x=PLAZA_CX+tdx/td*(26+r);o.y=PLAZA_CY+tdy/td*(26+r)}
+ return hit;
+}
+
+function makeVehicle(kind,px,py,ang,ai=null){
+ const sp=VTYPES[kind];
+ return{kind,x:px,y:py,vx:0,vy:0,ang,hp:sp.hp,maxHp:sp.hp,col:sp.col,col2:sp.col2,wrap:null,ai,siren:0,driver:ai?'npc':null,stolen:false,smokeT:0,burn:0,dead:false,yellT:0};
+}
+
+function spawnTrafficCar(kind=null,nearPlayer=false){
+ const k=kind||CIV_KEYS[Math.floor(Math.random()*CIV_KEYS.length)];
+ for(let tries=0;tries<20;tries++){
+  const horiz=Math.random()<.5;
+  const lane=Math.floor(Math.random()*(GRID-1))+1; // internal avenues 1..4
+  const dir=Math.random()<.5?1:-1;
+  const offset=dir>0?26:-26;
+  const px=horiz?120+Math.random()*(WORLD-240):roadCoord(lane)-offset;
+  const py=horiz?roadCoord(lane)+offset:120+Math.random()*(WORLD-240);
+  if(S&&nearPlayer){const d=Math.hypot(px-S.p.x,py-S.p.y);if(d<360||d>980)continue}
+  if(S&&!nearPlayer&&Math.hypot(px-S.p.x,py-S.p.y)<220)continue;
+  if(isInsideBuilding(px,py,34))continue;
+  const ang=horiz?(dir>0?0:Math.PI):(dir>0?Math.PI/2:-Math.PI/2);
+  return makeVehicle(k,px,py,ang,{mode:'cruise',dir,horiz,lane,spd:110+Math.random()*65,turnCd:0});
+ }
+ return null;
+}
+
+function spawnProp(kind,px,py){
+ return{kind,x:px,y:py,r:kind==='snowman'?13:kind==='crate'?12:9,alive:true,respawn:0};
+}
+
+function spawnPed(nearPlayer=false,cop=false){
+ for(let tries=0;tries<24;tries++){
+  let px,py;
+  if(nearPlayer&&S){
+   const a=Math.random()*Math.PI*2,d=340+Math.random()*360;
+   px=S.p.x+Math.cos(a)*d;py=S.p.y+Math.sin(a)*d;
+  }else{
+   const gx=Math.floor(Math.random()*GRID),gy=Math.floor(Math.random()*GRID);
+   const side=Math.floor(Math.random()*4);
+   const bx=gx*TILE+ROAD/2+12,by=gy*TILE+ROAD/2+12,span=TILE-ROAD-24;
+   px=side===0?bx+Math.random()*span:side===1?bx+span:side===2?bx+Math.random()*span:bx;
+   py=side===0?by:side===1?by+Math.random()*span:side===2?by+span:by+Math.random()*span;
+  }
+  if(isInsideBuilding(px,py,12))continue;
+  if(S&&Math.hypot(px-S.p.x,py-S.p.y)<180)continue;
+  const k=cop?'guard':(Math.random()<.65?'ginger':'elf');
+  return{kind:k,x:px,y:py,vx:0,vy:0,ang:Math.random()*6.28,t:Math.random()*3,alive:true,flee:0,hp:k==='guard'?2:1,atkCd:0};
+ }
+ return null;
+}
+
+function initGame(){
+ S={
+  run:true,paused:false,t:0,
+  p:{x:PLAZA_CX,y:PLAZA.y+PLAZA.h+34,vx:0,vy:0,ang:-Math.PI/2,hp:100,maxHp:100,car:null,anim:0,inv:0,throwCd:0,bust:0,dead:false},
+  cam:{x:PLAZA_CX,y:PLAZA.y+PLAZA.h+34,zoom:1,shake:0},
+  chaos:0,combo:1,comboT:0,heat:0,stars:0,maxStars:0,coolT:0,
+  stolenCount:0,smashed:0,
+  cars:[],peds:[],props:[],shots:[],parts:[],skids:[],bombs:[],pops:[],
+  toast:'',toastT:0,toastCol:'#f2c14e',
+  ellieCar:null,ellieYellT:0,santaCd:0,valarieCd:0,
+  snow:Array.from({length:95},()=>({x:Math.random()*1400,y:Math.random()*900,s:28+Math.random()*55,r:1+Math.random()*2})),
+ };
+ // Parked hero rides right around Tree Plaza so chaos starts in 2 seconds!
+ S.cars.push(makeVehicle('sleigh',PLAZA_CX-88,PLAZA.y+PLAZA.h+24,0,null));
+ S.cars.push(makeVehicle('convertible',PLAZA_CX+88,PLAZA.y+PLAZA.h+24,Math.PI,null));
+ S.cars.push(makeVehicle('roomba',PLAZA_CX+120,PLAZA_CY-40,Math.PI/2,null));
+ S.cars.push(makeVehicle('plow',PLAZA_CX-155,PLAZA.y-30,0,null));
+ // Roaming traffic
+ for(let i=0;i<16;i++){const c=spawnTrafficCar();if(c)S.cars.push(c)}
+ // Destructible props along sidewalks & Tree Plaza
+ for(let gy=0;gy<GRID;gy++){
+  for(let gx=0;gx<GRID;gx++){
+   const bx=gx*TILE+ROAD/2+12,by=gy*TILE+ROAD/2+12,span=TILE-ROAD-24;
+   S.props.push(spawnProp('snowman',bx+16,by+16));
+   S.props.push(spawnProp('crate',bx+span-16,by+16));
+   S.props.push(spawnProp('lamp',bx+16,by+span-16));
+   S.props.push(spawnProp('snowman',bx+span-16,by+span-16));
+   if((gx+gy)%2===0)S.props.push(spawnProp('crate',bx+span/2,by+10));
+   else S.props.push(spawnProp('tree',bx+span/2,by+span-10));
+  }
+ }
+ // Extra ring of snowmen & gifts in Plaza
+ for(let i=0;i<8;i++){
+  const a=i*Math.PI/4;
+  S.props.push(spawnProp(i%2?'snowman':'crate',PLAZA_CX+Math.cos(a)*82,PLAZA_CY+Math.sin(a)*82));
+ }
+ for(let i=0;i<26;i++){const p=spawnPed(false,false);if(p)S.peds.push(p)}
+ $('start').hidden=true;$('over').hidden=true;$('pause').hidden=true;$('banner').hidden=true;
+ toast('STEAL A RIDE (E) OR TOSS CANDY CANES (SPACE)!','#f2c14e',3.5);
+ sfx(523,.1,'triangle',.06);setTimeout(()=>sfx(784,.15,'triangle',.06),90);
+}
+
+// ---------- helpers ----------
+function toast(msg,col='#f2c14e',dur=2.4){if(!S)return;S.toast=msg;S.toastCol=col;S.toastT=dur}
+function pop(px,py,txt,col='#f2c14e'){S.pops.push({x:px,y:py,txt,col,l:1.1})}
+function burst(px,py,cols,n=12,spd=160){
+ for(let i=0;i<n;i++){
+  const a=Math.random()*6.28,sp=spd*(.3+Math.random()*.9);
+  S.parts.push({x:px,y:py,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:.45+Math.random()*.45,c:cols[i%cols.length],sz:2+Math.random()*3});
+ }
+}
+function addChaos(pts,heatAdd,px,py,label=null){
+ S.comboT=3.2;
+ const gained=Math.round(pts*S.combo);
+ S.chaos+=gained;
+ S.combo=Math.min(10,+(S.combo+.25).toFixed(2));
+ if(heatAdd>0){
+  S.heat=Math.min(100,S.heat+heatAdd);
+  S.coolT=9;
+  const ns=S.heat>=82?5:S.heat>=58?4:S.heat>=36?3:S.heat>=18?2:S.heat>=6?1:0;
+  if(ns>S.stars){
+   S.stars=ns;if(ns>S.maxStars)S.maxStars=ns;
+   const msgs=['','★ NAUGHTY LIST! GINGERBREAD PATROL ALERTED','★★ ELF PATROL CARS IN PURSUIT!','★★★ ELLIE HAS ENTERED THE CHAT!','★★★★ ROOMBA SWAT DEPLOYED!','★★★★★ SANTA TACTICAL SLEIGH INBOUND!'];
+   toast(msgs[ns],'#ff5c6c',3.2);
+   sfx(440,.14,'sawtooth',.07,660);setTimeout(()=>sfx(660,.18,'sawtooth',.07,880),120);
+  }
+ }
+ if(px!==undefined)pop(px,py,(label?label+' ':'')+'+'+gained,S.combo>=3?'#6ec0f5':'#f2c14e');
+}
+
+// ---------- input ----------
+const K={};let joy={x:0,y:0},actHeld=false;
+addEventListener('keydown',e=>{
+ if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+ K[e.code]=true;
+ if(!S||!S.run){if((e.code==='Space'||e.code==='Enter')&&(!$('start').hidden||!$('over').hidden))initGame();return}
+ if(e.code==='KeyP'||e.code==='Escape'){togglePause();return}
+ if(e.code==='KeyM'){$('pmute').click();return}
+ if(e.code==='KeyR'){cycleRadio();return}
+ if(S.paused)return;
+ if(e.code==='KeyE'||e.code==='Enter')toggleCar();
+ if(e.code==='KeyH')honk();
+ if(e.code==='KeyF'||e.code==='Space')if(!S.p.car)tossCane();
+});
+addEventListener('keyup',e=>{K[e.code]=false});
+cv.addEventListener('mousedown',e=>{
+ if(!S||!S.run||S.paused)return;
+ if(S.p.car){honk();return}
+ const wx=(e.clientX-VW/2)/S.cam.zoom+S.cam.x,wy=(e.clientY-VH/2)/S.cam.zoom+S.cam.y;
+ S.p.ang=Math.atan2(wy-S.p.y,wx-S.p.x);
+ tossCane();
+});
+
+// Touch controls with pointer capture
+const st=$('stick'),kn=$('knob');let sid=null;
+function moveStick(e){
+ const r=st.getBoundingClientRect();let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;
+ const m=Math.hypot(dx,dy),lim=r.width/2-20;if(m>lim){dx*=lim/m;dy*=lim/m}
+ joy={x:dx/lim,y:dy/lim};kn.style.transform=`translate(${dx}px,${dy}px)`;
+}
+const endStick=()=>{sid=null;joy={x:0,y:0};kn.style.transform=''};
+st.addEventListener('pointerdown',e=>{e.preventDefault();sid=e.pointerId;st.setPointerCapture(sid);moveStick(e)});
+st.addEventListener('pointermove',e=>{if(e.pointerId===sid)moveStick(e)});
+st.addEventListener('pointerup',endStick);st.addEventListener('pointercancel',endStick);
+
+const bindBtn=(id,down,up)=>{
+ const b=$(id);
+ b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');down()});
+ const off=()=>{b.classList.remove('on');up&&up()};
+ b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);
+};
+bindBtn('bact',()=>{actHeld=true;if(S&&S.run&&!S.paused&&!S.p.car)tossCane()},()=>{actHeld=false});
+bindBtn('bcar',()=>{if(S&&S.run&&!S.paused)toggleCar()});
+bindBtn('bhorn',()=>{if(S&&S.run&&!S.paused)honk()});
+
+function togglePause(){
+ if(!S||!S.run)return;
+ S.paused=!S.paused;
+ $('pause').hidden=!S.paused;
+}
+$('ppause').onclick=togglePause;
+$('resume').onclick=togglePause;
+$('go').onclick=initGame;$('again').onclick=initGame;$('restartP').onclick=initGame;
+
+// ---------- actions ----------
+function toggleCar(){
+ const p=S.p;
+ if(p.car){
+  const c=p.car;
+  const ex=c.x+Math.cos(c.ang+Math.PI/2)*28,ey=c.y+Math.sin(c.ang+Math.PI/2)*28;
+  p.x=ex;p.y=ey;p.vx=c.vx*.3;p.vy=c.vy*.3;p.ang=c.ang;
+  pushOutBuildings(p,10);
+  c.driver=null;c.ai=null;p.car=null;
+  $('bact').textContent='TOSS';$('bcar').textContent='CAR';
+  sfx(260,.08,'triangle',.05,180);
+  return;
+ }
+ // Find closest stealable car within 62px
+ let bestC=null,bd=66;
+ for(const c of S.cars){
+  if(c.dead)continue;
+  const d=Math.hypot(c.x-p.x,c.y-p.y);
+  if(d<bd){bd=d;bestC=c}
+ }
+ if(!bestC){toast('GET CLOSER TO A VEHICLE!','#f2c14e',1.2);return}
+ const sp=VTYPES[bestC.kind];
+ if(bestC.driver==='npc'||bestC.ai){
+  // Eject driver!
+  const ex=bestC.x-Math.cos(bestC.ang+Math.PI/2)*26,ey=bestC.y-Math.sin(bestC.ang+Math.PI/2)*26;
+  const isEllie=bestC.kind==='minivan';
+  const ejected={kind:isEllie?'ellie':'ginger',x:ex,y:ey,vx:0,vy:0,ang:bestC.ang,t:0,alive:true,flee:6,hp:2,atkCd:0};
+  S.peds.push(ejected);
+  const yell=isEllie?'MY MINIVAN!! LOGAN!!':bestC.kind==='cop'?'HE STOLE A CRUISER!':'HEY! MY RIDE!';
+  pop(bestC.x,bestC.y-20,yell,'#ff6b7a');
+  if(bestC===S.ellieCar)S.ellieCar=null;
+ }
+ bestC.ai=null;bestC.driver='player';
+ p.car=bestC;p.bust=0;
+ $('bact').textContent='DRIFT';$('bcar').textContent='EXIT';
+ if(!bestC.stolen){
+  bestC.stolen=true;S.stolenCount++;
+  const heat=bestC.kind==='cop'||bestC.kind==='minivan'?16:bestC.kind==='sleigh'?18:9;
+  addChaos(sp.chaos,heat,bestC.x,bestC.y-10,bestC.kind==='sleigh'?'GRAND THEFT SLEIGH!':'STOLEN!');
+  toast(`HIJACKED ${sp.name.toUpperCase()}!`,'#f2c14e',2);
+ }else{
+  toast(sp.name.toUpperCase(),'#fff4e6',1.2);
+ }
+ sfx(330,.08,'square',.05,520);
+}
+
+function honk(){
+ const c=S.p.car;
+ if(!c){sfx(784,.07,'triangle',.05,980);pop(S.p.x,S.p.y-18,'HEHE!','#f2c14e');return}
+ const h=VTYPES[c.kind].horn;
+ h.forEach((f,i)=>setTimeout(()=>sfx(f,.11,c.kind==='sleigh'?'triangle':'sawtooth',.06),i*70));
+ // Scare nearby pedestrians
+ for(const pd of S.peds){if(pd.alive&&pd.kind!=='guard'&&Math.hypot(pd.x-c.x,pd.y-c.y)<140)pd.flee=3}
+}
+
+function tossCane(){
+ const p=S.p;if(p.throwCd>0)return;
+ p.throwCd=.26;
+ S.shots.push({x:p.x+Math.cos(p.ang)*12,y:p.y+Math.sin(p.ang)*12,vx:Math.cos(p.ang)*460,vy:Math.sin(p.ang)*460,rot:0,l:.85});
+ sfx(720,.08,'triangle',.05,360);
+}
+
+function hurtPlayer(dmg,source){
+ const p=S.p;if(p.inv>0||p.dead||!S.run)return;
+ p.hp=Math.max(0,p.hp-dmg);p.inv=.45;S.cam.shake=Math.max(S.cam.shake,8);
+ sfx(110,.22,'sawtooth',.08,55);
+ burst(p.x,p.y,['#ff6b7a','#fff4e6'],8,120);
+ if(p.hp<=0)endRun('wasted',source||'Too much holiday cheer at once.');
+}
+
+function endRun(kind,why){
+ if(!S.run)return;
+ S.run=false;S.p.dead=true;
+ if(S.chaos>best){best=S.chaos;try{localStorage.setItem('gtsBest',best)}catch(e){}}
+ showBest();
+ $('banT').textContent=kind==='busted'?'BACK ON THE SHELF':'ON THE NAUGHTY LIST';
+ $('banT').style.color=kind==='busted'?'#6ec0f5':'#ff4d5e';
+ $('banP').textContent=why;
+ $('banner').hidden=false;
+ sfx(330,.2,'sawtooth',.08,160);setTimeout(()=>sfx(160,.45,'sawtooth',.08,70),180);
+ setTimeout(()=>{
+  $('banner').hidden=true;
+  $('overT').textContent=kind==='busted'?'BACK ON THE SHELF':'ON THE NAUGHTY LIST';
+  $('overP').textContent=why;
+  $('stats').innerHTML=`
+   <div class="stat"><small>Chaos Score</small><strong>${S.chaos.toLocaleString()}</strong></div>
+   <div class="stat"><small>Best Chaos</small><strong>${best.toLocaleString()}</strong></div>
+   <div class="stat"><small>Peak Naughty</small><strong>${'★'.repeat(S.maxStars)||'NICE'}</strong></div>
+   <div class="stat"><small>Rides Stolen</small><strong>${S.stolenCount}</strong></div>`;
+  $('over').hidden=false;
+ },1500);
+}
+
+function explodeCar(c){
+ if(c.dead)return;
+ c.dead=true;
+ burst(c.x,c.y,['#ff5c6c','#f2c14e','#fff4e6','#2ecc71'],34,260);
+ S.cam.shake=14;sfx(90,.4,'sawtooth',.09,32);
+ pop(c.x,c.y-16,'UNWRAPPED!','#ff6b7a');
+ if(S.p.car===c){toggleCar();hurtPlayer(35,'Your ride turned into wrapping-paper confetti.')}
+ if(c===S.ellieCar)S.ellieCar=null;
+ addChaos(250,12,c.x,c.y);
+}
+
+// ---------- update ----------
+const ELLIE_LINES=['LOGAN, PULL OVER!','WHO TAUGHT YOU TO DRIFT?!','I AM CALLING SANTA!','GET BACK ON THE SHELF!','YOU ARE SO GROUNDED!','WATCH THE SNOWMEN!'];
+function update(dt){
+ S.t+=dt;
+ if(S.toastT>0)S.toastT-=dt;
+ if(S.comboT>0){S.comboT-=dt;if(S.comboT<=0)S.combo=1}
+ if(S.cam.shake>0)S.cam.shake=Math.max(0,S.cam.shake-dt*26);
+ if(S.p.inv>0)S.p.inv-=dt;
+ if(S.p.throwCd>0)S.p.throwCd-=dt;
+
+ // Radio chiptune loop
+ const st=STATIONS[station];
+ if(st.notes&&!muted){
+  radioAcc+=dt*1000;
+  if(radioAcc>=st.tempo){
+   radioAcc-=st.tempo;
+   const n=st.notes[radioStep%st.notes.length];radioStep++;
+   if(n)sfx(n,st.tempo/1400,st.wave,.016);
+  }
+ }
+
+ // Naughty heat cool down when out of sight
+ if(S.stars>0){
+  if(S.coolT>0)S.coolT-=dt;
+  else{
+   S.heat=Math.max(0,S.heat-dt*4.5);
+   const ns=S.heat>=82?5:S.heat>=58?4:S.heat>=36?3:S.heat>=18?2:S.heat>=6?1:0;
+   if(ns<S.stars){S.stars=ns;if(ns===0)toast('ESCAPED THE NAUGHTY LIST!','#2ecc71',2.2)}
+  }
+ }
+
+ // Input vector
+ let ix=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+joy.x;
+ let iy=(K.KeyS||K.ArrowDown?1:0)-(K.KeyW||K.ArrowUp?1:0)+joy.y;
+ const il=Math.hypot(ix,iy);if(il>1){ix/=il;iy/=il}
+ const driftHeld=K.Space||actHeld;
+
+ const p=S.p;
+ if(!p.car){
+  // On-foot movement
+  const sp=168;
+  p.vx=ix*sp;p.vy=iy*sp;
+  p.x+=p.vx*dt;p.y+=p.vy*dt;
+  pushOutBuildings(p,9);
+  if(il>.15){p.ang=Math.atan2(iy,ix);p.anim+=dt*11}
+  if(actHeld&&p.throwCd<=0)tossCane();
+ }else{
+  // Driving physics (works cleanly with both keyboard steer/throttle AND touch stick!)
+  const c=p.car,sp=VTYPES[c.kind];
+  let thr=0,steer=0;
+  if(Math.abs(joy.x)+Math.abs(joy.y)>.15){
+   // Touch stick: steer smoothly toward stick direction and accelerate!
+   const targ=Math.atan2(joy.y,joy.x);
+   let da=targ-c.ang;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;
+   steer=Math.max(-1,Math.min(1,da*2.6));
+   thr=Math.min(1,Math.hypot(joy.x,joy.y))*(Math.abs(da)>2.2?-0.6:1);
+  }else{
+   thr=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0);
+   steer=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0);
+  }
+  const fx=Math.cos(c.ang),fy=Math.sin(c.ang),rx=-fy,ry=fx;
+  let fwd=c.vx*fx+c.vy*fy,lat=c.vx*rx+c.vy*ry;
+  if(thr>0)fwd+=thr*sp.acc*dt;
+  else if(thr<0)fwd+=thr*(fwd>20?sp.acc*1.35:sp.rev*2.1)*dt;
+  else fwd*=Math.pow(.28,dt);
+  fwd=Math.max(-sp.rev,Math.min(sp.max,fwd));
+  const turnAmt=Math.min(1,Math.abs(fwd)/65)*(fwd>=0?1:-1);
+  c.ang+=steer*sp.turn*(driftHeld?1.35:1)*turnAmt*dt;
+  // Lateral friction (drift loosens grip!)
+  const grip=driftHeld?sp.drift:.76;
+  lat*=Math.pow(1-grip,dt*8);
+  if(driftHeld&&Math.abs(fwd)>120)fwd*=Math.pow(.65,dt);
+  const nfx=Math.cos(c.ang),nfy=Math.sin(c.ang),nrx=-nfy,nry=nfx;
+  c.vx=nfx*fwd+nrx*lat;c.vy=nfy*fwd+nry*lat;
+  // Skidmarks & sparkles
+  if((driftHeld||Math.abs(lat)>65)&&Math.abs(fwd)>110){
+   const backX=c.x-nfx*(sp.h*.35),backY=c.y-nfy*(sp.h*.35);
+   S.skids.push({x:backX+nrx*7,y:backY+nry*7,l:5},{x:backX-nrx*7,y:backY-nry*7,l:5});
+   if(S.skids.length>260)S.skids.splice(0,2);
+   if(Math.random()<.35)S.parts.push({x:backX,y:backY,vx:-nfx*30+(Math.random()-.5)*40,vy:-nfy*30+(Math.random()-.5)*40,l:.3,c:c.kind==='sleigh'?'#f2c14e':'#e8f4ff',sz:2.5});
+  }
+  if(c.kind==='sleigh'&&Math.abs(fwd)>150&&Math.random()<.45){
+   S.parts.push({x:c.x-nfx*22+(Math.random()-.5)*12,y:c.y-nfy*22+(Math.random()-.5)*12,vx:0,vy:0,l:.45,c:'#f2c14e',sz:2.5});
+  }
+  p.x=c.x;p.y=c.y;p.ang=c.ang;
+ }
+
+ // Gift-Wrap Garage (Pay 'n' Spray) check
+ for(const g of GARAGES){
+  if(g.cool>0)g.cool-=dt;
+  if(p.car&&g.cool<=0&&Math.abs(p.x-g.x)<g.w/2&&Math.abs(p.y-g.y)<g.h/2){
+   const c=p.car,wr=WRAPS[Math.floor(Math.random()*WRAPS.length)];
+   c.col=wr[0];c.col2=wr[1];c.wrap=wr;c.hp=c.maxHp;
+   p.hp=p.maxHp;S.heat=0;S.stars=0;g.cool=6;
+   burst(c.x,c.y,['#f2c14e','#fff4e6',wr[0],wr[1]],28,200);
+   sfx(523,.1,'triangle',.07);setTimeout(()=>sfx(659,.1,'triangle',.07),80);setTimeout(()=>sfx(1046,.22,'triangle',.07),160);
+   toast('🎁 FRESHLY WRAPPED! NAUGHTY LIST CLEARED!','#2ecc71',3);
+   pop(c.x,c.y-22,'RE-WRAPPED!','#2ecc71');
+  }
+ }
+
+ // Spawn/maintain pursuit based on Naughty Stars
+ const copCars=S.cars.filter(c=>!c.dead&&c.ai&&c.ai.mode==='chase'&&c.kind==='cop').length;
+ const needCops=S.stars>=4?4:S.stars>=2?2:0;
+ if(copCars<needCops&&Math.random()<dt*1.2){
+  const c=spawnTrafficCar('cop',true);
+  if(c){c.ai={mode:'chase',spd:265+S.stars*25};S.cars.push(c)}
+ }
+ if(S.stars>=4&&S.cars.filter(c=>!c.dead&&c.ai&&c.ai.mode==='chase'&&c.kind==='roomba').length<2&&Math.random()<dt*.8){
+  const c=spawnTrafficCar('roomba',true);
+  if(c){c.ai={mode:'chase',spd:300};c.col2='#ff3030';S.cars.push(c)}
+ }
+ if(S.stars>=3&&(!S.ellieCar||S.ellieCar.dead)&&Math.random()<dt*.9){
+  const c=spawnTrafficCar('minivan',true);
+  if(c){c.ai={mode:'chase',spd:315};S.ellieCar=c;S.cars.push(c);toast('ELLIE: "LOGAN, PULL OVER RIGHT NOW!"','#ff6b7a',2.8)}
+ }
+ // 5-star Santa Tactical Sleigh coal bombs & Valarie giant presents
+ if(S.stars>=5){
+  S.santaCd-=dt;
+  if(S.santaCd<=0){
+   S.santaCd=2.4;
+   const leadX=p.x+(p.car?p.car.vx*.45:p.vx*.45)+(Math.random()-.5)*60;
+   const leadY=p.y+(p.car?p.car.vy*.45:p.vy*.45)+(Math.random()-.5)*60;
+   S.bombs.push({x:leadX,y:leadY,t:1.25,r:44});
+   sfx(600,.25,'sine',.04,180);
+  }
+  S.valarieCd-=dt;
+  if(S.valarieCd<=0){
+   S.valarieCd=5.5;
+   const fx=p.x+Math.cos(p.ang)*160,fy=p.y+Math.sin(p.ang)*160;
+   if(!isInsideBuilding(fx,fy,16)){S.props.push(spawnProp('crate',fx,fy));pop(fx,fy-14,'VALARIE DROPPED A GIFT!','#8ef0b8')}
+  }
+ }
+ // Keep civilian traffic populated
+ if(S.cars.length<18&&Math.random()<dt*.6){const c=spawnTrafficCar(null,true);if(c)S.cars.push(c)}
+
+ // Update all vehicles
+ for(const c of S.cars){
+  if(c.dead)continue;
+  const sp=VTYPES[c.kind];
+  if(c.ai){
+   if(c.ai.mode==='cruise'){
+    const spd=c.ai.spd;
+    c.vx=Math.cos(c.ang)*spd;c.vy=Math.sin(c.ang)*spd;
+    // Turn occasionally at intersections
+    c.ai.turnCd-=dt;
+    const nearX=Math.abs(((c.x+ROAD/2)%TILE)-ROAD/2)<18;
+    const nearY=Math.abs(((c.y+ROAD/2)%TILE)-ROAD/2)<18;
+    if(nearX&&nearY&&c.ai.turnCd<=0&&Math.random()<.08){
+     c.ang+=Math.random()<.5?Math.PI/2:-Math.PI/2;c.ai.turnCd=1.8;
+    }
+    if(c.x<90||c.x>WORLD-90||c.y<90||c.y>WORLD-90){c.ang+=Math.PI;c.ai.turnCd=1}
+   }else if(c.ai.mode==='chase'){
+    c.siren+=dt*8;
+    if(S.stars===0){c.ai.mode='cruise';c.ai.spd=130;c.ai.turnCd=1}
+    else{
+     const dx=p.x-c.x,dy=p.y-c.y,d=Math.hypot(dx,dy);
+     if(d<320)S.coolT=Math.max(S.coolT,5);
+     const targ=Math.atan2(dy,dx);
+     let da=targ-c.ang;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;
+     c.ang+=Math.max(-3.2*dt,Math.min(3.2*dt,da));
+     const spd=d<90?c.ai.spd*.65:c.ai.spd;
+     c.vx+=(Math.cos(c.ang)*spd-c.vx)*Math.min(1,dt*4);
+     c.vy+=(Math.sin(c.ang)*spd-c.vy)*Math.min(1,dt*4);
+     if(c===S.ellieCar){
+      c.yellT-=dt;
+      if(c.yellT<=0&&d<290){c.yellT=4.5;pop(c.x,c.y-24,ELLIE_LINES[Math.floor(Math.random()*ELLIE_LINES.length)],'#ff8a96')}
+     }
+    }
+   }
+  }else if(c!==p.car){
+   c.vx*=Math.pow(.08,dt);c.vy*=Math.pow(.08,dt);
+  }
+  c.x+=c.vx*dt;c.y+=c.vy*dt;
+  const r=Math.max(sp.w,sp.h)*.36;
+  if(pushOutBuildings(c,r)){
+   const spd=Math.hypot(c.vx,c.vy);
+   if(spd>120&&c===p.car){
+    c.hp-=spd*.055;S.cam.shake=Math.max(S.cam.shake,spd*.025);
+    sfx(120,.14,'sawtooth',.06,50);burst(c.x,c.y,['#fff4e6','#f2c14e'],7,110);
+   }
+   if(c.ai&&c.ai.mode==='cruise')c.ang+=Math.PI/2;
+   else if(c.ai&&c.ai.mode==='chase')c.ang+=1.1;
+   c.vx*=-.35;c.vy*=-.35;
+  }
+  if(c===p.car){p.x=c.x;p.y=c.y}
+  if(c.hp<c.maxHp*.4){
+   c.smokeT-=dt;
+   if(c.smokeT<=0){c.smokeT=.12;S.parts.push({x:c.x+(Math.random()-.5)*10,y:c.y+(Math.random()-.5)*10,vx:(Math.random()-.5)*20,vy:-25,l:.6,c:c.hp<c.maxHp*.2?'#ff6a2a':'#6a6a76',sz:4})}
+  }
+  if(c.hp<=0)explodeCar(c);
+ }
+
+ // Vehicle-to-vehicle collisions
+ for(let i=0;i<S.cars.length;i++){
+  const a=S.cars[i];if(a.dead)continue;
+  for(let j=i+1;j<S.cars.length;j++){
+   const b=S.cars[j];if(b.dead)continue;
+   const ra=Math.max(VTYPES[a.kind].w,VTYPES[a.kind].h)*.38,rb=Math.max(VTYPES[b.kind].w,VTYPES[b.kind].h)*.38;
+   const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),minD=ra+rb;
+   if(d<minD&&d>.001){
+    const nx=dx/d,ny=dy/d,ov=minD-d;
+    const ma=VTYPES[a.kind].mass,mb=VTYPES[b.kind].mass,mt=ma+mb;
+    a.x-=nx*ov*(mb/mt);a.y-=ny*ov*(mb/mt);b.x+=nx*ov*(ma/mt);b.y+=ny*ov*(ma/mt);
+    const rvx=b.vx-a.vx,rvy=b.vy-a.vy,vn=rvx*nx+rvy*ny;
+    if(vn<0){
+     const imp=-1.45*vn/mt;
+     a.vx-=imp*mb*nx;a.vy-=imp*mb*ny;b.vx+=imp*ma*nx;b.vy+=imp*ma*ny;
+     const hitSpd=-vn;
+     if(hitSpd>110){
+      const dmgA=hitSpd*.08*(mb/ma),dmgB=hitSpd*.08*(ma/mb);
+      a.hp-=dmgA;b.hp-=dmgB;
+      if(a===p.car||b===p.car){
+       S.cam.shake=Math.max(S.cam.shake,Math.min(12,hitSpd*.04));
+       sfx(140,.14,'sawtooth',.06,60);burst((a.x+b.x)/2,(a.y+b.y)/2,['#f2c14e','#fff4e6'],10,140);
+       const other=a===p.car?b:a;
+       if(hitSpd>170)addChaos(other.kind==='cop'||other.kind==='minivan'?150:75,other.kind==='cop'?7:3,(a.x+b.x)/2,(a.y+b.y)/2,'SMASH!');
+      }
+     }
+    }
+   }
+  }
+ }
+ // Remove distant dead/excess cars
+ S.cars=S.cars.filter(c=>!c.dead&&!(c.ai&&Math.hypot(c.x-p.x,c.y-p.y)>1500));
+
+ // Props collisions (cars & shots smash snowmen, crates, lamps, trees!)
+ for(const pr of S.props){
+  if(!pr.alive){pr.respawn-=dt;if(pr.respawn<=0&&Math.hypot(pr.x-p.x,pr.y-p.y)>550)pr.alive=true;continue}
+  for(const c of S.cars){
+   if(c.dead)continue;
+   const spd=Math.hypot(c.vx,c.vy);
+   if(spd>60&&Math.hypot(c.x-pr.x,c.y-pr.y)<pr.r+20){
+    smashProp(pr,c===p.car);break;
+   }
+  }
+ }
+
+ // Candy cane shots
+ for(const sh of S.shots){
+  sh.x+=sh.vx*dt;sh.y+=sh.vy*dt;sh.rot+=dt*14;sh.l-=dt;
+  if(isInsideBuilding(sh.x,sh.y,3)){sh.l=0;burst(sh.x,sh.y,['#fff4e6','#d41e26'],5,80);continue}
+  for(const pr of S.props){if(pr.alive&&Math.hypot(sh.x-pr.x,sh.y-pr.y)<pr.r+6){smashProp(pr,true);sh.l=0;break}}
+  if(sh.l<=0)continue;
+  for(const pd of S.peds){if(pd.alive&&Math.hypot(sh.x-pd.x,sh.y-pd.y)<14){pd.hp--;sh.l=0;burst(pd.x,pd.y,['#c8783a','#fff4e6'],8,120);if(pd.hp<=0)bonkPed(pd);break}}
+  if(sh.l<=0)continue;
+  for(const c of S.cars){if(!c.dead&&c!==p.car&&Math.hypot(sh.x-c.x,sh.y-c.y)<24){c.hp-=18;sh.l=0;burst(sh.x,sh.y,['#f2c14e','#fff4e6'],6,100);if(c.kind==='cop'||c.kind==='minivan')addChaos(40,4,sh.x,sh.y);break}}
+ }
+ S.shots=S.shots.filter(s=>s.l>0);
+
+ // Pedestrians & Gingerbread guards
+ if(S.stars>=1&&S.peds.filter(pd=>pd.alive&&pd.kind==='guard').length<Math.min(6,S.stars*2)&&Math.random()<dt*1.2){
+  const g=spawnPed(true,true);if(g)S.peds.push(g);
+ }
+ if(S.peds.length<24&&Math.random()<dt*.5){const pd=spawnPed(true,false);if(pd)S.peds.push(pd)}
+ let trapped=false;
+ for(const pd of S.peds){
+  if(!pd.alive)continue;
+  const dx=p.x-pd.x,dy=p.y-pd.y,d=Math.hypot(dx,dy);
+  if(pd.kind==='guard'&&S.stars>0){
+   if(d<260)S.coolT=Math.max(S.coolT,4);
+   pd.ang=Math.atan2(dy,dx);
+   const sp=105+S.stars*8;
+   pd.vx=Math.cos(pd.ang)*sp;pd.vy=Math.sin(pd.ang)*sp;
+   if(d<22){
+    if(!p.car){
+     pd.atkCd-=dt;
+     if(pd.atkCd<=0){pd.atkCd=.85;hurtPlayer(9,'Tackled by Gingerbread Security.')}
+     trapped=true;
+    }else if(Math.hypot(p.car.vx,p.car.vy)<45){trapped=true}
+   }
+  }else if(pd.flee>0){
+   pd.flee-=dt;pd.ang=Math.atan2(-dy,-dx);pd.vx=Math.cos(pd.ang)*115;pd.vy=Math.sin(pd.ang)*115;
+  }else{
+   pd.t-=dt;if(pd.t<=0){pd.t=1.5+Math.random()*3;pd.ang+=(Math.random()-.5)*2.2}
+   pd.vx=Math.cos(pd.ang)*42;pd.vy=Math.sin(pd.ang)*42;
+  }
+  pd.x+=pd.vx*dt;pd.y+=pd.vy*dt;
+  if(pushOutBuildings(pd,7))pd.ang+=Math.PI*.75;
+  // Car bonks ped
+  for(const c of S.cars){
+   if(c.dead)continue;
+   if(Math.hypot(c.x-pd.x,c.y-pd.y)<22&&Math.hypot(c.vx,c.vy)>75){
+    if(c===p.car)bonkPed(pd);
+    else{pd.alive=false;burst(pd.x,pd.y,['#c8783a','#fff4e6'],8,120)}
+    break;
+   }
+  }
+ }
+ S.peds=S.peds.filter(pd=>pd.alive&&Math.hypot(pd.x-p.x,pd.y-p.y)<1350);
+
+ // Check if Ellie or Cop car has pinned Logan
+ if(S.stars>=2){
+  for(const c of S.cars){
+   if(!c.dead&&c.ai&&c.ai.mode==='chase'&&Math.hypot(c.x-p.x,c.y-p.y)<52){
+    const pSpd=p.car?Math.hypot(p.car.vx,p.car.vy):Math.hypot(p.vx,p.vy);
+    if(pSpd<48)trapped=true;
+   }
+  }
+ }
+ if(trapped&&S.stars>0){
+  p.bust+=dt;
+  if(p.bust>2.1)endRun('busted',S.stars>=3?'Ellie boxed you in and dragged you back to the mantle.':'North Pole Patrol returned Logan to the shelf.');
+ }else{p.bust=Math.max(0,p.bust-dt*1.4)}
+
+ // Santa coal bombs
+ for(const b of S.bombs){
+  b.t-=dt;
+  if(b.t<=0){
+   burst(b.x,b.y,['#2c2c34','#ff5c6c','#f2c14e','#fff4e6'],26,220);
+   S.cam.shake=Math.max(S.cam.shake,10);sfx(85,.3,'sawtooth',.08,35);
+   const d=Math.hypot(p.x-b.x,p.y-b.y);
+   if(d<b.r+12){
+    if(p.car){p.car.hp-=42;pop(p.x,p.y-20,'COAL STRIKE!','#ff5c6c')}
+    else hurtPlayer(28,"Hit by Santa's tactical coal delivery.");
+   }
+  }
+ }
+ S.bombs=S.bombs.filter(b=>b.t>0);
+
+ // Particles, skids, floating pops, snow
+ for(const pt of S.parts){pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vx*=Math.pow(.15,dt);pt.vy*=Math.pow(.15,dt);pt.l-=dt}
+ S.parts=S.parts.filter(pt=>pt.l>0);
+ for(const sk of S.skids)sk.l-=dt;S.skids=S.skids.filter(sk=>sk.l>0);
+ for(const pp of S.pops){pp.y-=36*dt;pp.l-=dt}S.pops=S.pops.filter(pp=>pp.l>0);
+ for(const sn of S.snow){sn.y+=sn.s*dt;sn.x+=Math.sin(S.t+sn.y*.02)*14*dt;if(sn.y>VH){sn.y=-4;sn.x=Math.random()*VW}if(sn.x>VW)sn.x=0;if(sn.x<0)sn.x=VW}
+
+ // Camera follow + dynamic speed zoom (classic GTA!)
+ const spd=p.car?Math.hypot(p.car.vx,p.car.vy):0;
+ const lead=p.car?.22:0;
+ const tx=p.x+(p.car?p.car.vx*lead:0),ty=p.y+(p.car?p.car.vy*lead:0);
+ S.cam.x+=(tx-S.cam.x)*Math.min(1,dt*7.5);
+ S.cam.y+=(ty-S.cam.y)*Math.min(1,dt*7.5);
+ const baseZ=Math.min(VW,VH)<540?.78:1.0;
+ const targZ=baseZ*(1-Math.min(.28,spd/1350));
+ S.cam.zoom+=(targZ-S.cam.zoom)*Math.min(1,dt*3.5);
+}
+
+function smashProp(pr,byPlayer){
+ pr.alive=false;pr.respawn=22;
+ const cols=pr.kind==='snowman'?['#ffffff','#d8eeff','#ff7a20','#222']:pr.kind==='crate'?['#d41e26','#f2c14e','#2ecc71','#fff4e6']:pr.kind==='tree'?['#1e7a46','#ff4d5e','#f2c14e']:['#f2c14e','#fff4e6','#6a6a76'];
+ burst(pr.x,pr.y,cols,16,170);
+ if(byPlayer){
+  S.smashed++;
+  S.cam.shake=Math.max(S.cam.shake,4);
+  sfx(pr.kind==='snowman'?260:190,.12,'square',.05,80);
+  if(pr.kind==='crate'&&S.p.hp<S.p.maxHp&&Math.random()<.35){
+   S.p.hp=Math.min(S.p.maxHp,S.p.hp+18);
+   pop(pr.x,pr.y-14,'HOT COCOA +18 HP!','#8ef0b8');
+   sfx(880,.1,'triangle',.06);
+  }else{
+   const lbl=pr.kind==='snowman'?'SNOWMAN SMASHED!':pr.kind==='crate'?'GIFT CRASHED!':pr.kind==='tree'?'TIMBER!':'LAMP DOWN!';
+   addChaos(pr.kind==='snowman'?150:110,pr.kind==='snowman'?5:3,pr.x,pr.y,lbl);
+  }
+ }
+}
+function bonkPed(pd){
+ pd.alive=false;
+ burst(pd.x,pd.y,pd.kind==='ginger'||pd.kind==='guard'?['#c8783a','#9a5424','#fff4e6']:['#d41e26','#fff4e6','#f2c14e'],14,160);
+ sfx(210,.13,'sawtooth',.06,70);
+ addChaos(pd.kind==='guard'?220:130,pd.kind==='guard'?8:6,pd.x,pd.y,pd.kind==='guard'?'SECURITY CRUMBLED!':'MY FROSTING!');
+}
+
+// ---------- rendering ----------
+function drawCar(c){
+ const sp=VTYPES[c.kind];
+ x.save();x.translate(c.x,c.y);x.rotate(c.ang+Math.PI/2);
+ // Drop shadow
+ x.fillStyle='rgba(0,0,0,.38)';x.fillRect(-sp.w/2+3,-sp.h/2+4,sp.w,sp.h);
+ if(c.kind==='roomba'){
+  const r=sp.w/2;
+  x.fillStyle='#1a1414';x.beginPath();x.arc(0,0,r+2,0,7);x.fill();
+  x.fillStyle=c.col;x.beginPath();x.arc(0,0,r,0,7);x.fill();
+  x.fillStyle='#2c2c34';x.beginPath();x.arc(0,0,r*.62,0,7);x.fill();
+  x.fillStyle=c.col2;x.beginPath();x.arc(0,-r*.25,3.5,0,7);x.fill();
+  x.fillStyle='#fff';x.fillRect(-3,-r+2,6,3);
+ }else{
+  const w=sp.w,h=sp.h;
+  // Snowplow blade
+  if(c.kind==='plow'){x.fillStyle='#222';x.fillRect(-w/2-4,-h/2-8,w+8,7);x.fillStyle='#f2c14e';x.fillRect(-w/2-3,-h/2-7,w+6,5)}
+  // Sleigh runners
+  if(c.kind==='sleigh'){x.fillStyle='#f2c14e';x.fillRect(-w/2-3,-h/2-4,3,h+8);x.fillRect(w/2,-h/2-4,3,h+8)}
+  // Body outline + base
+  x.fillStyle='#1a0f0a';x.fillRect(-w/2-1.5,-h/2-1.5,w+3,h+3);
+  x.fillStyle=c.col;x.fillRect(-w/2,-h/2,w,h);
+  // Wrapping ribbon / stripe
+  if(c.wrap||c.kind==='van'){
+   x.fillStyle=c.col2;x.fillRect(-2.5,-h/2,5,h);x.fillRect(-w/2,-2.5,w,5);
+  }else if(c.kind==='cop'){
+   x.fillStyle='#d41e26';x.fillRect(-w/2,-h/2,w,10);x.fillRect(-w/2,h/2-10,w,10);
+   // Flashing red/green lightbar!
+   const fl=Math.floor(S.t*12)%2;
+   x.fillStyle='#111';x.fillRect(-w/2+3,-4,w-6,6);
+   x.fillStyle=fl?'#ff3030':'#2ecc71';x.fillRect(-w/2+4,-3,(w-8)/2,4);
+   x.fillStyle=fl?'#2ecc71':'#ff3030';x.fillRect(0,-3,(w-8)/2,4);
+   if(c.ai&&c.ai.mode==='chase'){
+    x.fillStyle=fl?'rgba(255,48,48,.22)':'rgba(46,204,113,.22)';
+    x.beginPath();x.arc(0,-1,36,0,7);x.fill();
+   }
+  }else if(c.kind==='sleigh'){
+   x.fillStyle='#f2c14e';x.fillRect(-w/2+2,-h/2+2,w-4,4);x.fillRect(-w/2+2,h/2-6,w-4,4);
+   x.fillStyle='#78101c';x.fillRect(-w/2+4,-6,w-8,18);
+  }
+  // Windshield & cabin
+  if(c.kind!=='sleigh'){
+   x.fillStyle='#182838';x.fillRect(-w/2+3,-h/2+9,w-6,8);
+   x.fillStyle='#4a78a0';x.fillRect(-w/2+4,-h/2+10,w-8,3);
+   if(c.kind==='convertible'){x.fillStyle='#5c1824';x.fillRect(-w/2+4,-2,w-8,12)}
+   else{x.fillStyle=c.col2;x.globalAlpha=.25;x.fillRect(-w/2+4,-h/2+18,w-8,h-28);x.globalAlpha=1}
+  }
+  // Headlight glow cones
+  if(c.driver){
+   x.fillStyle='rgba(255,245,180,.15)';
+   x.beginPath();x.moveTo(-w/2+4,-h/2);x.lineTo(-w/2-14,-h/2-70);x.lineTo(w/2+14,-h/2-70);x.lineTo(w/2-4,-h/2);x.fill();
+  }
+  x.fillStyle='#fff6b0';x.fillRect(-w/2+3,-h/2,4,2.5);x.fillRect(w/2-7,-h/2,4,2.5);
+  x.fillStyle='#ff3030';x.fillRect(-w/2+3,h/2-2.5,4,2.5);x.fillRect(w/2-7,h/2-2.5,4,2.5);
+ }
+ // Show Logan's iconic hat & head inside open rides (sleigh, convertible, roomba)
+ if(c===S.p.car&&(c.kind==='sleigh'||c.kind==='convertible'||c.kind==='roomba')){
+  drawLoganHead(0,c.kind==='roomba'?0:2,0.85);
+ }
+ x.restore();
+}
+
+function drawLoganHead(ox,oy,sc=1){
+ x.save();x.translate(ox,oy);x.scale(sc,sc);
+ // Tall red elf hat + curved white brim + dark hair + bright blue eyes!
+ x.fillStyle='#2a1610';x.beginPath();x.arc(0,0,7.5,0,7);x.fill();
+ x.fillStyle='#f5c6b0';x.beginPath();x.arc(0,-1,6,0,7);x.fill();
+ // Bright blue eyes looking forward (-y)
+ x.fillStyle='#fff';x.fillRect(-3.6,-5,2.6,2.4);x.fillRect(1,-5,2.6,2.4);
+ x.fillStyle='#227ec2';x.fillRect(-3,-5,1.6,1.8);x.fillRect(1.5,-5,1.6,1.8);
+ // Rosy cheeks
+ x.fillStyle='#ea8f8d';x.fillRect(-4.5,-2.5,1.8,1.5);x.fillRect(2.7,-2.5,1.8,1.5);
+ // Dark espresso hair + thick white hat brim + pointed red hat tip trailing back (+y)
+ x.fillStyle='#381e14';x.beginPath();x.arc(0,1.5,6.2,0,Math.PI);x.fill();
+ x.fillStyle='#ffffff';x.beginPath();x.ellipse(0,2.2,6.8,3,0,0,7);x.fill();
+ x.fillStyle='#d41e26';x.beginPath();x.moveTo(-5.5,2.2);x.lineTo(5.5,2.2);x.lineTo(0,11.5);x.closePath();x.fill();
+ x.restore();
+}
+
+function drawLoganOnFoot(p){
+ x.save();x.translate(p.x,p.y);x.rotate(p.ang+Math.PI/2);
+ const w=Math.sin(p.anim)*3;
+ // Shadow
+ x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(1,2,9,7,0,0,7);x.fill();
+ // Puffy white mittens swinging
+ x.fillStyle='#2a1610';x.beginPath();x.arc(-8,w,4,0,7);x.arc(8,-w,4,0,7);x.fill();
+ x.fillStyle='#fff';x.beginPath();x.arc(-8,w,2.8,0,7);x.arc(8,-w,2.8,0,7);x.fill();
+ // Red suit + wide white pointed collar
+ x.fillStyle='#d41e26';x.beginPath();x.ellipse(0,0,8,6,0,0,7);x.fill();
+ x.fillStyle='#fff';x.beginPath();x.moveTo(-7,-1);x.lineTo(7,-1);x.lineTo(4,5);x.lineTo(0,2);x.lineTo(-4,5);x.closePath();x.fill();
+ drawLoganHead(0,-1,1.05);
+ x.restore();
+}
+
+function drawPed(pd){
+ x.save();x.translate(pd.x,pd.y);x.rotate(pd.ang+Math.PI/2);
+ x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(1,2,7,6,0,0,7);x.fill();
+ if(pd.kind==='ginger'||pd.kind==='guard'){
+  x.fillStyle='#9a5424';x.beginPath();x.arc(0,0,7,0,7);x.fill();
+  x.fillStyle='#c8783a';x.beginPath();x.arc(0,0,5.8,0,7);x.fill();
+  x.fillStyle=pd.kind==='guard'?'#ff3030':'#fff4e6';x.fillRect(-3,-3,2,2);x.fillRect(1,-3,2,2);
+  if(pd.kind==='guard'){x.fillStyle='#1f6f9e';x.fillRect(-5,1,10,4)}
+ }else if(pd.kind==='ellie'){
+  x.fillStyle='#d41e26';x.beginPath();x.arc(0,0,8,0,7);x.fill();
+  x.fillStyle='#fff';x.beginPath();x.moveTo(-7,-1);x.lineTo(7,-1);x.lineTo(4,5);x.lineTo(0,2);x.lineTo(-4,5);x.closePath();x.fill();
+  x.fillStyle='#f5c6b0';x.beginPath();x.arc(0,-1.5,5.5,0,7);x.fill();
+  x.fillStyle='#381e14';x.beginPath();x.arc(0,1.5,5.8,0,Math.PI);x.fill();
+  x.fillStyle='#fff';x.fillRect(-5,1,10,2.8);
+  x.fillStyle='#d41e26';x.beginPath();x.moveTo(-4.5,2.2);x.lineTo(4.5,2.2);x.lineTo(-2,10);x.closePath();x.fill();
+ }else{
+  x.fillStyle='#1e6b3c';x.beginPath();x.arc(0,0,7,0,7);x.fill();
+  x.fillStyle='#f5c6b0';x.beginPath();x.arc(0,-1.5,4.5,0,7);x.fill();
+  x.fillStyle='#fff';x.fillRect(-4,1,8,2.5);
+  x.fillStyle='#d41e26';x.beginPath();x.moveTo(-4,2);x.lineTo(4,2);x.lineTo(0,8);x.closePath();x.fill();
+ }
+ x.restore();
+}
+
+function drawProp(pr){
+ if(!pr.alive)return;
+ x.save();x.translate(pr.x,pr.y);
+ x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(2,3,pr.r,pr.r*.8,0,0,7);x.fill();
+ if(pr.kind==='snowman'){
+  x.fillStyle='#1a1a22';x.beginPath();x.arc(0,0,12,0,7);x.fill();
+  x.fillStyle='#eef7ff';x.beginPath();x.arc(0,0,10.5,0,7);x.fill();
+  x.fillStyle='#ffffff';x.beginPath();x.arc(0,-2,7,0,7);x.fill();
+  x.fillStyle='#ff7a20';x.fillRect(2,-3,6,2.5);
+  x.fillStyle='#1a1414';x.beginPath();x.arc(-1,-2,3.2,0,7);x.fill();
+ }else if(pr.kind==='crate'){
+  x.fillStyle='#1a0f0a';x.fillRect(-11,-11,22,22);
+  x.fillStyle='#d41e26';x.fillRect(-9.5,-9.5,19,19);
+  x.fillStyle='#f2c14e';x.fillRect(-2,-9.5,4,19);x.fillRect(-9.5,-2,19,4);
+ }else if(pr.kind==='tree'){
+  x.fillStyle='#0d2b18';x.beginPath();x.arc(0,0,13,0,7);x.fill();
+  x.fillStyle='#1e6b3c';x.beginPath();x.arc(-1,-1,10,0,7);x.fill();
+  x.fillStyle='#f2c14e';x.fillRect(-2,-2,4,4);
+ }else{
+  x.fillStyle='rgba(255,220,130,.14)';x.beginPath();x.arc(0,0,46,0,7);x.fill();
+  x.fillStyle='#3a3a44';x.beginPath();x.arc(0,0,5,0,7);x.fill();
+  x.fillStyle='#ffeaa0';x.beginPath();x.arc(0,0,3,0,7);x.fill();
+ }
+ x.restore();
+}
+
+function drawBuilding25D(b){
+ // Classic GTA 1/2 roof parallax projection outward from camera center!
+ const persp=0.0022*b.hgt;
+ const rx1=b.x+(b.x-S.cam.x)*persp,ry1=b.y+(b.y-S.cam.y)*persp;
+ const rx2=(b.x+b.w)+(b.x+b.w-S.cam.x)*persp,ry2=(b.y+b.h)+(b.y+b.h-S.cam.y)*persp;
+ // Cull off-screen
+ const halfW=VW/S.cam.zoom*.7,halfH=VH/S.cam.zoom*.7;
+ if(b.x+b.w<S.cam.x-halfW||b.x>S.cam.x+halfW||b.y+b.h<S.cam.y-halfH||b.y>S.cam.y+halfH)return;
+ // Draw visible extruded walls
+ const quad=(p1,p2,p3,p4,col)=>{x.fillStyle=col;x.beginPath();x.moveTo(p1[0],p1[1]);x.lineTo(p2[0],p2[1]);x.lineTo(p3[0],p3[1]);x.lineTo(p4[0],p4[1]);x.closePath();x.fill();x.strokeStyle='rgba(10,6,8,.55)';x.lineWidth=1.5;x.stroke()};
+ if(ry1>b.y)quad([b.x,b.y],[b.x+b.w,b.y],[rx2,ry1],[rx1,ry1],b.c1);
+ if(ry2<b.y+b.h)quad([b.x,b.y+b.h],[b.x+b.w,b.y+b.h],[rx2,ry2],[rx1,ry2],b.c1);
+ if(rx1>b.x)quad([b.x,b.y],[b.x,b.y+b.h],[rx1,ry2],[rx1,ry1],b.c2);
+ if(rx2<b.x+b.w)quad([b.x+b.w,b.y],[b.x+b.w,b.y+b.h],[rx2,ry2],[rx2,ry1],b.c2);
+ // Snowy roof
+ x.fillStyle='#e8f1fc';x.fillRect(rx1,ry1,rx2-rx1,ry2-ry1);
+ x.strokeStyle=b.trim;x.lineWidth=4;x.strokeRect(rx1+2,ry1+2,rx2-rx1-4,ry2-ry1-4);
+ // Roof AC / festive sign
+ x.fillStyle=b.c1;x.fillRect(rx1+14,ry1+14,rx2-rx1-28,ry2-ry1-28);
+ x.fillStyle=b.trim;x.font='bold 11px "Press Start 2P",monospace';x.textAlign='center';x.textBaseline='middle';
+ x.fillText(b.name,(rx1+rx2)/2,(ry1+ry2)/2);
+}
+
+function render(){
+ x.save();x.scale(DPR,DPR);
+ x.fillStyle='#10141c';x.fillRect(0,0,VW,VH);
+ if(!S){x.restore();return}
+
+ // World transform
+ x.save();
+ const shx=S.cam.shake?(Math.random()-.5)*S.cam.shake:0,shy=S.cam.shake?(Math.random()-.5)*S.cam.shake:0;
+ x.translate(VW/2+shx,VH/2+shy);
+ x.scale(S.cam.zoom,S.cam.zoom);
+ x.translate(-S.cam.x,-S.cam.y);
+
+ // Base snowy sidewalks
+ x.fillStyle='#cfdce8';x.fillRect(0,0,WORLD,WORLD);
+
+ // Asphalt avenues (vertical & horizontal)
+ x.fillStyle='#242834';
+ for(let i=0;i<=GRID;i++){
+  const p=i*TILE;
+  x.fillRect(p-ROAD/2,0,ROAD,WORLD);
+  x.fillRect(0,p-ROAD/2,WORLD,ROAD);
+ }
+ // Road curbs & dashed festive centerlines
+ x.strokeStyle='#f2c14e';x.lineWidth=3;x.setLineDash([22,22]);
+ for(let i=1;i<GRID;i++){
+  const p=i*TILE;
+  x.beginPath();x.moveTo(p,0);x.lineTo(p,WORLD);x.stroke();
+  x.beginPath();x.moveTo(0,p);x.lineTo(WORLD,p);x.stroke();
+ }
+ x.setLineDash([]);
+ // Candy-cane crosswalks at intersections
+ for(let gy=1;gy<GRID;gy++)for(let gx=1;gx<GRID;gx++){
+  const ix=gx*TILE,iy=gy*TILE;
+  for(let k=-42;k<=42;k+=14){
+   x.fillStyle=(Math.abs(k)/14)%2?'#fff4e6':'#d41e26';
+   x.fillRect(ix+k-4,iy-ROAD/2-8,8,12);x.fillRect(ix+k-4,iy+ROAD/2-4,8,12);
+   x.fillRect(ix-ROAD/2-8,iy+k-4,12,8);x.fillRect(ix+ROAD/2-4,iy+k-4,12,8);
+  }
+ }
+
+ // Center Festive Tree Plaza
+ x.fillStyle='#1c4230';x.fillRect(PLAZA.x,PLAZA.y,PLAZA.w,PLAZA.h);
+ x.strokeStyle='#f2c14e';x.lineWidth=4;x.strokeRect(PLAZA.x+6,PLAZA.y+6,PLAZA.w-12,PLAZA.h-12);
+ x.fillStyle='#e6eff8';x.beginPath();x.arc(PLAZA_CX,PLAZA_CY,70,0,7);x.fill();
+ // Giant central Christmas tree (top-down concentric pine layers + twinkling lights!)
+ const tw=Math.floor(S.t*4);
+ [[56,'#0e3b20'],[44,'#16542e'],[32,'#20703e'],[20,'#2b8a4e']].forEach(([rad,col])=>{x.fillStyle=col;x.beginPath();x.arc(PLAZA_CX,PLAZA_CY,rad,0,7);x.fill()});
+ for(let i=0;i<16;i++){
+  const a=i*Math.PI/8,rr=24+(i%3)*12;
+  x.fillStyle=['#ff4d5e','#f2c14e','#3cb8e6','#7dff8a'][(i+tw)%4];
+  x.beginPath();x.arc(PLAZA_CX+Math.cos(a)*rr,PLAZA_CY+Math.sin(a)*rr,3.5,0,7);x.fill();
+ }
+ x.fillStyle='#f2c14e';x.beginPath();x.arc(PLAZA_CX,PLAZA_CY,8,0,7);x.fill();
+
+ // Gift-Wrap Garages (Pay 'n' Spray pads)
+ for(const g of GARAGES){
+  const pulse=.55+Math.sin(S.t*5)*.25;
+  x.fillStyle='#143a26';x.fillRect(g.x-g.w/2,g.y-g.h/2,g.w,g.h);
+  x.strokeStyle=`rgba(46,204,113,${pulse})`;x.lineWidth=4;x.strokeRect(g.x-g.w/2+3,g.y-g.h/2+3,g.w-6,g.h-6);
+  x.fillStyle='#8ef0b8';x.font='10px "Press Start 2P",monospace';x.textAlign='center';x.textBaseline='middle';
+  x.fillText('🎁 DRIVE IN: CLEAR STARS',g.x,g.y);
+ }
+
+ // Skidmarks
+ for(const sk of S.skids){x.fillStyle=`rgba(18,20,28,${Math.min(.45,sk.l*.12)})`;x.fillRect(sk.x-2,sk.y-2,4,4)}
+
+ // Props, peds, cars, player, shots
+ for(const pr of S.props)drawProp(pr);
+ for(const pd of S.peds)drawPed(pd);
+ for(const c of S.cars)if(!c.dead)drawCar(c);
+ if(!S.p.car&&!S.p.dead&&!(S.p.inv>0&&Math.floor(S.t*16)%2))drawLoganOnFoot(S.p);
+
+ // Nearby steal prompt when on foot
+ if(!S.p.car&&S.run){
+  let near=null,bd=66;
+  for(const c of S.cars){if(!c.dead){const d=Math.hypot(c.x-S.p.x,c.y-S.p.y);if(d<bd){bd=d;near=c}}}
+  if(near){
+   x.fillStyle='rgba(12,10,16,.84)';x.fillRect(near.x-68,near.y-46,136,20);
+   x.fillStyle='#f2c14e';x.font='8px "Press Start 2P",monospace';x.textAlign='center';x.textBaseline='middle';
+   x.fillText('[E] '+VTYPES[near.kind].name.toUpperCase(),near.x,near.y-36);
+  }
+ }
+
+ // Candy cane projectiles
+ for(const sh of S.shots){
+  x.save();x.translate(sh.x,sh.y);x.rotate(sh.rot);
+  x.fillStyle='#fff4e6';x.fillRect(-6,-2,12,4);x.fillStyle='#d41e26';x.fillRect(-4,-2,3,4);x.fillRect(2,-2,3,4);
+  x.restore();
+ }
+
+ // Santa Coal Bomb target rings!
+ for(const b of S.bombs){
+  const k=1-b.t/1.25;
+  x.strokeStyle='#ff3030';x.lineWidth=3;x.beginPath();x.arc(b.x,b.y,b.r,0,7);x.stroke();
+  x.fillStyle=`rgba(255,48,48,${.15+k*.25})`;x.beginPath();x.arc(b.x,b.y,b.r*k,0,7);x.fill();
+  // Falling coal shadow
+  x.fillStyle='#111';x.beginPath();x.arc(b.x,b.y-(1-k)*120,7+k*3,0,7);x.fill();
+ }
+
+ // Particles
+ for(const pt of S.parts){x.globalAlpha=Math.min(1,pt.l*2);x.fillStyle=pt.c;x.fillRect(pt.x-pt.sz/2,pt.y-pt.sz/2,pt.sz,pt.sz)}
+ x.globalAlpha=1;
+
+ // 2.5D Buildings drawn over ground entities for true GTA roof overhang!
+ for(const b of BLD)drawBuilding25D(b);
+
+ // Floating chaos popups
+ x.textAlign='center';x.textBaseline='middle';x.font='bold 10px "Press Start 2P",monospace';
+ for(const pp of S.pops){
+  x.globalAlpha=Math.min(1,pp.l*1.5);
+  x.fillStyle='#000';x.fillText(pp.txt,pp.x+1.5,pp.y+1.5);
+  x.fillStyle=pp.col;x.fillText(pp.txt,pp.x,pp.y);
+ }
+ x.globalAlpha=1;
+ x.restore(); // end world transform
+
+ // Falling snow overlay
+ x.fillStyle='rgba(255,255,255,.65)';
+ for(const sn of S.snow)x.fillRect(sn.x,sn.y,sn.r,sn.r);
+
+ // ---------- HUD (Top-Right GTA Status + Bottom-Left Radar) ----------
+ // Top-Right: Chaos Score, Combo, 5 Naughty Stars, Health & Car Armor
+ const rx=VW-14;
+ x.textAlign='right';x.textBaseline='top';
+ x.font='16px "Press Start 2P",monospace';
+ x.fillStyle='#000';x.fillText(S.chaos.toLocaleString(),rx+2,14);
+ x.fillStyle='#f2c14e';x.fillText(S.chaos.toLocaleString(),rx,12);
+ if(S.combo>1.2){
+  x.font='10px "Press Start 2P",monospace';x.fillStyle='#6ec0f5';
+  x.fillText(`CHAOS x${S.combo.toFixed(1)}`,rx,34);
+ }
+ // 5 Naughty Stars
+ x.font='18px Rubik,sans-serif';
+ let stStr='';
+ for(let i=0;i<5;i++){
+  const on=i<S.stars,flash=on&&Math.floor(S.t*6)%2===0;
+  x.fillStyle=on?(flash?'#ff4d5e':'#f2c14e'):'rgba(255,255,255,.18)';
+  x.fillText('★',rx-(4-i)*22,48);
+ }
+ // Health bar
+ const bw=112,bx=rx-bw;
+ x.fillStyle='rgba(10,8,14,.75)';x.fillRect(bx-2,74,bw+4,12);
+ x.fillStyle='#3a161c';x.fillRect(bx,76,bw,8);
+ x.fillStyle=S.p.hp<30?'#ff3030':'#e0243f';x.fillRect(bx,76,bw*(S.p.hp/S.p.maxHp),8);
+ x.font='7px "Press Start 2P",monospace';x.fillStyle='#fff';x.fillText('LOGAN HP',rx,89);
+ if(S.p.car){
+  const c=S.p.car;
+  x.fillStyle='rgba(10,8,14,.75)';x.fillRect(bx-2,102,bw+4,10);
+  x.fillStyle='#1c2838';x.fillRect(bx,104,bw,6);
+  x.fillStyle='#6ec0f5';x.fillRect(bx,104,bw*Math.max(0,c.hp/c.maxHp),6);
+  x.fillStyle='#b8e2ff';x.fillText(VTYPES[c.kind].name.toUpperCase(),rx,115);
+ }
+ // Busted meter warning
+ if(S.p.bust>.25){
+  x.textAlign='center';x.font='11px "Press Start 2P",monospace';
+  x.fillStyle='#ff4d5e';x.fillText('BUSTED WARNING! FLOOR IT!',VW/2,64);
+  x.fillStyle='rgba(0,0,0,.7)';x.fillRect(VW/2-80,82,160,10);
+  x.fillStyle='#ff4d5e';x.fillRect(VW/2-78,84,156*Math.min(1,S.p.bust/2.1),6);
+ }
+ // Center toast banner
+ if(S.toastT>0){
+  x.textAlign='center';x.textBaseline='middle';
+  x.font='bold 12px "Press Start 2P",monospace';
+  const tw=Math.min(VW-32,x.measureText(S.toast).width+28);
+  x.fillStyle='rgba(10,8,14,.82)';x.fillRect(VW/2-tw/2,VH-176,tw,32);
+  x.strokeStyle=S.toastCol;x.lineWidth=2;x.strokeRect(VW/2-tw/2,VH-176,tw,32);
+  x.fillStyle=S.toastCol;x.fillText(S.toast,VW/2,VH-160,VW-44);
+ }
+
+ // Bottom-left Minimap Radar (shifted up on mobile so it sits cleanly above the thumbstick!)
+ const mobile=matchMedia('(pointer:coarse)').matches;
+ const rs=mobile?92:136,mx=14,my=mobile?56:VH-rs-14;
+ x.save();
+ x.fillStyle='rgba(10,14,22,.82)';x.fillRect(mx,my,rs,rs);
+ x.strokeStyle='#f2c14e';x.lineWidth=3;x.strokeRect(mx,my,rs,rs);
+ const sc=rs/WORLD;
+ // Buildings on radar
+ x.fillStyle='rgba(255,255,255,.16)';
+ for(const b of BLD)x.fillRect(mx+b.x*sc,my+b.y*sc,b.w*sc,b.h*sc);
+ // Plaza
+ x.fillStyle='#1e6b3c';x.fillRect(mx+PLAZA.x*sc,my+PLAZA.y*sc,PLAZA.w*sc,PLAZA.h*sc);
+ // Gift-Wrap Garages (bright green blips!)
+ for(const g of GARAGES){
+  x.fillStyle='#2ecc71';x.beginPath();x.arc(mx+g.x*sc,my+g.y*sc,4,0,7);x.fill();
+ }
+ // Cars on radar
+ for(const c of S.cars){
+  if(c.dead||c===S.p.car)continue;
+  if(c.ai&&c.ai.mode==='chase'){
+   x.fillStyle=Math.floor(S.t*10)%2?'#ff3030':'#2ecc71';
+   x.beginPath();x.arc(mx+c.x*sc,my+c.y*sc,c===S.ellieCar?4:3,0,7);x.fill();
+  }else if(c.kind==='sleigh'){
+   x.fillStyle='#f2c14e';x.fillRect(mx+c.x*sc-2,my+c.y*sc-2,4,4);
+  }
+ }
+ // Player blip
+ x.fillStyle='#ffffff';x.beginPath();x.arc(mx+S.p.x*sc,my+S.p.y*sc,3.5,0,7);x.fill();
+ x.restore();
+
+ x.restore(); // end DPR
+}
+
+// ---------- main loop ----------
+let last=performance.now();
+function loop(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(S&&S.run&&!S.paused)update(dt);
+ render();
+ requestAnimationFrame(loop);
+}
+// Initialize a live background city behind the start card!
+initGame();S.run=false;$('start').hidden=false;
+requestAnimationFrame(loop);
+}
+</script>
+</body></html>
