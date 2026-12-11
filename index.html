@@ -47,16 +47,31 @@ footer{text-align:center;padding:10px 16px 40px;font-size:14px;opacity:.6}
   <h2>LOGAN'S GREAT ESCAPE</h2>
   <p>Baby Logan has fled the shelf. Jump the Roomba, dodge the cat, outrun Ellie.</p>
   <span class="play">PLAY ▸</span></a>
+ <a class="cab" href="logans-great-escape-2/" style="--c1:#2a4a8a;--c2:#13234a">
+  <img src="logans-great-escape-2/thumb.png" alt="" width="352" height="272" style="width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;image-rendering:pixelated;border:5px solid #111;border-radius:6px;display:block">
+  <h2>LOGAN'S GREAT ESCAPE 2</h2>
+  <p>The sequel. Two worlds, six levels: the kitchen, the tree, the roof, the garage, the backyard and the frozen pond. Beat the Roomba King and a giant Mr. Bear.</p>
+  <span class="play">PLAY ▸</span></a>
  <a class="cab" href="shelf-of-doom/" style="--c1:#24694a;--c2:#0f2f21">
   <canvas id="p2" width="160" height="100" aria-hidden="true"></canvas>
   <h2>SHELF OF DOOM</h2>
   <p>A first-person rampage through the workshop. Candy-cane blaster. The Roomba King awaits.</p>
   <span class="play">PLAY ▸</span></a>
- <div class="cab soon">
-  <canvas id="p3" width="160" height="100" aria-hidden="true"></canvas>
-  <h2>INSERT COIN</h2>
-  <p>Another game is being assembled in the workshop. The elves will not say what it is.</p>
-  <span class="play">COMING SOON</span></div>
+ <a class="cab" href="shelf-of-doom-remastered/" style="--c1:#3a1a10;--c2:#140806">
+  <img src="shelf-of-doom-remastered/thumb.jpg" alt="" width="640" height="400" style="width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border:5px solid #111;border-radius:6px;display:block">
+  <h2>SHELF OF DOOM: REMASTERED</h2>
+  <p>Same nightmare, now in terrifying 3D. Firelight, real shadows and life-size gingerbread men.</p>
+  <span class="play">PLAY ▸</span></a>
+ <a class="cab" href="valaries-present-stack/" style="--c1:#24694a;--c2:#0f3d22">
+  <img src="valaries-present-stack/thumb.png" alt="" width="240" height="400" style="width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;object-position:50% 78%;image-rendering:pixelated;border:5px solid #111;border-radius:6px;display:block">
+  <h2>VALARIE'S PRESENT STACK</h2>
+  <p>Meet Valarie, the newest elf. Stack wobbly presents as high as you can while Logan and the gingerbread men try to knock them over.</p>
+  <span class="play">PLAY ▸</span></a>
+ <a class="cab" href="ellies-workshop/" style="--c1:#3a6ea8;--c2:#1a3460">
+  <img src="ellies-workshop/thumb.jpg" alt="" width="640" height="400" style="width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border:5px solid #111;border-radius:6px;display:block">
+  <h2>ELLIE'S WORKSHOP</h2>
+  <p>A blocky North Pole to build in. Candy canes, presents, gingerbread and string lights. Logan keeps stealing your blocks.</p>
+  <span class="play">PLAY ▸</span></a>
 </main>
 <footer>Made at the North Pole, against medical advice.</footer>
 <script>
@@ -71,7 +86,7 @@ const ELLIE_A=[...EH,"......kkIIIIIIIIIIIIIIkk......",".....kwwIIIIIIIIIIIIIIwwk
 const ELLIE_B=["..............................",...EH.slice(0,6),".krrkk.kwwwwwwwwwwwwwwwk......","..kk..kwwIIIIIIIIIIIIIwwk.....",...EH.slice(9),"......kkIIIIIIIIIIIIIIkk......",".....kwwIIIIIIIIIIIIIIwwk.....","....kWwwwIIIwWwwwWwIIIwwwk....","....kkWWwIIkWrrrrrWkIIwWWk....",".....kkkRWWkrrrrrrrKWwkkkk....",".......kRrrrkIIwkrrrrkIIk.....",".......kRrrrkwWWkrrrrkwWk.....","........kRrrrkkkkrrrrrkk......","........kRrrrrrrrrrrrRk.......","........kRrrrrrrrrrrrRk.......","........kRrrrrrrrrrrrRk.......","........krrrrrk.krrrrrk.......","........krrrrrk..krrrrk.......","........krrrrrk..krrrrrk......","........krrrrrk...krrrrrk.....","........krrrrrrk..krrrrrrk....","........krrrrrrk..krrrrrrk....","........kkkkkkk....kkkkkkk...."];
 const ROOMBA=["....kkkkkkkk....","..kkmmmmmmmmkk..",".kmmmmmxmmmmmmk.","kddddddddddddddk",".kkkkkkkkkkkkkk."];
 const KING=["...y..y..y...","...yyyyyyy...","...kkkkkkk...",".kkmmmmmmmkk.","kmmmmmxmmmmmk","kdddddddddddk",".kkkkkkkkkkk."];
-let t=0;const g1=document.getElementById('p1').getContext('2d'),g2=document.getElementById('p2').getContext('2d'),g3=document.getElementById('p3').getContext('2d');
+let t=0;const g1=document.getElementById('p1').getContext('2d'),g2=document.getElementById('p2').getContext('2d');
 function p1(){const g=g1;g.fillStyle='#163a2d';g.fillRect(0,0,160,100);for(let i=0;i<9;i++){g.fillStyle='#19402f';g.fillRect(((i*20-t*.3)%180+180)%180-20,0,8,74)}
  g.fillStyle='#5a3a22';g.fillRect(14,10,40,34);g.fillStyle='#0b1830';g.fillRect(17,13,34,28);g.fillStyle='#fff';for(let i=0;i<6;i++)g.fillRect(19+(i*7)%30,13+((t*.4+i*9)%28),1,1);
  g.fillStyle='#1d6b3a';for(let k=0;k<3;k++){g.beginPath();g.moveTo(118,18+k*14);g.lineTo(104-k*4,40+k*12);g.lineTo(132+k*4,40+k*12);g.fill()}g.fillStyle='#f2c14e';g.fillRect(116,14,4,4);
@@ -86,7 +101,7 @@ function p2(){const g=g2;g.fillStyle='#0b1a14';g.fillRect(0,0,160,50);g.fillStyl
 function p3(){const g=g3;g.fillStyle='#050505';g.fillRect(0,0,160,100);for(let i=0;i<300;i++){const v=Math.random()*60|0;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(Math.random()*160|0,Math.random()*100|0,2,1)}
  g.fillStyle='#f2c14e';g.font='8px "Press Start 2P",monospace';g.textAlign='center';if(t%60<40)g.fillText('INSERT COIN',80,54)}
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function loop(){t++;p1();p2();p3();if(!reduce)requestAnimationFrame(loop)}
+function loop(){t++;p1();p2();if(!reduce)requestAnimationFrame(loop)}
 document.fonts?.ready.then(()=>{}).finally?.(()=>{});loop();
 }
 </script>

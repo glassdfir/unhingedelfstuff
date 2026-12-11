@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Mr. Moose's Present Stack</title>
+<meta name="claude:search" content="A retro pixel-art physics stacking game: drop wobbly wrapped presents from a crane and build the tallest tower under a Christmas tree, while gingerbread men, a robot vacuum and a baby elf try to knock it over. Played on a green handheld-console housing with keyboard or touch buttons.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: competitive, slightly frantic, Mr. Moose takes this very seriously
+   IDEA: a tall handheld in wrapping-paper green, like a gift you shake to guess what's inside
+   PICTURE: the tall game screen itself, center stage
+   COLOUR and TYPE: pine shell, candy red buttons, gold ribbon; Press Start 2P + Rubik
+   LAYOUT: back link, title, tall console with screen and four buttons, how-to strip */
+:root{color-scheme:light dark;--bg:light-dark(#f3e9da,#120d0b);--ink:light-dark(#2a1712,#f6eadc);--shell:#1e6b3c;--shell2:#0f3d22;--gold:#f2c14e;--red:#d4213d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.wrap{max-width:560px;margin:0 auto;padding:clamp(12px,3vw,28px) max(4vw,10px) 40px}
+.back{font:11px "Press Start 2P",monospace;color:var(--red);text-decoration:none;display:inline-block;padding:10px 0}
+h1{font:800 clamp(28px,6vw,46px)/1.05 Rubik,sans-serif;margin:0 0 4px;text-wrap:balance}
+.sub{margin:0 0 16px;opacity:.8}
+.shell{background:linear-gradient(160deg,#2a8a50,var(--shell) 40%,var(--shell2));border-radius:28px 28px 56px 56px;padding:clamp(12px,3vw,22px);box-shadow:0 18px 40px rgba(0,30,10,.35),inset 0 2px 0 rgba(255,255,255,.3),inset 0 -6px 0 rgba(0,0,0,.2);position:relative}
+.shell::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:18px;margin-left:-9px;background:linear-gradient(90deg,#b8862a,var(--gold),#b8862a);opacity:.55;border-radius:4px;pointer-events:none}
+.bezel{position:relative;background:#2b2b30;border-radius:14px;padding:clamp(6px,1.6vw,12px);box-shadow:inset 0 3px 8px rgba(0,0,0,.6)}
+.screen{position:relative;aspect-ratio:240/400;max-height:72vh;margin:0 auto;border-radius:6px;overflow:hidden;background:#000}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px);box-shadow:inset 0 0 40px rgba(0,0,0,.45)}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block;touch-action:none}
+.ov{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:8%;background:rgba(8,20,14,.84);color:#fff8ec}
+.ov[hidden]{display:none}
+.ov h2{font:clamp(12px,3.6vw,20px)/1.5 "Press Start 2P",monospace;margin:0;color:var(--gold);text-wrap:balance}
+.ov p{margin:0;font-size:clamp(13px,3.4vw,16px)}
+.btn{font:13px "Press Start 2P",monospace;background:var(--gold);color:#2a1712;border:0;border-radius:10px;padding:14px 20px;min-height:44px;cursor:pointer;box-shadow:0 4px 0 #a5791c}
+.btn:focus-visible,.pad button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.pad{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button{height:60px;border:0;border-radius:14px;cursor:pointer;touch-action:none;font:12px "Press Start 2P",monospace;color:#fff;background:#2b2b30;box-shadow:0 5px 0 #111}
+.pad .drop{background:radial-gradient(circle at 35% 30%,#ff8a96,var(--red) 60%,#7a0a1c);box-shadow:0 5px 0 #4a0510}
+.pad button.on{transform:translateY(4px);box-shadow:0 1px 0 #111}
+.brand{position:relative;text-align:center;font:clamp(10px,2.6vw,13px) "Press Start 2P",monospace;color:#d9f5e2;margin-top:12px;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.how{display:grid;gap:8px;margin:20px 0 0;padding:0;list-style:none;font-size:15px}
+.how b{color:var(--red)}
+</style>
+<div class="wrap">
+<a class="back" href="../">← ARCADE</a>
+<h1>Mr. Moose's Present Stack</h1>
+<p class="sub">Mr. Moose got present duty this year. He intends to build the tallest stack the North Pole has ever seen.</p>
+<div class="shell">
+ <div class="bezel"><div class="screen">
+  <canvas id="c" width="240" height="400" aria-label="Game screen"></canvas>
+  <div class="ov" id="title"><h2>MR. MOOSE'S PRESENT STACK</h2><p>Drop presents. Stack them high. Don't let them fall off the table.</p><p id="best" style="font-size:13px;opacity:.8"></p><button class="btn" id="go">START</button><p style="font-size:12px;opacity:.7">← → move · ↑ rotate · Space drop</p></div>
+  <div class="ov" id="over" hidden><h2>THE STACK HAS FALLEN</h2><p id="overP"></p><p id="overS" style="font-family:'Press Start 2P',monospace;font-size:12px;color:#f2c14e"></p><button class="btn" id="again">STACK AGAIN</button></div>
+ </div></div>
+ <div class="pad"><button id="bl" aria-label="Move left">◀</button><button id="brot" aria-label="Rotate">⟳</button><button id="br" aria-label="Move right">▶</button><button class="drop" id="bd" aria-label="Drop">DROP</button></div>
+ <div class="brand">ELF-BOY 3000 · GIFT EDITION</div>
+</div>
+<ul class="how">
+ <li><b>Drop</b> presents from the hook. Rotate the long ones so they lie flat.</li>
+ <li><b>Height</b> is measured in elves. Mr. Moose wants at least five.</li>
+ <li><b>Three presents</b> off the table and it's over.</li>
+ <li><b>Watch out</b> for gingerbread men, the Roomba, drafts from the back door, and Jack Frost, who keeps climbing the stack.</li>
+</ul>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),C=$('c'),x=C.getContext('2d'),W=240,H=400;
+if(!window.Matter){$('title').querySelector('p').textContent='The physics engine failed to load. Check your connection and reload.'}
+const {Engine,Bodies,Body,Composite}=window.Matter||{};
+let ac=null;const beep=(f,d,t='square',v=.04,sl)=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;if(sl)o.frequency.exponentialRampToValueAtTime(sl,ac.currentTime+d);g.gain.value=v;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}};
+// ---------- sprites ----------
+const PAL={k:'#1a0f0a',r:'#d4213d',R:'#8f0a1f',w:'#fff4e6',W:'#d8cbb8',s:'#f6c9a8',S:'#d99a7a',p:'#ef8f8f',y:'#f2c14e',o:'#c8783a',x:'#ff3030',m:'#6a6a76',d:'#2c2c34'};
+function spr(rows){const w=Math.max(...rows.map(r=>r.length)),c=document.createElement('canvas');c.width=w;c.height=rows.length;const g=c.getContext('2d');rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(PAL[ch]){g.fillStyle=PAL[ch];g.fillRect(i,j,1,1)}}));return c}
+const SP={
+ valarie:spr(["......kkk.......","....kkrrrkk.....","...krrrrrrrk....","..krrrrrrrrrk...","kkkwwkwwwwwkwwkk","kwwwkwwwwwwwkwwk","kkkwwwwwwwwwwkkk","..kSssssssssk...","..kSkksssskkSk..","..kSsksssksSk...","..kSpsssssspk...","..kSssskkssSk...","...kSsssssSk....","....kkkkkkk.....","...krrwwwrrk....","..kwkrrrrrkwk...","..kkkwwwwwkkk...","...krrrrrrrk....","...kwk...kwk....","...kkk...kkk...."]),
+ logan:spr(["....kkkkk...","..kkrrrrrk..",".krrrrrrrrk.","krRrrrrrrrrk","kRkwwwwwwwwk","kRkwwwwwwwwk","kwwkSssspsk.",".kk.kSswrwk.","....kkkkkk..","...krrrrrk..","..kwkrrrkwk.","..kkwwwwwkk.","...krrrrrk..","...kRk.kRk..","...kwk.kwk.."].map(r=>r.replace(/R/g,'R'))),
+ ellie:spr(["kk..........","kwk.........",".krk........",".krrkkk.....","..krrrrrkk..","...kRrrrrrk.","..kwwwwwwwwk","..kSssssssk.","..kSkksskkk.","..kSsksskk..","..kSspssspk.","..kSsskkssk.","...kkkkkkk..","..krrwwwrrk.","..kwkrrrkwk.","..kkwwwwwkk.","...krrrrrk..","...kwk.kwk..","...kkk.kkk.."]),
+ ginger:spr(["...kkkk...","..koooook.",".kowoowok.",".koxooxok.",".kowwwwok.","..kooook..","kkkoooookkk","koowoyoowok","koooooooook",".kkkoyookk.","...koooook.","..kook.kook","..kook.kook",".kwwk...kwwk",".kkk.....kkk"]),
+ roomba:spr(["....kkkkkkkk....","..kkmmmmmmmmkk..",".kmmmmmxmmmmmmk.","kddddddddddddddk",".kkkkkkkkkkkkkk."])};
+// ---------- presents ----------
+const WRAPS=[['#d4213d','#f2c14e'],['#1e6b3c','#fff4e6'],['#fff4e6','#d4213d'],['#2a5aa8','#fff4e6'],['#f2c14e','#d4213d'],['#7a2a8a','#f2c14e']];
+const SHAPES=[{w:22,h:22},{w:30,h:22},{w:46,h:14},{w:16,h:36},{w:36,h:30},{r:12},{w:38,h:10},{w:26,h:26}];
+const LINES={drop:['Perfect.','Textbook.','Mr. Moose approves.','That is a load-bearing present.','Nobody touch it.'],
+ ginger:'A GINGERBREAD MAN IS LOOSE!',roomba:'THE ROOMBA HIT THE TABLE.',logan:'JACK FROST, GET OFF THE PRESENTS.',wind:'SOMEONE OPENED THE BACK DOOR.',ellie:['Jack Frost: "That stack is not up to code."','Jack Frost: "I could do better. I will not be doing better."','Jack Frost: "Mr. Moose, why is it leaning?"'],
+ lose:['Mr. Moose is fine. Mr. Moose is completely fine.','Jack Frost says it was like that when he got there.','Jack Frost saw everything and will be bringing it up later.','The presents are emotionally damaged but intact.']};
+// ---------- state ----------
+let eng,S,best=0;try{best=+localStorage.getItem('v2-vpsBest')||0}catch(e){}
+const showBest=()=>{$('best').textContent=best?`BEST: ${best.toFixed(1)} ELVES TALL`:''};showBest();
+const TABLE_Y=336,TABLE_W=150,ELF=32;
+function newGame(){eng=Engine.create();eng.gravity.y=1;eng.positionIterations=10;eng.velocityIterations=8;
+ const table=Bodies.rectangle(W/2,TABLE_Y+8,TABLE_W,16,{isStatic:true,friction:1,label:'table'});Composite.add(eng.world,table);
+ S={run:1,t:0,cam:0,hearts:3,drops:0,piece:null,hookX:W/2,rot:0,bodies:[],wait:0,height:0,maxH:0,msg:'',msgT:0,ev:null,evT:0,nextEv:6,parts:[],table,shake:0,face:0};
+ spawn()}
+function spawn(){const sh=SHAPES[Math.floor(Math.random()*SHAPES.length)],wr=WRAPS[Math.floor(Math.random()*WRAPS.length)];S.piece={sh,wr,rot:0};S.hookX=W/2}
+function makeBody(pc,px,py){const o={friction:.9,frictionStatic:1.2,restitution:0,density:.0018,angle:pc.rot*Math.PI/2};const b=pc.sh.r?Bodies.circle(px,py,pc.sh.r,o):Bodies.rectangle(px,py,pc.sh.w,pc.sh.h,o);b.plugin={wr:pc.wr,sh:pc.sh};return b}
+function pieceDims(pc){if(pc.sh.r)return{w:pc.sh.r*2,h:pc.sh.r*2};return pc.rot%2?{w:pc.sh.h,h:pc.sh.w}:{w:pc.sh.w,h:pc.sh.h}}
+function drop(){if(!S.run||!S.piece||S.wait>0)return;const d=pieceDims(S.piece),b=makeBody(S.piece,S.hookX,S.cam+62+d.h/2);Composite.add(eng.world,b);S.bodies.push(b);S.piece=null;S.wait=60;S.drops++;beep(330,.08,'triangle',.04,220);S.face=0}
+function say(t,d=150){S.msg=t;S.msgT=d}
+// ---------- input ----------
+const K={};let held={};const map={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',KeyX:'u',Space:'d',ArrowDown:'d',KeyS:'d',Enter:'d'};
+addEventListener('keydown',e=>{const k=map[e.code];if(!k)return;e.preventDefault();if(!$('title').hidden&&k==='d'){start();return}if(S&&!e.repeat){if(k==='d')S.qd=1;if(k==='u')S.qu=1}K[k]=1});addEventListener('keyup',e=>{const k=map[e.code];if(k)K[k]=0});
+[['bl','l'],['br','r'],['brot','u'],['bd','d']].forEach(([id,k])=>{const b=$(id),on=e=>{e.preventDefault();K[k]=1;if(S){if(k==='d')S.qd=1;if(k==='u')S.qu=1}b.classList.add('on')},off=()=>{K[k]=0;b.classList.remove('on')};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off)});
+let drag=null;C.addEventListener('pointerdown',e=>{if(!S||!S.run)return;const r=C.getBoundingClientRect();drag={x0:e.clientX,moved:0,hx:S.hookX,sc:W/r.width};C.setPointerCapture(e.pointerId)});
+C.addEventListener('pointermove',e=>{if(!drag)return;const dx=(e.clientX-drag.x0)*drag.sc;if(Math.abs(dx)>3)drag.moved=1;S.hookX=Math.max(14,Math.min(W-14,drag.hx+dx))});
+C.addEventListener('pointerup',()=>{if(drag&&!drag.moved)drop();drag=null});
+function start(){$('title').hidden=true;$('over').hidden=true;newGame();say('MR. MOOSE: "Let\'s build."',120)}
+$('go').onclick=start;$('again').onclick=start;
+// ---------- events ----------
+function event(){const opts=['ginger','roomba','wind','ellie'];if(S.drops>8)opts.push('logan','logan');const k=opts[Math.floor(Math.random()*opts.length)];S.ev={k,t:0};
+ if(k==='ellie'){const l=LINES.ellie;say(l[Math.floor(Math.random()*l.length)],170);S.ev=null}
+ else if(k==='logan'){const lb=Bodies.rectangle(S.hookX>W/2?40:W-40,S.cam+20,10,14,{friction:1,density:.003,restitution:.1});lb.plugin={logan:1};Composite.add(eng.world,lb);S.bodies.push(lb);Body.setVelocity(lb,{x:S.hookX>W/2?1.6:-1.6,y:0});say(LINES.logan,160);beep(660,.1);setTimeout(()=>beep(440,.12),100);S.ev=null}
+ else{say(LINES[k],150);S.ev.dir=Math.random()<.5?-1:1;beep(k==='roomba'?120:200,.3,'sawtooth',.05)}}
+// ---------- update ----------
+let lastMove=0;
+function update(){S.t++;
+ if(S.piece){const sp=2.2;if(K.l)S.hookX-=sp;if(K.r)S.hookX+=sp;const d=pieceDims(S.piece);S.hookX=Math.max(d.w/2+2,Math.min(W-d.w/2-2,S.hookX));
+  if(S.qu){S.piece.rot=(S.piece.rot+1)%4;beep(520,.05)}if(S.qd)drop()}
+ S.qu=0;if(!S.piece||S.wait<=0)S.qd=0;
+ held={...K};
+ if(S.ev){const e=S.ev;e.t++;
+  if(e.k==='ginger'){e.x=e.dir>0?-10+e.t*1.4:W+10-e.t*1.4;for(const b of S.bodies){if(b.position.y>TABLE_Y-40&&Math.abs(b.position.x-e.x)<14)Body.applyForce(b,b.position,{x:e.dir*.0006*b.mass*10,y:-.0004*b.mass*10})}if(e.t>200)S.ev=null}
+  else if(e.k==='roomba'){if(e.t<50){S.shake=3;for(const b of S.bodies)if(b.position.y>TABLE_Y-60&&e.t%10===0)Body.applyForce(b,b.position,{x:(Math.random()-.5)*.0012*b.mass*10,y:0})}if(e.t>90)S.ev=null}
+  else if(e.k==='wind'){for(const b of S.bodies)Body.applyForce(b,b.position,{x:e.dir*.00009*b.mass*10*(1-Math.abs(b.position.y-S.cam)/H*.5),y:0});if(S.t%6===0)S.parts.push({x:e.dir>0?0:W,y:S.cam+Math.random()*H,vx:e.dir*3,vy:0,l:60,c:'rgba(255,255,255,.5)',sz:1,len:8});if(e.t>130)S.ev=null}}
+ Engine.update(eng,1000/60);
+ // fallen presents
+ for(const b of [...S.bodies]){if(b.position.y>TABLE_Y+70){Composite.remove(eng.world,b);S.bodies=S.bodies.filter(o=>o!==b);if(b.plugin.logan){say('Jack Frost is fine. He bounced.',120);continue}S.hearts--;S.shake=8;S.face=2;beep(110,.4,'sawtooth',.07,50);for(let i=0;i<12;i++)S.parts.push({x:b.position.x,y:TABLE_Y+60,vx:(Math.random()-.5)*4,vy:-Math.random()*4,l:40,c:b.plugin.wr[0],sz:2});
+  if(S.hearts<=0){over();return}else say(`OFF THE TABLE! ${S.hearts} LEFT`,120)}}
+ // waiting for settle
+ if(S.wait>0){S.wait--;const moving=S.bodies.some(b=>b.speed>.35&&b.position.y<TABLE_Y+40);if(S.wait===0){if(moving&&S.settleTry<90){S.wait=1;S.settleTry=(S.settleTry||0)+1}else{S.settleTry=0;measure();if(S.drops>=S.nextEv&&!S.ev){event();S.nextEv=S.drops+3+Math.floor(Math.random()*3)}spawn()}}}
+ const target=Math.min(0,(TABLE_Y-S.height)-190);S.cam+=(target-S.cam)*.05;
+ for(const q of S.parts){q.x+=q.vx;q.y+=q.vy;if(!q.len)q.vy+=.2;q.l--}S.parts=S.parts.filter(q=>q.l>0);if(S.msgT>0)S.msgT--;if(S.shake>0)S.shake-=.5}
+function measure(){let top=TABLE_Y;for(const b of S.bodies){if(b.plugin.logan)continue;if(b.position.y>TABLE_Y+10)continue;top=Math.min(top,b.bounds.min.y)}S.height=TABLE_Y-top;const elves=S.height/ELF;
+ if(elves>S.maxH+.01){const prevWhole=Math.floor(S.maxH);S.maxH=elves;if(Math.floor(elves)>prevWhole){say(`${Math.floor(elves)} ELVES TALL!`,110);S.face=1;beep(784,.1);setTimeout(()=>beep(1046,.15),100)}else if(Math.random()<.4){const l=LINES.drop;say(`MR. MOOSE: "${l[Math.floor(Math.random()*l.length)]}"`,90);S.face=1}}}
+function over(){S.run=0;if(S.maxH>best){best=S.maxH;try{localStorage.setItem('v2-vpsBest',best)}catch(e){}}showBest();
+ $('overP').textContent=LINES.lose[Math.floor(Math.random()*LINES.lose.length)];$('overS').textContent=`BEST STACK: ${S.maxH.toFixed(1)} ELVES TALL`;setTimeout(()=>$('over').hidden=false,600)}
+// ---------- drawing ----------
+const Rr=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h)};
+function drawPresent(px,py,ang,sh,wr,ghost){x.save();x.translate(Math.round(px),Math.round(py));x.rotate(ang);if(ghost)x.globalAlpha=.9;
+ if(sh.r){x.fillStyle='#1a0f0a';x.beginPath();x.arc(0,0,sh.r+1,0,7);x.fill();x.fillStyle=wr[0];x.beginPath();x.arc(0,0,sh.r,0,7);x.fill();x.fillStyle=wr[1];x.fillRect(-2,-sh.r,4,sh.r*2);x.fillStyle='rgba(255,255,255,.25)';x.beginPath();x.arc(-4,-4,4,0,7);x.fill()}
+ else{const w=sh.w,h=sh.h;x.fillStyle='#1a0f0a';x.fillRect(-w/2-1,-h/2-1,w+2,h+2);x.fillStyle=wr[0];x.fillRect(-w/2,-h/2,w,h);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(-w/2,-h/2,w,2);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(-w/2,h/2-2,w,2);
+  x.fillStyle=wr[1];x.fillRect(-2,-h/2,4,h);x.fillRect(-w/2,-2,w,4);if(w>=20&&h>=12){x.fillStyle=wr[1];x.fillRect(-6,-h/2-4,5,4);x.fillRect(1,-h/2-4,5,4);x.fillStyle='#1a0f0a';x.fillRect(-1,-h/2-3,2,2)}}
+ x.restore()}
+function draw(){x.imageSmoothingEnabled=false;const cam=S?S.cam:0,sx=S&&S.shake>0?(Math.random()-.5)*S.shake:0;
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0d1a14');g.addColorStop(1,'#1d3a2a');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.save();x.translate(Math.round(sx),-Math.round(cam));
+ // wallpaper stripes + height marks
+ for(let yy=Math.floor(cam/40)*40-40;yy<cam+H+40;yy+=40)for(let i=0;i<W;i+=24)Rr('#1a3426',i,yy,10,40);
+ for(let n=1;n<40;n++){const yy=TABLE_Y-n*ELF;if(yy<cam-10||yy>cam+H)continue;x.fillStyle='rgba(242,193,78,.35)';for(let i=0;i<W;i+=8)x.fillRect(i,yy,4,1);x.font='6px "Press Start 2P",monospace';x.fillStyle='rgba(242,193,78,.8)';x.fillText(`${n} ${n>1?'ELVES':'ELF'}`,3,yy-2)}
+ // tree behind
+ x.fillStyle='#12301e';for(let k=0;k<5;k++){x.beginPath();x.moveTo(W/2,TABLE_Y-230+k*40);x.lineTo(W/2-30-k*16,TABLE_Y-170+k*40);x.lineTo(W/2+30+k*16,TABLE_Y-170+k*40);x.fill()}
+ for(let i=0;i<30;i++){const lx=W/2+Math.sin(i*2.3)*(10+i*2.6),ly=TABLE_Y-215+i*6.3;Rr(['#ff4d5e','#f2c14e','#3cb8e6','#7dff8a'][(i+Math.floor((S?S.t:0)/20))%4],lx,ly,2,2)}
+ Rr('#f2c14e',W/2-3,TABLE_Y-236,6,6);
+ // table
+ Rr('#1a0f0a',W/2-TABLE_W/2-2,TABLE_Y-1,TABLE_W+4,18);Rr('#8a5a34',W/2-TABLE_W/2,TABLE_Y,TABLE_W,6);Rr('#a8743f',W/2-TABLE_W/2,TABLE_Y,TABLE_W,2);Rr('#6a3e22',W/2-TABLE_W/2,TABLE_Y+6,TABLE_W,10);
+ Rr('#1a0f0a',W/2-TABLE_W/2+8,TABLE_Y+16,8,40);Rr('#1a0f0a',W/2+TABLE_W/2-16,TABLE_Y+16,8,40);Rr('#5a3418',W/2-TABLE_W/2+9,TABLE_Y+16,6,40);Rr('#5a3418',W/2+TABLE_W/2-15,TABLE_Y+16,6,40);
+ Rr('#4a2c1d',0,TABLE_Y+56,W,60);for(let i=0;i<W;i+=30)Rr('#3a2214',i,TABLE_Y+56,2,60);
+ if(S){for(const b of S.bodies){if(b.plugin.logan){x.save();x.translate(Math.round(b.position.x),Math.round(b.position.y));x.rotate(b.angle);x.drawImage(SP.logan,-6,-8);x.restore()}else drawPresent(b.position.x,b.position.y,b.angle,b.plugin.sh,b.plugin.wr)}
+  const e=S.ev;if(e&&e.k==='ginger'){x.save();x.translate(Math.round(e.x),TABLE_Y-15);x.scale(e.dir,1);x.drawImage(SP.ginger,-5,0);x.restore()}
+  if(e&&e.k==='roomba'){x.drawImage(SP.roomba,W/2+TABLE_W/2-10+Math.sin(e.t*.5)*3,TABLE_Y+52)}
+  for(const q of S.parts){if(q.len){x.fillStyle=q.c;x.fillRect(q.x,q.y,q.len,1)}else Rr(q.c,q.x,q.y,q.sz,q.sz)}
+  // hook + piece
+  Rr('#9aa4b8',0,cam+28,W,3);Rr('#1a0f0a',0,cam+31,W,1);
+  if(S.piece&&S.run){const d=pieceDims(S.piece);Rr('#1a0f0a',S.hookX-6,cam+26,12,8);Rr('#c9c4bc',S.hookX-5,cam+27,10,6);Rr('#c9c4bc',S.hookX,cam+34,1,28);
+   drawPresent(S.hookX,cam+62+d.h/2,S.piece.rot*Math.PI/2,S.piece.sh,S.piece.wr,1);
+   x.fillStyle='rgba(255,255,255,.1)';x.fillRect(S.hookX-d.w/2,cam+62+d.h,d.w,TABLE_Y-(cam+62+d.h))}}
+ x.restore();
+ // HUD on top, message at the bottom
+ Rr('rgba(8,16,12,.85)',0,0,W,24);Rr('#1a0f0a',0,24,W,1);x.drawImage(SP.valarie,3,2,16,20);
+ x.font='7px "Press Start 2P",monospace';x.fillStyle='#fff';x.fillText('MR. MOOSE',24,10);
+ if(S){x.fillStyle='#f2c14e';x.fillText(`${S.maxH.toFixed(1)} ELVES`,24,20);for(let i=0;i<3;i++){Rr(i<S.hearts?'#d4213d':'#3a2a2a',W-50+i*15,6,11,11);Rr(i<S.hearts?'#f2c14e':'#2a2020',W-46+i*15,6,3,11);Rr(i<S.hearts?'#f2c14e':'#2a2020',W-50+i*15,10,11,3)}
+  x.fillStyle='#9fd8b0';x.fillText(`#${S.drops+1}`,W-90,15);
+  if(S.msgT>0){const words=S.msg.split(' '),lines=[];let ln='';for(const w of words){if(x.measureText((ln?ln+' ':'')+w).width>W-24){lines.push(ln);ln=w}else ln=(ln?ln+' ':'')+w}lines.push(ln);
+   const by=H-8-lines.length*11;Rr('rgba(0,0,0,.72)',6,by-4,W-12,lines.length*11+8);x.fillStyle='#fff4e6';lines.forEach((l,i)=>x.fillText(l,12,by+7+i*11))}}}
+function loop(){if(S&&S.run)update();draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+</body></html>

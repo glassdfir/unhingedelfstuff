@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Mr. Moose's Workshop</title>
+<meta name="claude:search" content="A first-person block-building game set in a snowy North Pole made of cubes. Break and place Christmas blocks like candy canes, presents, gingerbread bricks and glowing string lights, with a day and night cycle and a mischievous baby elf wandering around. Keyboard, mouse and touch controls; builds are saved in the browser.">
+<style>
+/* VOICE: cozy and a little chaotic, a snow day with nowhere to be
+   IDEA: a snowglobe of cubes: the whole North Pole as a box of building blocks
+   PICTURE: the full-bleed 3D world itself
+   COLOUR and TYPE: snow white, pine green, candy red, gold; Press Start 2P + Rubik
+   LAYOUT: full-screen world, crosshair, hotbar along the bottom, start card centered */
+:root{color-scheme:dark;--red:#d4213d;--gold:#f2c14e;--ink:#f6eadc}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0a1030;color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@500;800&display=swap" rel="stylesheet">
+</head><body>
+<style>
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.xh{position:fixed;left:50%;top:50%;width:18px;height:18px;margin:-9px;pointer-events:none}
+.xh::before,.xh::after{content:"";position:absolute;background:#fff;mix-blend-mode:difference}
+.xh::before{left:8px;top:0;width:2px;height:18px}.xh::after{top:8px;left:0;height:2px;width:18px}
+.bar{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;padding:4px;background:rgba(0,0,0,.45);border-radius:8px}
+.slot{width:44px;height:44px;border:2px solid rgba(255,255,255,.25);border-radius:6px;padding:4px;background:rgba(0,0,0,.25);cursor:pointer;position:relative}
+.slot canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+.slot.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.slot b{position:absolute;left:3px;top:1px;font:7px "Press Start 2P",monospace;color:#fff;text-shadow:0 1px 0 #000}
+.top{position:fixed;left:12px;top:10px;font:9px/1.6 "Press Start 2P",monospace;text-shadow:0 2px 0 #000;pointer-events:none}
+.msg{position:fixed;left:50%;top:16%;transform:translateX(-50%);font:800 clamp(16px,2.6vw,24px)/1.2 Rubik,sans-serif;text-align:center;text-shadow:0 2px 10px #000;opacity:0;transition:opacity .3s;pointer-events:none;max-width:92vw}
+.msg.on{opacity:1}
+.card{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,10,30,.82);padding:20px;z-index:5}
+.card[hidden]{display:none}
+.in{max-width:520px;text-align:center}
+.in h1{font:clamp(20px,5vw,38px)/1.3 "Press Start 2P",monospace;margin:0 0 8px;color:var(--gold);text-shadow:3px 3px 0 var(--red)}
+.in h1 small{display:block;font-size:.4em;color:#fff;text-shadow:none;margin-top:10px;letter-spacing:.1em}
+.in p{opacity:.88;margin:12px auto}
+.go{font:13px "Press Start 2P",monospace;background:var(--gold);color:#2a1712;border:0;border-radius:10px;padding:14px 26px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 #a5791c;margin:4px}
+.go.alt{background:#3a4a70;color:#fff;box-shadow:0 4px 0 #1a2440}
+.go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.keys{font-size:13px;opacity:.65}
+.back{position:fixed;right:12px;top:8px;font:9px "Press Start 2P",monospace;color:var(--gold);text-decoration:none;z-index:6;padding:8px;text-shadow:0 2px 0 #000}
+.touch{display:none}
+@media (pointer:coarse){.touch{display:block}.keys{display:none}.bar{bottom:auto;top:40px;gap:2px;padding:3px;max-width:98vw}.slot{width:min(38px,10vw);height:min(38px,10vw);padding:2px}}
+.stick{position:fixed;left:20px;bottom:30px;width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.3);touch-action:none}
+.knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:rgba(255,255,255,.6)}
+.look{position:fixed;right:0;top:100px;width:58%;bottom:0;touch-action:none}
+.btns{position:fixed;right:16px;bottom:24px;display:grid;grid-template-columns:repeat(2,72px);gap:10px}
+.btns button{height:64px;border:0;border-radius:14px;font:10px "Press Start 2P",monospace;color:#fff;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.35);touch-action:none}
+.btns .pl{background:rgba(30,107,60,.8)}.btns .br{background:rgba(212,33,61,.8)}.btns .jp{grid-column:span 2;height:52px}
+</style>
+<canvas id="view"></canvas>
+<div class="xh"></div>
+<div class="top" id="top">DAY 1 · 08:00</div>
+<div class="msg" id="msg"></div>
+<div class="bar" id="bar"></div>
+<div class="touch" id="touch"><div class="look" id="look"></div><div class="stick" id="stick"><div class="knob" id="knob"></div></div>
+ <div class="btns"><button class="br" id="bbr">BREAK</button><button class="pl" id="bpl">PLACE</button><button class="jp" id="bjp">JUMP</button></div></div>
+<a class="back" href="../">← ARCADE</a>
+<div class="card" id="start"><div class="in">
+ <h1>MR. MOOSE'S WORKSHOP<small>BLOCK-BUILDING DEMO</small></h1>
+ <p>The North Pole is made of blocks now. Mr. Moose wants a workshop by Christmas. Jack Frost wants to help. Nobody wants Jack Frost to help.</p>
+ <button class="go" id="go" disabled>LOADING…</button><button class="go alt" id="fresh" hidden>NEW WORLD</button>
+ <p class="keys">WASD move · mouse look · Space jump · left click break · right click place · 1–9 or scroll to pick a block · Esc pause</p>
+ <p class="keys" id="saved" style="opacity:.5"></p>
+</div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const $=id=>document.getElementById(id);
+addEventListener('error',e=>{$('saved').textContent='Error: '+(e.message||'unknown')});
+const mobile=matchMedia('(pointer:coarse)').matches;
+let R;try{R=new THREE.WebGLRenderer({canvas:$('view'),antialias:!mobile,powerPreference:'default'})}catch(e){$('go').textContent='3D UNAVAILABLE';$('saved').textContent='Your browser has switched off 3D graphics for this page. Fully close the browser and reopen it.';throw e}
+R.setPixelRatio(mobile?1:Math.min(devicePixelRatio,1.5));R.setSize(innerWidth,innerHeight);R.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.05,120);cam.rotation.order='YXZ';
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+// ---------- block textures (16px atlas, 4x4 tiles) ----------
+const TS=16,AT=document.createElement('canvas');AT.width=AT.height=64;const ag=AT.getContext('2d');
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+function tile(i,fn){const ox=(i%4)*TS,oy=Math.floor(i/4)*TS;for(let y=0;y<TS;y++)for(let x=0;x<TS;x++){ag.fillStyle=fn(x,y);ag.fillRect(ox+x,oy+y,1,1)}}
+const n=(a,b)=>{const v=rnd();return v<.5?a:b},sh=(h,l)=>`hsl(${h},${l[0]}%,${l[1]+rnd()*l[2]}%)`;
+tile(0,()=>sh(210,[30,90,8]));
+tile(1,(x,y)=>y<4+(x%3===0?1:0)?sh(210,[30,90,8]):sh(20,[30,22,8]));
+tile(2,()=>sh(20,[30,22,8]));
+tile(3,()=>sh(220,[8,40,14]));
+tile(4,(x,y)=>(x+y)%7===0||x===y+3?'#e6f7ff':sh(200,[70,72,10]));
+tile(5,(x)=>x%4===0?'#3a2414':sh(25,[45,24,8]));
+tile(6,(x,y)=>{const d=Math.hypot(x-7.5,y-7.5);return Math.floor(d)%3===0?'#3a2414':sh(30,[45,36,6])});
+tile(7,()=>rnd()<.12?'#f4f8ff':sh(140,[45,18,12]));
+tile(8,(x,y)=>((x+y)>>2)%2?'#fff4e6':'#d4213d');
+tile(9,(x,y)=>x===7||x===8?'#f2c14e':sh(352,[75,40,8]));
+tile(10,(x,y)=>x===7||x===8||y===7||y===8?'#f2c14e':sh(352,[75,40,8]));
+tile(11,(x,y)=>(y%5===4)||((x+(Math.floor(y/5)%2?4:0))%8===7)?'#f6e6c8':sh(28,[60,38,8]));
+tile(12,()=>sh(30,[40,93,5]));
+tile(13,(x,y)=>{const c=['#ff4d5e','#f2c14e','#3cb8e6','#7dff8a'];return (x%8===3&&y%8===3)||(x%8===4&&y%8===4)||(x%8===3&&y%8===4)||(x%8===4&&y%8===3)?c[(Math.floor(x/8)+Math.floor(y/8)*2)%4]:(y%8===2?'#1b5a30':'#10261a')});
+tile(14,(x,y)=>x===7||x===8||y===7||y===8?'#fff4e6':sh(145,[55,26,6]));
+tile(15,(x,y)=>{const d=Math.hypot(x-7.5,y-7.5);return d<3?'#fff6c8':sh(45,[85,50,10])});
+const atlas=new THREE.CanvasTexture(AT);atlas.magFilter=THREE.NearestFilter;atlas.minFilter=THREE.NearestFilter;atlas.colorSpace=THREE.SRGBColorSpace;atlas.generateMipmaps=false;
+// id: [top, side, bottom], name
+const B={1:[[0,1,2],'Snow'],2:[[2,2,2],'Frozen dirt'],3:[[3,3,3],'Stone'],4:[[4,4,4],'Ice'],5:[[6,5,6],'Pine wood'],6:[[7,7,7],'Pine needles'],7:[[8,8,8],'Candy cane'],8:[[10,9,10],'Red present'],9:[[11,11,11],'Gingerbread'],10:[[12,12,12],'Frosting'],11:[[13,13,13],'String lights'],12:[[14,14,14],'Green present'],13:[[15,15,15],'Gold ornament']};
+const GLOW=new Set([11,13]);
+const HOT=[7,8,12,9,10,11,13,4,5];
+// ---------- world ----------
+const WX=64,WZ=64,WY=32,CS=16;const V=new Uint8Array(WX*WY*WZ);const I=(x,y,z)=>x+WX*(z+WZ*y);
+const get=(x,y,z)=>(x<0||z<0||x>=WX||z>=WZ||y<0)?(y<0?3:0):y>=WY?0:V[I(x,y,z)];
+function hash(x,z){let h=x*374761393+z*668265263;h=(h^(h>>13))*1274126177;return((h^(h>>16))>>>0)/4294967295}
+function vnoise(x,z){const xi=Math.floor(x),zi=Math.floor(z),xf=x-xi,zf=z-zi,s=t=>t*t*(3-2*t),a=hash(xi,zi),b=hash(xi+1,zi),c=hash(xi,zi+1),d=hash(xi+1,zi+1),u=s(xf),v=s(zf);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function gen(){V.fill(0);const W0=9;
+ for(let x=0;x<WX;x++)for(let z=0;z<WZ;z++){let h=Math.floor(8+vnoise(x/14,z/14)*7+vnoise(x/5,z/5)*2.5);const dc=Math.hypot(x-32,z-32);if(dc<7)h=Math.round(h*(dc/7)+11*(1-dc/7));
+  for(let y=0;y<=h;y++)V[I(x,y,z)]=y===h?1:y>h-3?2:3;if(h<W0)for(let y=h+1;y<=W0;y++)V[I(x,y,z)]=4}
+ for(let x=2;x<WX-2;x++)for(let z=2;z<WZ-2;z++){if(Math.hypot(x-32,z-32)<9)continue;let top=WY-1;while(top>0&&!get(x,top,z))top--;if(get(x,top,z)!==1)continue;const r=hash(x*3,z*7);
+  if(r<.022){const th=4+Math.floor(r*90);for(let y=1;y<=th;y++)V[I(x,top+y,z)]=5;for(let ly=0;ly<4;ly++){const rad=ly<2?2:1;for(let dx=-rad;dx<=rad;dx++)for(let dz=-rad;dz<=rad;dz++){if(Math.abs(dx)+Math.abs(dz)>rad+1)continue;const yy=top+th-1+ly;if(!get(x+dx,yy,z+dz))V[I(x+dx,yy,z+dz)]=ly===3?1:6}}V[I(x,top+th+3,z)]=6}
+  else if(r>.995){for(let y=1;y<=3;y++)V[I(x,top+y,z)]=7}}
+ // starter: a little present pile and a lamp post by spawn
+ const s=11;[[29,30,8],[30,30,12],[29,31,8],[30,31,8],[29,30+0,8]].forEach(([x,z,b])=>V[I(x,s+1,z)]=b);V[I(29,s+2,30)]=12;for(let y=1;y<=3;y++)V[I(35,s+y,29)]=7;V[I(35,s+4,29)]=11}
+// ---------- saving ----------
+let edits={};const SK='v2-ellies-workshop-v1';
+function load(){try{const j=JSON.parse(localStorage.getItem(SK)||'null');if(j&&j.e){edits=j.e;for(const k in edits){const[x,y,z]=k.split(',').map(Number);if(x>=0&&x<WX&&z>=0&&z<WZ&&y>=0&&y<WY)V[I(x,y,z)]=edits[k]}return Object.keys(edits).length}}catch(e){}return 0}
+let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(SK,JSON.stringify({e:edits}))}catch(e){}},600)}
+// ---------- meshing ----------
+const solidMat=new THREE.MeshLambertMaterial({map:atlas,vertexColors:true}),glowMat=new THREE.MeshBasicMaterial({map:atlas});
+const FACES=[{d:[1,0,0],c:[[1,0,0],[1,1,0],[1,1,1],[1,0,1]],s:.78,t:1},{d:[-1,0,0],c:[[0,0,1],[0,1,1],[0,1,0],[0,0,0]],s:.78,t:1},{d:[0,1,0],c:[[0,1,1],[1,1,1],[1,1,0],[0,1,0]],s:1,t:0},{d:[0,-1,0],c:[[0,0,0],[1,0,0],[1,0,1],[0,0,1]],s:.5,t:2},{d:[0,0,1],c:[[1,0,1],[1,1,1],[0,1,1],[0,0,1]],s:.64,t:1},{d:[0,0,-1],c:[[0,0,0],[0,1,0],[1,1,0],[1,0,0]],s:.64,t:1}];
+const chunks={};
+function buildChunk(cx,cz){const k=cx+','+cz;for(const m of chunks[k]||[]){scene.remove(m);m.geometry.dispose()}
+ const g=[{p:[],u:[],c:[],i:[]},{p:[],u:[],c:[],i:[]}];
+ for(let y=0;y<WY;y++)for(let z=cz*CS;z<cz*CS+CS;z++)for(let x=cx*CS;x<cx*CS+CS;x++){const b=V[I(x,y,z)];if(!b)continue;const gl=GLOW.has(b)?1:0,G=g[gl];
+  for(const f of FACES){if(get(x+f.d[0],y+f.d[1],z+f.d[2]))continue;const t=B[b][0][f.t],u0=(t%4)/4+.002,v0=1-(Math.floor(t/4)+1)/4+.002,du=.25-.004,base=G.p.length/3;
+   const uvs=[[u0,v0],[u0,v0+du],[u0+du,v0+du],[u0+du,v0]];
+   f.c.forEach((c,ci)=>{G.p.push(x+c[0],y+c[1],z+c[2]);const uv=(f.t===1)?[[u0+du,v0],[u0+du,v0+du],[u0,v0+du],[u0,v0]][ci]:uvs[ci];G.u.push(uv[0],uv[1]);const ao=(f.t===1&&c[1]===0)?.86:1;G.c.push(f.s*ao,f.s*ao,f.s*ao)});
+   G.i.push(base,base+1,base+2,base,base+2,base+3)}}
+ chunks[k]=g.map((G,gi)=>{const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(G.p,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(G.u,2));geo.setAttribute('color',new THREE.Float32BufferAttribute(G.c,3));geo.setIndex(G.i);geo.computeVertexNormals();const m=new THREE.Mesh(geo,gi?glowMat:solidMat);scene.add(m);return m})}
+function buildAll(){for(let cx=0;cx<WX/CS;cx++)for(let cz=0;cz<WZ/CS;cz++)buildChunk(cx,cz)}
+function rebuildAt(x,z){const cx=Math.floor(x/CS),cz=Math.floor(z/CS);buildChunk(cx,cz);if(x%CS===0&&cx>0)buildChunk(cx-1,cz);if(x%CS===CS-1&&cx<WX/CS-1)buildChunk(cx+1,cz);if(z%CS===0&&cz>0)buildChunk(cx,cz-1);if(z%CS===CS-1&&cz<WZ/CS-1)buildChunk(cx,cz+1)}
+// ---------- sky, light, snow ----------
+const sun=new THREE.DirectionalLight(0xffffff,1.6),amb=new THREE.AmbientLight(0xffffff,.8),hemi=new THREE.HemisphereLight(0xcfe6ff,0x6a5a50,.5);scene.add(sun,amb,hemi);
+scene.fog=new THREE.Fog(0x8fc7ef,30,70);const skyDay=new THREE.Color(0x8fc7ef),skyNight=new THREE.Color(0x0a1030),skyDusk=new THREE.Color(0xe08a6a),sky=new THREE.Color();
+const starG=new THREE.BufferGeometry(),sp=[];for(let i=0;i<500;i++){const a=Math.random()*6.28,e=Math.random()*1.3+.15;sp.push(Math.cos(a)*Math.cos(e)*90,Math.sin(e)*90,Math.sin(a)*Math.cos(e)*90)}starG.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
+const stars=new THREE.Points(starG,new THREE.PointsMaterial({color:0xffffff,size:1.4,sizeAttenuation:false,transparent:true,fog:false}));scene.add(stars);
+const SN=mobile?250:600,snG=new THREE.BufferGeometry(),snP=new Float32Array(SN*3);for(let i=0;i<SN;i++){snP[i*3]=Math.random()*40-20;snP[i*3+1]=Math.random()*20;snP[i*3+2]=Math.random()*40-20}snG.setAttribute('position',new THREE.BufferAttribute(snP,3));
+const snow=new THREE.Points(snG,new THREE.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false}));scene.add(snow);
+const hl=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.004,1.004,1.004)),new THREE.LineBasicMaterial({color:0x000000,transparent:true,opacity:.6}));hl.visible=false;scene.add(hl);
+// ---------- Jack Frost (a wandering sprite) ----------
+const LG=["....kkkkk...","..kkrrrrrk..",".krrrrrrrrk.","krRrrrrrrrrk","kRkwwwwwwwwk","kRkwwwwwwwwk","kwwkSssspsk.",".kk.kSswrwk.","....kkkkkk..","...krrrrrk..","..kwkrrrkwk.","..kkwwwwwkk.","...krrrrrk..","...kRk.kRk..","...kwk.kwk.."];
+const PAL={k:'#1a0f0a',r:'#d4213d',R:'#8f0a1f',w:'#fff4e6',S:'#d99a7a',s:'#f6c9a8',p:'#ef8f8f'};
+const lc=document.createElement('canvas');lc.width=12;lc.height=15;const lcg=lc.getContext('2d');LG.forEach((r,j)=>[...r].forEach((ch,i)=>{if(PAL[ch]){lcg.fillStyle=PAL[ch];lcg.fillRect(i,j,1,1)}}));
+const lt=new THREE.CanvasTexture(lc);lt.magFilter=THREE.NearestFilter;lt.colorSpace=THREE.SRGBColorSpace;
+const logan=new THREE.Sprite(new THREE.SpriteMaterial({map:lt}));logan.scale.set(.8,1,1);scene.add(logan);
+const LGN={x:34.5,z:34.5,y:13,vy:0,dir:0,t:0,steal:40};
+// ---------- player ----------
+const P={x:32.5,y:20,z:36.5,vx:0,vy:0,vz:0,yaw:0,pitch:-.15,ground:0,run:0,slot:0};const K={};let joy={x:0,y:0};
+addEventListener('keydown',e=>{K[e.code]=1;if(e.code==='Space')e.preventDefault();const d=+e.key;if(d>=1&&d<=9)pick(d-1)});addEventListener('keyup',e=>K[e.code]=0);
+const cv=$('view');cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('mousedown',e=>{if(!P.run||mobile)return;if(document.pointerLockElement!==cv){lockPtr();return}if(e.button===0)act('break');else if(e.button===2)act('place')});
+addEventListener('mousemove',e=>{if(document.pointerLockElement===cv){P.yaw-=e.movementX*.0025;P.pitch=Math.max(-1.5,Math.min(1.5,P.pitch-e.movementY*.0025))}});
+addEventListener('wheel',e=>{if(P.run)pick((P.slot+(e.deltaY>0?1:8))%9)},{passive:true});
+function lockPtr(){try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}}
+document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&P.run&&!mobile){P.run=0;$('go').textContent='RESUME';$('start').hidden=false}});
+const st=$('stick'),kn=$('knob');let sid=null;st.addEventListener('pointerdown',e=>{sid=e.pointerId;st.setPointerCapture(sid);sk(e)});st.addEventListener('pointermove',e=>{if(e.pointerId===sid)sk(e)});const un=()=>{sid=null;joy={x:0,y:0};kn.style.transform=''};st.addEventListener('pointerup',un);st.addEventListener('pointercancel',un);
+function sk(e){const r=st.getBoundingClientRect();let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;const m=Math.hypot(dx,dy),lim=r.width/2-18;if(m>lim){dx*=lim/m;dy*=lim/m}joy={x:dx/lim,y:dy/lim};kn.style.transform=`translate(${dx}px,${dy}px)`}
+const lk=$('look');let lid=null,lx=0,ly=0;lk.addEventListener('pointerdown',e=>{lid=e.pointerId;lk.setPointerCapture(lid);lx=e.clientX;ly=e.clientY});lk.addEventListener('pointermove',e=>{if(e.pointerId!==lid)return;P.yaw-=(e.clientX-lx)*.006;P.pitch=Math.max(-1.5,Math.min(1.5,P.pitch-(e.clientY-ly)*.006));lx=e.clientX;ly=e.clientY});lk.addEventListener('pointerup',()=>lid=null);
+const tb=(id,fn)=>{$(id).addEventListener('pointerdown',e=>{e.preventDefault();fn(1)});$(id).addEventListener('pointerup',()=>fn(0));$(id).addEventListener('pointercancel',()=>fn(0))};
+tb('bbr',d=>d&&act('break'));tb('bpl',d=>d&&act('place'));tb('bjp',d=>K.Space=d);
+// hotbar
+const bar=$('bar');HOT.forEach((b,i)=>{const s=document.createElement('div');s.className='slot';s.title=B[b][1];const c=document.createElement('canvas');c.width=c.height=16;const t=B[b][0][1];c.getContext('2d').drawImage(AT,(t%4)*16,Math.floor(t/4)*16,16,16,0,0,16,16);s.append(c);const lb=document.createElement('b');lb.textContent=i+1;s.append(lb);s.onpointerdown=e=>{e.stopPropagation();pick(i)};bar.append(s)});
+function pick(i){P.slot=i;[...bar.children].forEach((s,j)=>s.classList.toggle('on',j===i));say(B[HOT[i]][1],1)}pick(0);
+var msgT=0;function say(t,d=2.2){$('msg').textContent=t;$('msg').classList.add('on');msgT=d}
+// ---------- raycast + actions ----------
+function ray(){const dx=-Math.sin(P.yaw)*Math.cos(P.pitch),dy=Math.sin(P.pitch),dz=-Math.cos(P.yaw)*Math.cos(P.pitch);let ox=P.x,oy=P.y+1.6,oz=P.z,x=Math.floor(ox),y=Math.floor(oy),z=Math.floor(oz);
+ const sx=Math.sign(dx),sy=Math.sign(dy),sz=Math.sign(dz),tdx=Math.abs(1/dx),tdy=Math.abs(1/dy),tdz=Math.abs(1/dz);let tx=(sx>0?x+1-ox:ox-x)*tdx,ty=(sy>0?y+1-oy:oy-y)*tdy,tz=(sz>0?z+1-oz:oz-z)*tdz,px=x,py=y,pz=z;
+ for(let i=0;i<40;i++){const t=Math.min(tx,ty,tz);if(t>6)return null;px=x;py=y;pz=z;if(tx===t){x+=sx;tx+=tdx}else if(ty===t){y+=sy;ty+=tdy}else{z+=sz;tz+=tdz}if(get(x,y,z)&&y<WY)return{x,y,z,px,py,pz}}return null}
+function setB(x,y,z,b){if(x<0||z<0||x>=WX||z>=WZ||y<1||y>=WY)return;V[I(x,y,z)]=b;edits[x+','+y+','+z]=b;save();rebuildAt(x,z)}
+const BRK=[...'tock'];
+function act(kind){if(!P.run)return;const h=ray();if(!h)return;
+ if(kind==='break'){const b=get(h.x,h.y,h.z);setB(h.x,h.y,h.z,0);puff(h.x+.5,h.y+.5,h.z+.5,b);sfx(180,.08)}
+ else{const{px,py,pz}=h;if(px<0||pz<0||px>=WX||pz>=WZ||py>=WY)return;const ins=Math.floor(P.x+.3)>=px&&Math.floor(P.x-.3)<=px&&Math.floor(P.z+.3)>=pz&&Math.floor(P.z-.3)<=pz&&py>=Math.floor(P.y)&&py<=Math.floor(P.y+1.7);if(ins)return;setB(px,py,pz,HOT[P.slot]);sfx(420,.06,'triangle')}}
+// break particles
+const parts=[];const pG=new THREE.BoxGeometry(.12,.12,.12);
+function puff(x,y,z,b){const t=B[b]?B[b][0][1]:0,c=ag.getImageData((t%4)*16+8,Math.floor(t/4)*16+8,1,1).data,m=new THREE.MeshBasicMaterial({color:new THREE.Color(`rgb(${c[0]},${c[1]},${c[2]})`)});for(let i=0;i<8;i++){const p=new THREE.Mesh(pG,m);p.position.set(x,y,z);p.userData={v:new THREE.Vector3((Math.random()-.5)*4,Math.random()*4,(Math.random()-.5)*4),l:.7};scene.add(p);parts.push(p)}}
+let ac=null;function sfx(f,d,t='square'){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
+// ---------- physics ----------
+const PW=.3,PH=1.75;
+function hits(x,y,z){for(let xx=Math.floor(x-PW);xx<=Math.floor(x+PW);xx++)for(let yy=Math.floor(y);yy<=Math.floor(y+PH);yy++)for(let zz=Math.floor(z-PW);zz<=Math.floor(z+PW);zz++)if(get(xx,yy,zz))return 1;return 0}
+function step(dt){let f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)-joy.y,s=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+joy.x;const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}
+ const sp=4.3,sy=Math.sin(P.yaw),cy=Math.cos(P.yaw),tx=(-sy*f+cy*s)*sp,tz=(-cy*f-sy*s)*sp;P.vx+=(tx-P.vx)*Math.min(1,dt*12);P.vz+=(tz-P.vz)*Math.min(1,dt*12);
+ if(K.Space&&P.ground){P.vy=7.6;P.ground=0}P.vy=Math.max(-30,P.vy-22*dt);
+ let nx=P.x+P.vx*dt;if(!hits(nx,P.y,P.z))P.x=nx;else if(P.ground&&!hits(nx,P.y+1.01,P.z)&&!hits(P.x,P.y+1.01,P.z)){P.y+=1.01;P.x=nx}else P.vx=0;
+ let nz=P.z+P.vz*dt;if(!hits(P.x,P.y,nz))P.z=nz;else if(P.ground&&!hits(P.x,P.y+1.01,nz)&&!hits(P.x,P.y+1.01,P.z)){P.y+=1.01;P.z=nz}else P.vz=0;
+ let ny=P.y+P.vy*dt;P.ground=0;if(!hits(P.x,ny,P.z))P.y=ny;else{if(P.vy<0){P.y=Math.floor(ny)+1;P.ground=1}P.vy=0}
+ P.x=Math.max(.4,Math.min(WX-.4,P.x));P.z=Math.max(.4,Math.min(WZ-.4,P.z));if(P.y<-10){P.x=32.5;P.z=36.5;P.y=24;P.vy=0}}
+function topAt(x,z){let y=WY-1;while(y>0&&!get(Math.floor(x),y,Math.floor(z)))y--;return y+1}
+function stepLogan(dt){const L=LGN;L.t-=dt;if(L.t<=0){L.dir=Math.random()*6.28;L.t=1.5+Math.random()*3;L.walk=Math.random()<.75}
+ if(L.walk){const nx=L.x+Math.cos(L.dir)*1.6*dt,nz=L.z+Math.sin(L.dir)*1.6*dt,ty=topAt(nx,nz);if(ty-L.y<=1.2&&nx>1&&nz>1&&nx<WX-1&&nz<WZ-1){L.x=nx;L.z=nz;if(ty>L.y+.1&&L.vy===0)L.vy=5}else L.t=0}
+ L.vy-=18*dt;L.y+=L.vy*dt;const g=topAt(L.x,L.z);if(L.y<g){L.y=g;L.vy=0}
+ logan.position.set(L.x,L.y+.5+Math.abs(Math.sin(performance.now()/120))*(L.walk?.06:0),L.z);
+ if((L.steal-=dt)<=0){L.steal=35+Math.random()*30;const mine=Object.keys(edits).filter(k=>edits[k]>=7).map(k=>k.split(',').map(Number)).filter(([x,y,z])=>Math.hypot(x-L.x,z-L.z)<10);
+  if(mine.length){const[x,y,z]=mine[Math.floor(Math.random()*mine.length)];const b=get(x,y,z);setB(x,y,z,0);puff(x+.5,y+.5,z+.5,b);say(`Jack Frost took one of your ${B[b][1].toLowerCase()} blocks.`,3)}}
+ const d=Math.hypot(P.x-L.x,P.z-L.z);if(d<2&&!L.talked){L.talked=1;say(['Jack Frost: "Can I help?" (He cannot help.)','Jack Frost: "I built that." (He did not build that.)','Jack Frost: "Is this a present for me?"'][Math.floor(Math.random()*3)],3);setTimeout(()=>L.talked=0,12000)}}
+// ---------- loop ----------
+let day=.3,dayN=1;const clock=new THREE.Clock();
+function frame(){const dt=Math.min(.05,clock.getDelta());
+ if(P.run){step(dt);stepLogan(dt);day+=dt/240;if(day>=1){day-=1;dayN++;say(`Day ${dayN}. Mr. Moose expects progress.`,3)}}
+ const sunA=day*Math.PI*2-Math.PI/2,sh=Math.sin(sunA),dl=Math.max(0,Math.min(1,sh*3+.3));
+ sun.position.set(Math.cos(sunA)*50+32,sh*50,20);sun.target.position.set(32,0,32);sun.intensity=1.6*dl;amb.intensity=.25+.55*dl;hemi.intensity=.2+.4*dl;
+ const dusk=Math.max(0,1-Math.abs(sh)*4)*.6;sky.copy(skyNight).lerp(skyDay,dl).lerp(skyDusk,dusk*dl);scene.background=sky;scene.fog.color.copy(sky);stars.material.opacity=1-dl;stars.position.set(P.x,0,P.z);
+ const hh=Math.floor((day*24+6)%24),mm=Math.floor(((day*24+6)%1)*60);$('top').textContent=`DAY ${dayN} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}${dl<.3?' · NIGHT':''}`;
+ const a=snG.attributes.position;for(let i=0;i<SN;i++){a.array[i*3+1]-=dt*2;if(a.array[i*3+1]<0)a.array[i*3+1]+=20;a.array[i*3]+=Math.sin(i+performance.now()/900)*dt*.3}a.needsUpdate=true;snow.position.set(P.x,P.y-4,P.z);
+ cam.position.set(P.x,P.y+1.6,P.z);cam.rotation.set(P.pitch,P.yaw,0);
+ const h=P.run?ray():null;hl.visible=!!h;if(h)hl.position.set(h.x+.5,h.y+.5,h.z+.5);
+ for(let i=parts.length-1;i>=0;i--){const p=parts[i],u=p.userData;u.l-=dt;u.v.y-=12*dt;p.position.addScaledVector(u.v,dt);if(u.l<=0){scene.remove(p);parts.splice(i,1)}}
+ if(msgT>0&&(msgT-=dt)<=0)$('msg').classList.remove('on');
+ R.render(scene,cam);requestAnimationFrame(frame)}
+// ---------- start ----------
+gen();const restored=load();buildAll();P.y=topAt(P.x,P.z)+.1;LGN.y=topAt(LGN.x,LGN.z);
+$('go').disabled=false;$('go').textContent='START';if(restored){$('saved').textContent=`Your build is saved (${restored} block changes).`;$('fresh').hidden=false}
+$('go').onclick=()=>{$('start').hidden=true;P.run=1;if(!mobile)lockPtr();say(restored?'Welcome back. Jack Frost has been here.':'Build Mr. Moose a workshop.',3)};
+$('fresh').onclick=()=>{edits={};try{localStorage.removeItem(SK)}catch(e){}gen();buildAll();$('fresh').hidden=true;$('saved').textContent='Fresh world generated.'};
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();P.run=0;$('go').textContent='RELOAD';$('go').onclick=()=>location.reload();$('saved').textContent='Graphics crashed. Your build is saved; reload to continue.';$('start').hidden=false});
+frame();
+</script>
+</body></html>
