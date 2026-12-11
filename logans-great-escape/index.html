@@ -90,20 +90,24 @@ let best=0;try{best=+localStorage.getItem('loganBest')||0}catch(e){}
 const showBest=()=>{$('best').textContent=best?`BEST: ${best} m`:''};showBest();
 let ac=null;const beep=(f,d,t='square',v=.05)=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}};
 // ---------- pixel sprites ----------
-const PAL={k:'#1a0f0a',r:'#d4213d',R:'#8f0a1f',L:'#ff6b7a',w:'#fff4e6',s:'#f6c9a8',S:'#d99a7a',p:'#ef8f8f',g:'#2f9a52',G:'#1b5a30',y:'#f2c14e',Y:'#b8862a',B:'#4a2a16',o:'#e8913c',O:'#b4621f',n:'#f29bb0',u:'#8a5a34',U:'#5e3a1f',t:'#d9b48a',c:'#3cb8e6',C:'#1f6f9e',h:'#bdf0ff',m:'#6a6a76',d:'#2c2c34',l:'#4dff7a',x:'#ff4040'};
+const PAL={k:'#2a1610',K:'#100c12',M:'#a86050',r:'#d41e26',R:'#981118',L:'#ef4850',I:'#ffffff',w:'#f5f2ee',W:'#ccc6c0',s:'#f5c6b0',S:'#de9e86',F:'#fde2d2',p:'#ea8f8d',b:'#227ec2',Q:'#6ec0f5',D:'#381e14',E:'#543022',H:'#381e14',A:'#543022',g:'#2f9a52',G:'#1b5a30',y:'#f2c14e',Y:'#b8862a',B:'#4a2a16',o:'#e8913c',O:'#b4621f',n:'#f29bb0',u:'#8a5a34',U:'#5e3a1f',t:'#d9b48a',c:'#3cb8e6',C:'#1f6f9e',h:'#bdf0ff',m:'#6a6a76',d:'#2c2c34',l:'#4dff7a',x:'#ff4040'};
 function spr(rows,sc,map={}){const w=Math.max(...rows.map(r=>r.length)),c=document.createElement('canvas');c.width=w*sc;c.height=rows.length*sc;const g=c.getContext('2d');
  rows.forEach((r,j)=>[...r].forEach((ch,i)=>{const k=map[ch]||ch;if(PAL[k]){g.fillStyle=PAL[k];g.fillRect(i*sc,j*sc,sc,sc)}}));return c}
-const HEAD=["kk..........","kwk.........",".kZk........",".kZZkkk.....","..kZZZZZkk..","...kzZZZZZk.","..kwwwwwwwwk"];
-const FACE_L=["..kSsssssssk","..kSsskssksk","..kSspsssspk","..kSsssksssk","...kkkkkkkk."];
-const FACE_E=["..kSskksskkk","..kSsskssksk","..kSspsssspk","..kSsskkkssk","...kkkkkkkk."];
-const BODY=["..kQwwwwwQk.",".kQQQQQQQQQk",".kqQwwwwwQqk","..kqQQQQqk.."];
-const LEGA=["..kwk..kwk..","..kkk..kkk.."],LEGB=[".kwk....kwk.",".kkk....kkk."],LEGJ=["...kwkkwk...","...kkkkkk..."];
-const LOG={Q:'r',q:'R',Z:'r',z:'R'},ELL={Q:'r',q:'R',Z:'r',z:'R'};
-const mk=(face,leg,map,sc)=>spr([...HEAD,...face,...BODY,...leg],sc,map);
+const LH_A=[".........kk...............","........krrk..............",".......krrLrk.............",".......krrLrrk............","......kRrrLrrrk...........","......kRrrrrrrrk..........",".....kRrrrrrrrrrk.........",".....kRrrrrrrrrrrk........","....kkwwwwwwwwwwwwkk......","...kwwIIIIIIIIIIIIwwk.....","..kwWIkkkkDDDDkkkkIWwk....","..kwWkDDEDDDDDDDEDkWwk....","..kwkDDDEDDDkDDkDDDkWk....","..kWkDDkDDskskksksDkWk....","..kskDksFskIIssKIIsFsk....",".kFskksFsIbKIsFbKIKssk....",".ksMsksFsIQbIsFQbIsssk....","..kkksssppIIsssIIssppk....","....kSsspppsssMsssppk.....",".....kkSssssMMMssskk......"];
+const LH_B=["..........................",...LH_A.slice(0,6),...LH_A.slice(7)];
+const LH_J=[...LH_A.slice(0,17),"..kkksssppIIsssIIssppk.kkk","....kSsspppsssMsssppk.kIIk",".....kkSssssMMMssskk..kIIk"];
+const LB_A=[".....kkIIIIIIIIIIIIkk.....","....kwwIIIIIIIIIIIIwwk....","....kWwwIIwWwwWwIIwwWk....","...krrkkWWkrrrkkWWkrrk....","..kIIwkRrrrrrrrrrrkrrwk...","..kwWWkRrrrrrrrrrrkwIIk...","...kkkkRrrrrrrrrrrkWWk....","......kRrrrrrrrrrRkkk.....",".....krrrrkk...kkrrrk.....","....krrrrk.......krrrrk...","....krrrrrk.......krrrrk..",".....kkkkk.........kkkkk.."];
+const LB_B=[".....kkIIIIIIIIIIIIkk.....","....kwwIIIIIIIIIIIIwwk....","....kWwwIIwWwwWwIIwwWk....",".....kkRWWkrrrkkWWkkk.....",".....kRrrkIIwkrrrrk.......",".....kRrrkwWWkrrrrk.......","......kRrrkkkkrrrRk.......",".......kRrrrrrrrrRk.......",".......krrrrkkrrrk........",".......krrrrk.krrrrk......",".......krrrrk..krrrrk.....",".......kkkkk....kkkkk....."];
+const LB_J=[".....kkIIIIIIIIIIIIkkkwWWk","....kwwIIIIIIIIIIIIwwkrrk.","....kWwwIIwWwwWwIIwwWrrk..","...krrkkWWkrrrkkWWkrrrkk..","..kIIwkRrrrrrrrrrrrrkk....","..kwWWkRrrrrrrrrrrrRk.....","...kkkkRrrrrrrrrrrRk......","......krrrrkk..kkrrrk.....",".....krrrrk......krrrrk...",".....krrrrk.......krrrrk..","......kkkk.........kkkkk..",".........................."];
+const EH_A=[".........kkkkkkk..............","......kkrrLLrrrrkk............","....kkrrLLrrrrrrrrk...........","...krrRrrrrrrrrrrrrk..........","..krrRrrrrrrrrrrrrrrk.........",".krrRrrrrrrrrrrrrrrrrk........",".krrkk.kRrrrrrrrrrrrrrk.......","..kk...kwwwwwwwwwwwwwwwk......","......kwwIIIIIIIIIIIIIwwk.....",".....kwWIkkkHHHHHHHkkkIWwk....","....kwWkHHAAHHssHHAAHHkWwk....","....kwkHAAHHssssssHHAAHkWk....","...kWkHAAHssssssssssHHAAkWk...","...kHkHAHMkMssssMMkssHAAk.....","...kHkHsKIIkssssKIIKssHsk.....","..kFskHsIbKIsFsFbKIKKsksk.....","..ksMsksIQbIsFsFQbIKsksk......","...kkkssppIIssssIIssppk.......",".....kSsppppssMsssspppk.......",".....kDSssssssssssskk.........","......kkSssssMMMssSkk.........","........kkkkkkkkkkkk.........."];
+const EH_B=["..............................",...EH_A.slice(0,6),".krrkk.kwwwwwwwwwwwwwwwk......","..kk..kwwIIIIIIIIIIIIIwwk.....",...EH_A.slice(9)];
+const EB_A=["......kkIIIIIIIIIIIIIIkk......",".....kwwIIIIIIIIIIIIIIwwk.....","....kWwwwIIIwWwwwWwIIIwwwk....","....kkWWwIIkWrrrrrWkIIwWWk....","...krrkkkWWkrrrrrrrKWwkkrrkk..","..kIIwkRrrrrrrrrrrrrrrkrrrIIk.","..kwWWkRrrrrrrrrrrrrrrkrrwIIk.","...kkkk.kRrrrrrrrrrrrRkkkwWWk.","........kRrrrrrrrrrrrRk..kkkk.","........kRrrrrrrrrrrrRk.......",".......kRrrrrrrrrrrrrRk.......",".......krrrrkk...kkrrrrk......","......krrrrrk......krrrrk.....",".....krrrrrk........krrrrk....","....krrrrrk..........krrrrk...","....krrrrrrk.........krrrrrk..","....krrrrrrk.........krrrrrrk.",".....kkkkkk...........kkkkkkk."];
+const EB_B=["......kkIIIIIIIIIIIIIIkk......",".....kwwIIIIIIIIIIIIIIwwk.....","....kWwwwIIIwWwwwWwIIIwwwk....","....kkWWwIIkWrrrrrWkIIwWWk....",".....kkkRWWkrrrrrrrKWwkkkk....",".......kRrrrkIIwkrrrrkIIk.....",".......kRrrrkwWWkrrrrkwWk.....","........kRrrrkkkkrrrrrkk......","........kRrrrrrrrrrrrRk.......","........kRrrrrrrrrrrrRk.......","........kRrrrrrrrrrrrRk.......","........krrrrrk.krrrrrk.......","........krrrrrk..krrrrk.......","........krrrrrk..krrrrrk......","........krrrrrk...krrrrrk.....","........krrrrrrk..krrrrrrk....","........krrrrrrk..krrrrrrk....","........kkkkkkk....kkkkkkk...."];
+const E_IC=[".....kkkkkk...........","...kkrrLLrrkk.........",".kkrrLLrrrrrrk........","krrRrrrrrrrrrrk.......",".kkk.kwwwwwwwwwkk.....","....kwwIIIIIIIIwwk....","...kwWIkHHssHHkIWwk...","...kwkHAAHssHAAHkWk...","..kWkHAsMMssMMssHkWk..","..kFskHKIIssIIKKskFk..","..ksMsksbKssbKIKskMk..","...kkkssQbssQbIsskk...","....kSsppsMsspppsk....","....kDSsssMMMssSDk....",".....kkSssssssSkk.....",".......kkkkkkkk.......","....kkIIIIIIIIIIkk....","...kwwIIIIIIIIIIwwk...","...kWwwIwWwwWwIwwWk...","....kkkWkrrrrkWkkk...."];
 const SP={
- logan:[mk(FACE_L,LEGA,LOG,3),mk(FACE_L,LEGB,LOG,3),mk(FACE_L,LEGJ,LOG,3)],
- ellie:[mk(FACE_E,LEGA,ELL,4),mk(FACE_E,LEGB,ELL,4)],
- ellieIcon:spr([...HEAD,...FACE_E],2,ELL),
+ logan:[spr([...LH_A,...LB_A],2),spr([...LH_B,...LB_B],2),spr([...LH_J,...LB_J],2)],
+ ellie:[spr([...EH_A,...EB_A],2),spr([...EH_B,...EB_B],2)],
+ ellieIcon:spr(E_IC,2),
  lego:spr([".kkk..kkk.",".kLk..kLk.","kkkkkkkkkk","kLLLLLLLLk","krrrrrrrrk","krrrrrrrRk","kkkkkkkkkk"],3),
  roomba:[0,1].map(i=>spr(["....kkkkkkkkkk....","..kkmmmmmmmmmmkk..",".kmmmmmm"+(i?'x':'l')+"mmmmmmmk.","kddddddddddddddddk","kddddddddddddddddk",".kkkkkkkkkkkkkkkk."],3)),
  cat:spr([".k...k..........","kok.kok.........","koookook........","kooooook........","koekoeok........","kooonook.....kk.",".koooook....kook",".kooooookkkkkok.","koooOooooOoook..","kooooOooooOook..","koooooooooooook.","kooOooooooOoook.","kwwkooookokwwk..","kkkk.kkkkk.kkk.."],3),
@@ -120,7 +124,7 @@ const OB=[
 for(const o of OB){const im=Array.isArray(SP[o.k])?SP[o.k][0]:SP[o.k];o.w=im.width;o.h=im.height}
 const YELL=['LOGAN.','GET BACK ON THE SHELF','I AM NOT MAD','OK I AM A LITTLE MAD','WHO GAVE HIM SUGAR','I WILL TELL SANTA','LOGAN PLEASE','I CARRIED YOU FOR 3 DAYS'];
 const NEWS=['LOGAN HAS DISCOVERED CAFFEINE','ELLIE WOULD LIKE TO SPEAK TO THE MANAGER','THE ROOMBA HAS ACHIEVED SENTIENCE','SANTA HAS BEEN NOTIFIED','THE CAT IS PLOTTING','LOGAN IS NOT SORRY','ELF CHILD SERVICES ON THE WAY'];
-const LX=200,LW=36,LH=54;
+const LX=200,LW=52,LH=64;
 let S;
 function reset(){S={run:0,t:0,dist:0,sp:6,y:G,vy:0,jumps:0,gap:100,obs:[],items:[],parts:[],inv:0,rush:0,next:60,nextI:40,cause:'',yell:'',yellT:0,news:'',newsT:0,won:0,shake:0,land:0,fg:[],nextF:200,snow:Array.from({length:14},()=>({x:Math.random()*104,y:Math.random()*96,s:.3+Math.random()*.6}))}}
 reset();
@@ -147,7 +151,7 @@ function step(f){
  if(Math.random()<.002*f&&S.newsT<=0){S.news=NEWS[Math.floor(Math.random()*NEWS.length)];S.newsT=150}
  if(Math.random()<.004*f&&S.yellT<=0)say();
  for(const o of S.obs){o.x-=(S.sp+(o.v||0))*f;if(o.fling){o.y+=o.vy*f;o.vy+=.6*f;o.x+=4*f;o.rot+=.3*f;continue}
-  if(LX+LW-8>o.x+4&&LX+8<o.x+o.w-4&&S.y-4>o.y-o.h+6&&S.y-LH+10<o.y-2)hit(o)}
+  if(LX+LW-14>o.x+4&&LX+14<o.x+o.w-4&&S.y-4>o.y-o.h+6&&S.y-LH+18<o.y-2)hit(o)}
  S.obs=S.obs.filter(o=>o.x>-80&&o.y<H+80);
  for(const it of S.items){it.x-=S.sp*f;if(!it.got&&Math.abs(it.x-(LX+LW/2))<30&&Math.abs(it.y-(S.y-LH/2))<38){it.got=1;
   if(it.mug){S.rush=300;S.news='SUGAR RUSH';S.newsT=120;beep(880,.4,'triangle',.08);boom(it.x,it.y,'#f2c14e',16)}else{S.gap=Math.min(100,S.gap+5);beep(1046,.08,'triangle');boom(it.x,it.y,'#fff4e6',8)}}}
@@ -196,7 +200,7 @@ function bg(){const d=S.dist;
  R(PAL.k,0,G,W,3);R('#7a4a2a',0,G+3,W,H-G);for(let r=0;r<3;r++){const off=r*48;R(PAL.k,0,G+26+r*22,W,2);for(let i=0;i<W/144+2;i++)R('#6a3e22',Math.round(i*144+off-wrap(d,144)),G+3+r*22,3,22)}
  R('#9a6a3a',0,G+3,W,3)}
 function hud(){x.fillStyle='rgba(8,18,14,.78)';x.fillRect(8,10,256,62);x.fillStyle=PAL.k;x.fillRect(8,72,256,2);x.font='14px "Press Start 2P",monospace';const m=`${Math.floor(S.dist/40)} M`;x.fillStyle=PAL.k;x.fillText(m,18,32);x.fillStyle='#fff';x.fillText(m,16,30);
- img(SP.ellieIcon,16,40);R(PAL.k,46,50,208,16);R('#3a1a1a',48,52,204,12);const fw=204*Math.max(0,S.gap)/100;R(S.gap<35?(Math.floor(S.t/6)%2?'#ff4040':'#ff9a9a'):PAL.y,48,52,fw,12);R('#fff6',48,52,fw,3);
+ img(SP.ellieIcon,10,32);R(PAL.k,56,50,198,16);R('#3a1a1a',58,52,194,12);const fw=194*Math.max(0,S.gap)/100;R(S.gap<35?(Math.floor(S.t/6)%2?'#ff4040':'#ff9a9a'):PAL.y,58,52,fw,12);R('#fff6',58,52,fw,3);
  x.font='8px "Press Start 2P",monospace';x.fillStyle='#fff';x.fillText('SAFE',212,47);
  if(S.newsT>0){x.font='11px "Press Start 2P",monospace';const tw=x.measureText(S.news).width,bx=W-tw-30;R(PAL.k,bx-4,12,tw+28,30);R('#c8102e',bx-2,14,tw+24,26);R('#ff6b7a',bx-2,14,tw+24,3);x.fillStyle='#fff';x.fillText(S.news,bx+10,32)}}
 function bubble(txt,cx,top){x.font='10px "Press Start 2P",monospace';const tw=x.measureText(txt).width,bx=Math.max(8,Math.min(W-tw-24,cx-tw/2));
@@ -205,10 +209,10 @@ function draw(){x.imageSmoothingEnabled=false;x.save();if(S.shake>0)x.translate(
  for(const it of S.items){const bob=Math.sin((S.t+it.x)*.1)*3;if(it.mug){img(SP.mug,it.x-13,it.y-12+bob);R('#fff8',it.x-6,it.y-24+bob+Math.sin(S.t*.2)*2,3,7);R('#fff8',it.x+2,it.y-26+bob+Math.cos(S.t*.2)*2,3,7)}else img(SP.cane,it.x-10,it.y-15+bob)}
  for(const o of S.obs){const im=o.k==='roomba'?SP.roomba[Math.floor(S.t/10)%2]:SP[o.k];if(!o.fling&&!o.fly)shadow(o.x+o.w/2,o.w+6);
   if(o.fling){x.save();x.translate(o.x+o.w/2,o.y-o.h/2);x.rotate(o.rot);x.drawImage(im,-o.w/2,-o.h/2);x.restore()}else img(im,o.x,o.y-o.h)}
- const ex=LX-56-S.gap*1.4,ei=SP.ellie[Math.floor(S.t*1.1/7)%2];shadow(ex+24,40);img(ei,ex,G-ei.height);
- if(S.yellT>0&&S.run)bubble(S.yell,ex+30,G-ei.height-34);
- if(S.rush>0)for(let i=1;i<=4;i++){x.globalAlpha=.5-i*.1;x.fillStyle=`hsl(${(S.t*9+i*60)%360},90%,60%)`;x.fillRect(Math.round(LX-i*16),Math.round(S.y-LH+6),LW-6,LH-10);x.globalAlpha=1}
- shadow(LX+LW/2,30,G-S.y);
+ const ex=LX-64-S.gap*1.4,ei=SP.ellie[Math.floor(S.t*1.1/7)%2];shadow(ex+30,48);img(ei,ex,G-ei.height);
+ if(S.yellT>0&&S.run)bubble(S.yell,ex+32,G-ei.height-32);
+ if(S.rush>0)for(let i=1;i<=4;i++){x.globalAlpha=.5-i*.1;x.fillStyle=`hsl(${(S.t*9+i*60)%360},90%,60%)`;x.fillRect(Math.round(LX+10-i*16),Math.round(S.y-LH+16),LW-20,LH-18);x.globalAlpha=1}
+ shadow(LX+LW/2,36,G-S.y);
  if(!(S.inv>0&&Math.floor(S.t/4)%2)){const li=S.y<G?SP.logan[2]:SP.logan[S.run?Math.floor(S.t/6)%2:0];let sx=1,sy=1;if(S.land>0){const k=S.land/10;sx=1+k*.22;sy=1-k*.18}else if(S.vy<-5){sx=.9;sy=1.1}x.save();x.translate(Math.round(LX+li.width/2),Math.round(S.y));x.scale(sx,sy);x.drawImage(li,-li.width/2,-li.height);x.restore()}
  for(const p of S.parts){x.globalAlpha=Math.min(1,p.l/15);R(p.c,p.x,p.y,4,4)}x.globalAlpha=1;
  if(S.sp>10||S.rush>0){x.fillStyle='rgba(255,255,255,.18)';for(let i=0;i<7;i++){const ly=((i*53+S.t*3)%280)+20,lx=((i*137-S.t*28)%W+W)%W;x.fillRect(lx,ly,60+i*8,2)}}
