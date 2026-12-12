@@ -1,244 +1,333 @@
-<!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ELFNITE — North Pole Battle Royale</title>
-<meta name="claude:search" content="A 3D third-person Fortnite-style Battle Royale parody set on a snowy North Pole island. Drop from Santa's Battle Sleigh with a peppermint umbrella glider, crack open glowing gift chests for holiday weapons and hot cocoa shield, snap-build gingerbread walls and candy-cane ramps, outlast 19 AI bots in a shrinking blizzard storm, and claim a #1 Victory Royale.">
-<meta name="description" content="3D North Pole Battle Royale. Drop from Santa's Battle Sleigh, build gingerbread forts, outrun the Blizzard Storm, and win a #1 Victory Royale.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Burbank+Big+Condensed:wght@700&family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: bright, punchy Fortnite Battle Royale parody at the North Pole
-   IDEA: drop from Santa's Battle Sleigh onto a snowy 3D island, loot gift chests, throw up gingerbread walls & ramps, survive the Blizzard Storm
-   PICTURE: crisp winter island, glowing purple-ice storm wall, bright arcade Fortnite-style hotbar & minimap
-   COLOUR and TYPE: arctic blue, candy red, storm violet, shield cyan, victory gold; Rubik 900 + Press Start 2P
-   LAYOUT: full-screen 3D viewport, top-right minimap + alive/elims, bottom-center HP/shield + 5-slot hotbar + mats, lobby skin picker */
-:root{color-scheme:dark;--bg:#091426;--ink:#f6f9ff;--gold:#f7d046;--red:#e0243f;--blue:#39b8ff;--shield:#28d4ff;--hp:#38d96c;--storm:#a855f7}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.top-left{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));display:flex;gap:6px;align-items:center;z-index:10;flex-wrap:wrap}
-.pill{font:10px "Press Start 2P",monospace;background:rgba(10,16,30,.78);color:var(--gold);border:2px solid rgba(247,208,70,.45);border-radius:8px;padding:8px 10px;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:5px;min-height:36px}
-.pill:hover,.pill:focus-visible{border-color:#fff;outline:none}
-.pill.muted{opacity:.55;color:#bbb;border-color:rgba(255,255,255,.25)}
-.pill.qual{color:#8fd8ff;border-color:rgba(57,184,255,.45)}
-.xh{position:fixed;left:50%;top:50%;width:24px;height:24px;margin:-12px;pointer-events:none;z-index:8;transition:transform .08s}
-.xh::before,.xh::after{content:"";position:absolute;background:#fff;box-shadow:0 0 4px rgba(0,0,0,.9)}
-.xh::before{left:11px;top:2px;width:2px;height:20px}
-.xh::after{top:11px;left:2px;width:20px;height:2px}
-.xh.hit::before,.xh.hit::after{background:#ff4d5e}
-.xh.hit{transform:scale(1.35)}
-.xh.sniper{width:120px;height:120px;margin:-60px;border:2px solid rgba(255,255,255,.8);border-radius:50%}
-.xh.sniper::before{left:59px;top:0;height:120px;width:1px}
-.xh.sniper::after{top:59px;left:0;width:120px;height:1px}
-.storm-fx{position:fixed;inset:0;pointer-events:none;z-index:7;background:radial-gradient(circle,transparent 46%,rgba(148,56,234,.55));opacity:0;transition:opacity .25s}
-.hurt-fx{position:fixed;inset:0;pointer-events:none;z-index:7;background:radial-gradient(circle,transparent 48%,rgba(224,36,63,.62));opacity:0;transition:opacity .18s}
-.hud-tr{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-end;gap:6px;z-index:9;pointer-events:none}
-#map{width:136px;height:136px;border-radius:10px;border:3px solid rgba(255,255,255,.75);background:#0c1c30;box-shadow:0 8px 24px rgba(0,0,0,.55)}
-.counters{display:flex;gap:8px}
-.cnt{background:rgba(10,16,30,.82);border:2px solid rgba(255,255,255,.22);border-radius:8px;padding:5px 9px;font:900 13px Rubik,sans-serif;display:flex;align-items:center;gap:5px}
-.cnt b{color:var(--gold);font:12px "Press Start 2P",monospace}
-.storm-pill{background:rgba(68,24,112,.85);border:2px solid #c084fc;border-radius:8px;padding:5px 10px;font:800 12px Rubik,sans-serif;color:#f3e8ff}
-.feed{position:fixed;left:max(12px,env(safe-area-inset-left));top:58px;z-index:9;pointer-events:none;display:flex;flex-direction:column;gap:4px;max-width:300px}
-.feed div{background:rgba(10,16,30,.72);border-left:3px solid var(--gold);padding:4px 8px;border-radius:4px;font:700 12px Rubik,sans-serif;text-shadow:0 1px 3px #000}
-.hud-bot{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:6px;width:min(520px,96vw);pointer-events:none}
-.vitals{display:flex;gap:8px;width:100%;max-width:390px}
-.vbar{flex:1;height:18px;background:rgba(8,14,24,.82);border:2px solid rgba(255,255,255,.24);border-radius:6px;position:relative;overflow:hidden}
-.vbar i{display:block;height:100%;transition:width .1s}
-.vbar.sh i{background:linear-gradient(90deg,#1ca8e8,#5ee7ff)}
-.vbar.hp i{background:linear-gradient(90deg,#24b357,#5ef289)}
-.vbar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 11px Rubik,sans-serif;text-shadow:0 1px 3px #000}
-.mats{font:10px "Press Start 2P",monospace;background:rgba(10,16,30,.82);border:2px solid rgba(247,208,70,.5);border-radius:6px;padding:4px 9px;color:var(--gold);display:flex;gap:10px;align-items:center}
-.slots{display:flex;gap:6px;pointer-events:auto}
-.slot{width:62px;height:62px;border-radius:10px;background:rgba(10,16,30,.84);border:2px solid rgba(255,255,255,.24);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;color:#fff;padding:3px;transition:transform .08s}
-.slot.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 6px 18px rgba(247,208,70,.3);transform:translateY(-3px)}
-.slot .k{position:absolute;left:5px;top:3px;font:8px "Press Start 2P",monospace;opacity:.75}
-.slot .ico{font-size:21px;line-height:1}
-.slot .nm{font:800 9px Rubik,sans-serif;text-transform:uppercase;margin-top:3px;opacity:.92;white-space:nowrap}
-.slot .cnts{position:absolute;right:5px;bottom:2px;font:800 10px Rubik,sans-serif;color:var(--gold)}
-.slot.r1{border-bottom:4px solid #9ca3af}.slot.r2{border-bottom:4px solid #38bdf8}.slot.r3{border-bottom:4px solid #c084fc}.slot.r4{border-bottom:4px solid #f7d046}
-.prompt{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:10;font:11px "Press Start 2P",monospace;background:rgba(10,16,30,.88);border:2px solid var(--gold);color:#fff;padding:9px 15px;border-radius:9px;pointer-events:none;display:none}
-.bus-hint{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:10;text-align:center;pointer-events:none;display:none}
-.bus-hint h2{font:clamp(14px,3.2vw,26px) "Press Start 2P",monospace;color:var(--gold);margin:0;text-shadow:3px 3px 0 var(--red)}
-.bus-hint p{font:800 14px Rubik,sans-serif;margin:6px 0 0;text-shadow:0 2px 8px #000}
-.dmg{position:fixed;left:50%;top:44%;transform:translateX(-50%);font:900 22px Rubik,sans-serif;pointer-events:none;z-index:10;opacity:0;transition:opacity .25s;text-shadow:0 2px 6px #000}
-.dmg.on{opacity:1}
-.toast{position:fixed;left:50%;top:13%;transform:translateX(-50%);z-index:10;font:10px/1.4 "Press Start 2P",monospace;padding:8px 14px;border-radius:8px;background:rgba(10,16,30,.88);border:2px solid var(--gold);color:var(--gold);opacity:0;transition:opacity .2s;pointer-events:none;max-width:92vw;text-align:center}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#081022;color:#fff;font-family:'Chakra Petch','Fredoka',system-ui,sans-serif;touch-action:none}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+
+/* Top Nav Pills */
+.back{position:fixed;top:12px;left:12px;z-index:22;color:#e2e8f0;text-decoration:none;font:700 12px 'Chakra Petch',sans-serif;letter-spacing:.08em;background:rgba(8,14,28,.76);border:1.5px solid rgba(255,255,255,.2);padding:7px 13px;transform:skewX(-10deg);backdrop-filter:blur(8px);transition:.15s}
+.back span{display:inline-block;transform:skewX(10deg)}
+.back:hover{border-color:#f7d046;color:#f7d046}
+.topL{position:fixed;top:12px;left:118px;z-index:22;display:flex;gap:6px}
+.pill{background:rgba(8,14,28,.76);border:1.5px solid rgba(255,255,255,.2);color:#e2e8f0;padding:6px 11px;font:700 12px 'Chakra Petch',sans-serif;letter-spacing:.06em;cursor:pointer;transform:skewX(-10deg);backdrop-filter:blur(8px);transition:.15s}
+.pill span{display:inline-block;transform:skewX(10deg)}
+.pill:hover{border-color:#f7d046;color:#f7d046}
+.pill.muted{opacity:.55}
+
+/* Top Fortnite Bearing Compass */
+.compassWrap{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:min(360px,54vw);z-index:16;pointer-events:none;text-align:center}
+.compass{position:relative;height:28px;overflow:hidden;background:linear-gradient(90deg,transparent,rgba(8,14,28,.74) 18%,rgba(8,14,28,.74) 82%,transparent);border-bottom:1.5px solid rgba(255,255,255,.22)}
+.compass canvas{width:100%;height:100%;display:block}
+.compassPin{position:absolute;top:0;left:50%;transform:translateX(-50%);width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #f7d046}
+.poiTag{margin-top:4px;font:700 11px 'Chakra Petch',sans-serif;letter-spacing:.18em;color:#7ee0ff;text-shadow:0 2px 8px rgba(0,0,0,.9);text-transform:uppercase}
+
+/* Top-Right Stylized Minimap + Match Stats */
+.topR{position:fixed;top:12px;right:12px;z-index:16;display:flex;flex-direction:column;align-items:flex-end;gap:7px;pointer-events:none}
+.mapWrap{position:relative;width:136px;height:136px;border-radius:10px;overflow:hidden;border:2px solid rgba(255,255,255,.32);box-shadow:0 10px 28px rgba(0,0,0,.62);background:#091d36}
+canvas#map{width:100%;height:100%;display:block}
+.statsRow{display:flex;gap:6px}
+.chip{background:rgba(8,14,28,.84);border:1.5px solid rgba(255,255,255,.2);padding:5px 10px;font:700 12px 'Chakra Petch',sans-serif;letter-spacing:.07em;display:flex;align-items:center;gap:6px;transform:skewX(-10deg);backdrop-filter:blur(6px)}
+.chip>*{transform:skewX(10deg)}
+.chip b{color:#f7d046;font-size:15px}
+.stormChip{background:linear-gradient(90deg,rgba(107,33,168,.88),rgba(147,51,234,.75));border:1.5px solid #d8b4fe;padding:5px 12px;font:700 11px 'Chakra Petch',sans-serif;letter-spacing:.08em;color:#faf5ff;transform:skewX(-10deg);box-shadow:0 0 18px rgba(168,85,247,.42)}
+.stormChip span{display:inline-block;transform:skewX(10deg)}
+
+/* Kill Feed */
+.feed{position:fixed;left:14px;bottom:146px;z-index:16;display:flex;flex-direction:column;gap:4px;pointer-events:none;max-width:300px}
+.feed div{background:linear-gradient(90deg,rgba(8,14,28,.86),rgba(8,14,28,.35));border-left:3px solid #f7d046;padding:4px 10px;font-size:12px;font-weight:700;color:#e2e8f0;text-shadow:0 1px 4px #000}
+
+/* Center Reticle + Sniper Scope Overlay */
+.xh{position:fixed;top:50%;left:50%;width:28px;height:28px;transform:translate(-50%,-50%);pointer-events:none;z-index:14;transition:transform .08s}
+.xh::before,.xh::after{content:'';position:absolute;background:rgba(255,255,255,.94);box-shadow:0 0 4px rgba(0,0,0,.95)}
+.xh::before{left:13px;top:3px;width:2px;height:8px;box-shadow:0 14px 0 rgba(255,255,255,.94),0 0 4px #000}
+.xh::after{top:13px;left:3px;height:2px;width:8px;box-shadow:14px 0 0 rgba(255,255,255,.94),0 0 4px #000}
+.xhDot{position:absolute;left:13px;top:13px;width:2px;height:2px;background:#f7d046;border-radius:50%}
+.xh.hit{transform:translate(-50%,-50%) scale(1.22)}
+.xh.hit::before,.xh.hit::after{background:#f7d046}
+.scopeOv{position:fixed;inset:0;pointer-events:none;z-index:13;opacity:0;transition:opacity .12s;background:radial-gradient(circle,transparent 30%,rgba(4,8,18,.96) 54%)}
+.scopeOv.on{opacity:1}
+.scopeOv::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(126,224,255,.5)}
+.scopeOv::after{content:'';position:absolute;top:50%;left:0;right:0;height:1px;background:rgba(126,224,255,.5)}
+
+/* 3D-Projected Floating Damage Numbers Container */
+#dmgLayer{position:fixed;inset:0;pointer-events:none;z-index:17;overflow:hidden}
+.dmgPop{position:absolute;font:italic 700 26px 'Chakra Petch',sans-serif;text-shadow:0 3px 0 rgba(0,0,0,.9),0 0 14px currentColor;transform:translate(-50%,-50%);white-space:nowrap;will-change:transform,opacity}
+
+/* Banner Toasts & Prompts */
+.toast{position:fixed;top:62px;left:50%;transform:translateX(-50%) skewX(-8deg);background:linear-gradient(90deg,rgba(8,14,28,.9),rgba(18,32,64,.9));border:2px solid #f7d046;color:#f7d046;padding:7px 18px;font:700 13px 'Chakra Petch',sans-serif;letter-spacing:.08em;opacity:0;transition:opacity .18s;pointer-events:none;z-index:18;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.6)}
 .toast.on{opacity:1}
-.card{position:fixed;inset:0;z-index:14;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 35%,rgba(22,68,140,.84),rgba(7,14,32,.95))}
+.prompt{position:fixed;top:60%;left:50%;transform:translateX(-50%) skewX(-8deg);background:rgba(8,14,28,.9);border:2px solid #f7d046;color:#fff;padding:7px 16px;font:700 13px 'Chakra Petch',sans-serif;letter-spacing:.08em;z-index:17;display:none;pointer-events:none;box-shadow:0 0 22px rgba(247,208,70,.35)}
+.prompt b{color:#f7d046}
+.busHint{position:fixed;bottom:130px;left:50%;transform:translateX(-50%) skewX(-10deg);background:linear-gradient(90deg,#1d4ed8,#0284c7);border:2px solid #f7d046;color:#fff;padding:10px 26px;font:italic 700 16px 'Chakra Petch',sans-serif;letter-spacing:.1em;z-index:18;display:none;pointer-events:none;box-shadow:0 10px 28px rgba(0,0,0,.65);animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateX(-50%) skewX(-10deg) translateY(0)}50%{transform:translateX(-50%) skewX(-10deg) translateY(-5px)}}
+
+/* Storm & Hurt Fullscreen Vignettes */
+.stormFx{position:fixed;inset:0;pointer-events:none;z-index:11;opacity:0;transition:opacity .25s;box-shadow:inset 0 0 110px rgba(168,85,247,.9),inset 0 0 40px rgba(192,132,252,.8)}
+.hurtFx{position:fixed;inset:0;pointer-events:none;z-index:12;opacity:0;transition:opacity .12s;box-shadow:inset 0 0 90px rgba(239,68,68,.88)}
+
+/* Bottom AAA Fortnite HUD: Angled HP/Shield + Rarity SVG Hotbar + Build Strip */
+.botHud{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:16;display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none}
+.buildBar{display:flex;gap:8px;align-items:center;background:rgba(8,14,28,.8);border:1.5px solid rgba(255,255,255,.22);padding:4px 14px;font:700 11px 'Chakra Petch',sans-serif;letter-spacing:.07em;color:#cbd5e1;transform:skewX(-10deg);backdrop-filter:blur(6px)}
+.buildBar>*{transform:skewX(10deg)}
+.buildBar b{color:#f7d046}
+.buildBar .bMode{color:#38bdf8}
+.bars{display:flex;gap:8px;width:min(410px,92vw)}
+.bar{flex:1;height:21px;background:rgba(6,10,20,.88);border:1.5px solid rgba(255,255,255,.26);overflow:hidden;position:relative;transform:skewX(-12deg);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.bar .trail{position:absolute;inset:0 auto 0 0;background:rgba(255,255,255,.85);transition:width .45s ease-out}
+.bar .fill{position:absolute;inset:0 auto 0 0;transition:width .12s}
+.bar.sh .fill{background:linear-gradient(90deg,#0284c7,#38bdf8,#7dd3fc)}
+.bar.hp .fill{background:linear-gradient(90deg,#15803d,#22c55e,#4ade80)}
+.bar span{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:0 10px;line-height:19px;font:700 11px 'Chakra Petch',sans-serif;letter-spacing:.06em;text-shadow:0 1px 4px #000;transform:skewX(12deg)}
+
+.slots{display:flex;gap:7px;pointer-events:auto}
+.slot{width:64px;height:66px;border:2px solid rgba(255,255,255,.24);background:rgba(8,14,28,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;cursor:pointer;color:#fff;transform:skewX(-8deg);transition:transform .12s,border-color .12s,box-shadow .12s;overflow:hidden}
+.slot>*{transform:skewX(8deg)}
+.slot .k{position:absolute;top:2px;left:5px;font:700 10px 'Chakra Petch',sans-serif;color:rgba(255,255,255,.65)}
+.slot svg{width:34px;height:34px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.75))}
+.slot .nm{font:700 9px 'Chakra Petch',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#e2e8f0;margin-top:2px}
+.slot .cnts{position:absolute;bottom:2px;right:5px;font:700 11px 'Chakra Petch',sans-serif;color:#f7d046}
+.slot.r1{background:linear-gradient(180deg,rgba(71,85,105,.52),rgba(15,23,42,.92));border-color:#94a3b8}
+.slot.r2{background:linear-gradient(180deg,rgba(22,163,74,.55),rgba(10,36,22,.92));border-color:#4ade80}
+.slot.r3{background:linear-gradient(180deg,rgba(37,99,235,.62),rgba(12,26,64,.92));border-color:#38bdf8}
+.slot.r4{background:linear-gradient(180deg,rgba(147,51,234,.65),rgba(34,12,62,.92));border-color:#c084fc}
+.slot.r5{background:linear-gradient(180deg,rgba(217,119,6,.72),rgba(54,28,6,.92));border-color:#f7d046}
+.slot.on{border-color:#fff;box-shadow:0 0 22px rgba(247,208,70,.65),inset 0 0 12px rgba(255,255,255,.25);transform:skewX(-8deg) translateY(-5px) scale(1.06)}
+
+/* Mobile Controls */
+.touch{position:fixed;inset:0;pointer-events:none;z-index:15;display:none}
+@media(pointer:coarse){.touch{display:block}.botHud{bottom:10px}.slot{width:54px;height:56px}.slot svg{width:28px;height:28px}.buildBar{display:none}}
+.stick{position:fixed;left:16px;bottom:92px;width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.26);pointer-events:auto}
+.knob{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(247,208,70,.75);border:2px solid #fff}
+.look{position:fixed;right:0;top:64px;width:54%;height:56%;pointer-events:auto}
+.tBtn{position:fixed;width:56px;height:56px;border-radius:50%;background:rgba(8,14,28,.78);border:2px solid rgba(255,255,255,.35);color:#fff;font:700 11px 'Chakra Petch',sans-serif;pointer-events:auto;display:flex;align-items:center;justify-content:center}
+.tBtn.on{background:rgba(247,208,70,.85);color:#111}
+#bfire{right:18px;bottom:96px;width:68px;height:68px;background:rgba(220,38,38,.78);border-color:#fca5a5}
+#bjmp{right:96px;bottom:96px}
+#bwall{right:92px;bottom:164px;background:rgba(56,189,248,.65)}
+#bramp{right:24px;bottom:174px;background:rgba(56,189,248,.65)}
+#bopen{right:160px;bottom:100px;background:rgba(247,208,70,.78);color:#111}
+#bdance{left:140px;bottom:96px;width:48px;height:48px}
+
+/* AAA Fortnite Lobby / Loading / Pause / Victory Cards */
+.card{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 35%,rgba(14,32,74,.45),rgba(5,9,20,.88));backdrop-filter:blur(6px)}
 .card[hidden]{display:none}
-.in{max-width:580px;width:100%;text-align:center;background:rgba(10,18,36,.92);border:3px solid var(--gold);border-radius:16px;padding:clamp(18px,3.2vw,28px);box-shadow:0 0 0 5px #0a1224,0 0 0 8px var(--blue),0 24px 60px rgba(0,0,0,.75)}
-.in h1{font:900 clamp(30px,7vw,56px)/1 Rubik,sans-serif;letter-spacing:.04em;margin:0;color:var(--gold);text-shadow:4px 4px 0 #1b4ea8,0 0 30px rgba(57,184,255,.45)}
-.in .sub{font:10px "Press Start 2P",monospace;color:#7ee0ff;margin:8px 0 12px;letter-spacing:.12em}
-.in p{margin:8px auto;max-width:48ch;font-size:clamp(13px,1.9vw,15px);opacity:.92}
-.skins{display:flex;justify-content:center;gap:8px;margin:12px 0}
-.skin{font:9px/1.3 "Press Start 2P",monospace;padding:10px 12px;border-radius:10px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;min-width:96px}
-.skin small{display:block;font:700 11px Rubik,sans-serif;opacity:.75;margin-top:3px}
-.skin.on{border-color:var(--gold);background:rgba(247,208,70,.2);color:var(--gold);box-shadow:0 0 16px rgba(247,208,70,.3)}
-.btn{font:clamp(12px,1.8vw,15px) "Press Start 2P",monospace;background:var(--gold);color:#14223d;border:0;border-radius:10px;padding:15px 26px;min-height:48px;cursor:pointer;box-shadow:0 5px 0 #b58c16;margin:8px 4px 4px}
-.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b58c16}
-.btn.alt{background:#233554;color:#fff;box-shadow:0 5px 0 #101a2c}
-.best{font:10px "Press Start 2P",monospace;color:#7ee0ff;margin:8px 0}
-.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;text-align:left;margin:12px 0 2px;padding:11px;border-radius:10px;background:rgba(255,255,255,.05);font-size:12px}
-.keys b{color:var(--gold);display:block;font-size:11px}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0;text-align:left}
-.stat{background:rgba(255,255,255,.06);border-radius:8px;padding:10px 12px}
-.stat small{display:block;font-size:10px;opacity:.7;text-transform:uppercase}
-.stat strong{font:13px "Press Start 2P",monospace;color:var(--gold)}
-.victory{color:var(--gold)!important;text-shadow:4px 4px 0 #1b6de0,0 0 36px rgba(57,184,255,.7)!important}
-.touch{position:fixed;inset:0;z-index:9;pointer-events:none;display:none}
-@media (pointer:coarse){
- .touch{display:block}.keys{display:none}
- #map{width:94px;height:94px}
- .hud-bot{bottom:auto;top:56px;width:auto}
- .vitals{width:190px}.slots{gap:4px}.slot{width:44px;height:44px}.slot .nm{display:none}.slot .ico{font-size:18px}
- .feed{display:none}
-}
-.look{position:fixed;right:0;top:110px;width:58%;bottom:0;pointer-events:auto;touch-action:none}
-.stick{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:rgba(10,16,30,.45);border:3px solid rgba(255,255,255,.28);pointer-events:auto;touch-action:none}
-.knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:var(--gold);box-shadow:0 4px 0 #a5791c}
-.tbtns{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,68px);gap:8px;pointer-events:auto}
-.tbtns button{height:58px;border:0;border-radius:14px;font:8px/1.25 "Press Start 2P",monospace;color:#fff;background:rgba(16,24,42,.86);border:2px solid rgba(255,255,255,.28);box-shadow:0 4px 0 rgba(0,0,0,.6);touch-action:none;cursor:pointer}
-.tbtns button.on{transform:translateY(3px)}
-.tbtns .fire{background:radial-gradient(circle at 35% 30%,#ff7b8a,var(--red) 60%,#7a0a1c);border-color:#ff9aa6}
-.tbtns .bld{background:rgba(28,96,168,.88);border-color:#7ee0ff}
-.tbtns .jmp{background:rgba(247,208,70,.92);color:#14223d;border-color:#fff3b0}
+.in{width:min(620px,95vw);max-height:92vh;overflow:auto;background:linear-gradient(160deg,rgba(14,24,52,.94),rgba(7,12,28,.97));border:2px solid rgba(126,224,255,.45);border-top:4px solid #f7d046;padding:24px 24px 20px;box-shadow:0 28px 80px rgba(0,0,0,.85);text-align:center}
+.in h1{font:italic 700 clamp(32px,6.5vw,56px) 'Chakra Petch',sans-serif;letter-spacing:.06em;color:#fff;text-shadow:0 4px 0 #1d4ed8,0 10px 28px rgba(56,189,248,.45);line-height:1}
+.in h1.victory{color:#f7d046;text-shadow:0 4px 0 #b45309,0 0 38px rgba(247,208,70,.75)}
+.sub{font:700 12px 'Chakra Petch',sans-serif;letter-spacing:.22em;color:#7ee0ff;margin:8px 0 14px;text-transform:uppercase}
+.in p{font-size:14px;color:#cbd5e1;line-height:1.45;margin-bottom:14px}
+.skins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.skin{background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.16);padding:11px 8px;color:#fff;cursor:pointer;font:700 14px 'Chakra Petch',sans-serif;letter-spacing:.06em;transform:skewX(-8deg);transition:.14s}
+.skin>*{transform:skewX(8deg)}
+.skin small{display:block;font-size:11px;color:#93c5fd;margin-top:2px;font-weight:600}
+.skin.on{background:linear-gradient(180deg,rgba(56,189,248,.34),rgba(29,78,216,.48));border-color:#f7d046;box-shadow:0 0 22px rgba(247,208,70,.35)}
+.btn{margin-top:10px;background:linear-gradient(180deg,#ffe047,#e5a00d);color:#0f172a;border:none;padding:13px 40px;font:italic 700 20px 'Chakra Petch',sans-serif;letter-spacing:.1em;cursor:pointer;transform:skewX(-10deg);box-shadow:0 5px 0 #92400e,0 12px 30px rgba(247,208,70,.35);transition:.12s}
+.btn span{display:inline-block;transform:skewX(10deg)}
+.btn:hover{filter:brightness(1.08);transform:skewX(-10deg) translateY(-2px)}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.alt{background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.28);box-shadow:none;font-size:14px;padding:11px 22px;margin-left:10px}
+.loadBar{width:100%;height:8px;background:rgba(255,255,255,.1);margin:10px 0 4px;overflow:hidden;transform:skewX(-12deg)}
+.loadFill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#f7d046);transition:width .18s}
+.loadTxt{font-size:11px;letter-spacing:.12em;color:#7ee0ff;min-height:16px;text-transform:uppercase}
+.best{font:700 13px 'Chakra Petch',sans-serif;letter-spacing:.08em;color:#4ade80;margin:8px 0 4px;min-height:18px}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:14px;text-align:left;font-size:11.5px;color:#cbd5e1}
+@media(max-width:560px){.keys{grid-template-columns:1fr}}
+.keys div{background:rgba(255,255,255,.04);border-left:2px solid #38bdf8;padding:6px 9px}
+.keys b{display:block;color:#f7d046;font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0}
+.stat{background:rgba(255,255,255,.06);border-left:3px solid #f7d046;padding:10px;text-align:left}
+.stat small{display:block;font-size:10px;color:#93c5fd;text-transform:uppercase;letter-spacing:.1em}
+.stat strong{font-size:20px;color:#fff}
 </style>
 </head><body>
-<canvas id="view" aria-label="ELFNITE 3D Battle Royale"></canvas>
-<div class="xh" id="xh"></div>
-<div class="storm-fx" id="stormFx"></div>
-<div class="hurt-fx" id="hurtFx"></div>
-<div class="top-left">
- <a class="pill" href="../">← ARCADE</a>
- <button class="pill" id="pmute" aria-label="Mute">🔊</button>
- <button class="pill" id="ppause" aria-label="Pause">II</button>
- <button class="pill qual" id="pqual">✨ HD</button>
+<canvas id="view"></canvas>
+<a class="back" href="../"><span>◂ ARCADE</span></a>
+<div class="topL">
+ <button class="pill" id="pmute"><span>🔊</span></button>
+ <button class="pill" id="ppause"><span>⏸</span></button>
+ <button class="pill" id="pqual"><span>✨ ULTRA</span></button>
 </div>
-<div class="feed" id="feed"></div>
-<div class="hud-tr">
- <canvas id="map" width="136" height="136" aria-hidden="true"></canvas>
- <div class="counters">
-  <div class="cnt">ALIVE <b id="alive">20</b></div>
-  <div class="cnt">ELIMS <b id="elims">0</b></div>
+
+<div class="compassWrap">
+ <div class="compass"><canvas id="compC" width="360" height="28"></canvas><div class="compassPin"></div></div>
+ <div class="poiTag" id="poiTag">NORTH POLE ISLAND</div>
+</div>
+
+<div class="topR">
+ <div class="mapWrap"><canvas id="map" width="136" height="136"></canvas></div>
+ <div class="statsRow">
+  <div class="chip">ALIVE <b id="alive">20</b></div>
+  <div class="chip">ELIMS <b id="elims">0</b></div>
  </div>
- <div class="storm-pill" id="stormLbl">BLIZZARD IN 0:25</div>
+ <div class="stormChip"><span id="stormLbl">BLIZZARD IN 0:24</span></div>
 </div>
-<div class="bus-hint" id="busHint"><h2>SANTA'S BATTLE SLEIGH</h2><p>Press SPACE (or JUMP) to drop · Pop your Peppermint Umbrella!</p></div>
-<div class="prompt" id="prompt">[E] OPEN GIFT CHEST</div>
-<div class="dmg" id="dmg"></div>
+
+<div class="feed" id="feed"></div>
+<div class="xh" id="xh"><div class="xhDot"></div></div>
+<div class="scopeOv" id="scopeOv"></div>
+<div id="dmgLayer"></div>
 <div class="toast" id="toast"></div>
-<div class="hud-bot">
- <div class="mats"><span id="matsTxt">🧱 MATS: 60</span><span>Q: WALL (10)</span><span>C: RAMP (10)</span><span>B: DANCE</span></div>
- <div class="vitals">
-  <div class="vbar sh"><i id="shBar" style="width:0%"></i><span id="shTxt">SHIELD 0</span></div>
-  <div class="vbar hp"><i id="hpBar" style="width:100%"></i><span id="hpTxt">HP 100</span></div>
+<div class="prompt" id="prompt">PRESS <b>[E]</b> TO OPEN GIFT CHEST</div>
+<div class="busHint" id="busHint">PRESS SPACE TO DROP FROM SANTA'S BATTLE SLEIGH!</div>
+<div class="stormFx" id="stormFx"></div>
+<div class="hurtFx" id="hurtFx"></div>
+
+<div class="botHud">
+ <div class="buildBar">
+  <span id="matsTxt">MATS: <b>60</b></span>
+  <span>·</span>
+  <span><b>[Q]</b> WALL (10)</span>
+  <span><b>[C]</b> RAMP (10)</span>
+  <span class="bMode" id="bpTxt"><b>[F]</b> BLUEPRINT: OFF</span>
+  <span><b>[B]</b> EMOTE</span>
+ </div>
+ <div class="bars">
+  <div class="bar sh"><div class="trail" id="shTrail" style="width:0%"></div><div class="fill" id="shBar" style="width:0%"></div><span><b>SHIELD</b><b id="shTxt">0</b></span></div>
+  <div class="bar hp"><div class="trail" id="hpTrail" style="width:100%"></div><div class="fill" id="hpBar" style="width:100%"></div><span><b>HEALTH</b><b id="hpTxt">100</b></span></div>
  </div>
  <div class="slots" id="slots"></div>
 </div>
-<div class="touch" id="touch">
- <div class="look" id="look"></div>
+
+<div class="touch">
  <div class="stick" id="stick"><div class="knob" id="knob"></div></div>
- <div class="tbtns">
-  <button class="fire" id="bfire">FIRE</button>
-  <button class="jmp" id="bjmp">JUMP</button>
-  <button class="bld" id="bwall">🧱 WALL</button>
-  <button class="bld" id="bramp">📐 RAMP</button>
-  <button id="bopen">🎁 OPEN</button>
-  <button id="bdance">💃 EMOTE</button>
- </div>
+ <div class="look" id="look"></div>
+ <button class="tBtn" id="bfire">FIRE</button>
+ <button class="tBtn" id="bjmp">JUMP</button>
+ <button class="tBtn" id="bwall">WALL</button>
+ <button class="tBtn" id="bramp">RAMP</button>
+ <button class="tBtn" id="bopen">OPEN</button>
+ <button class="tBtn" id="bdance">DANCE</button>
 </div>
+
 <div class="card" id="lobby">
  <div class="in">
   <h1>ELFNITE</h1>
-  <div class="sub">NORTH POLE BATTLE ROYALE</div>
-  <p>Drop from <b>Santa's Battle Sleigh</b> onto the snowy island, crack open glowing <b>Gift Chests</b>, throw up <b>Gingerbread Walls & Candy-Cane Ramps</b>, and outlast 19 unhinged bots inside the shrinking <b>Blizzard Storm</b>.</p>
-  <div class="skins" id="skins">
-   <button class="skin on" data-s="0">LOGAN<small>Baby Elf</small></button>
-   <button class="skin" data-s="1">ELLIE<small>Enforcer</small></button>
-   <button class="skin" data-s="2">VALARIE<small>Stacker</small></button>
+  <div class="sub">CHAPTER 12 · BLENDER 3D EDITION · AURORA BATTLE ROYALE</div>
+  <p>Drop from Santa's Battle Sleigh, glide under your Peppermint Umbrella, crack glowing Gift Chests, snap-build Gingerbread cover &amp; outlast 19 Gingerbread Troopers, Frost Bears, and Tactical Roombas.</p>
+  <div class="skins">
+   <button class="skin on" data-s="0"><span>LOGAN<small>Classic Elf</small></span></button>
+   <button class="skin" data-s="1"><span>ELLIE<small>Floppy Hat</small></span></button>
+   <button class="skin" data-s="2"><span>VALARIE<small>Gold Bow</small></span></button>
   </div>
-  <p class="best" id="best"></p>
-  <button class="btn" id="go">DROP IN</button>
+  <div class="loadBar" id="loadBar"><div class="loadFill" id="loadFill"></div></div>
+  <div class="loadTxt" id="loadTxt">LOADING BLENDER 3D ASSETS...</div>
+  <div class="best" id="best"></div>
+  <button class="btn" id="go" disabled><span>LOADING...</span></button>
   <div class="keys">
-   <div><b>WASD + Mouse</b>Move · Over-shoulder aim</div>
-   <div><b>Left / Right Click</b>Fire · Sniper ADS zoom</div>
+   <div><b>WASD + Mouse</b>Move · Over-Shoulder Aim</div>
+   <div><b>LMB / RMB</b>Fire · Icicle Sniper Scope</div>
    <div><b>Space / Shift</b>Drop · Glider · Jump · Sprint</div>
-   <div><b>1–5 or Scroll</b>Pickaxe · Guns · Cocoa Jug</div>
-   <div><b>Q / C / E</b>Wall · Ramp · Open Chest</div>
+   <div><b>1–5 / Scroll</b>Pickaxe · Guns · Hot Cocoa</div>
+   <div><b>Q / C / F / E</b>Wall · Ramp · Blueprint · Chest</div>
    <div><b>B / Esc / M</b>Emote Dance · Pause · Mute</div>
   </div>
  </div>
 </div>
+
 <div class="card" id="pause" hidden>
- <div class="in">
-  <h1 style="font-size:32px">PAUSED</h1>
-  <p>Click Resume to lock the mouse and get back in the Blizzard Storm.</p>
-  <button class="btn" id="resume">RESUME</button>
-  <button class="btn alt" id="restartP">BACK TO LOBBY</button>
+ <div class="in" style="max-width:440px">
+  <h1 style="font-size:34px">PAUSED</h1>
+  <p style="margin-top:10px">Click Resume to lock the cursor and jump back into the Aurora Blizzard.</p>
+  <button class="btn" id="resume"><span>RESUME</span></button>
+  <button class="btn alt" id="restartP"><span>LOBBY</span></button>
  </div>
 </div>
+
 <div class="card" id="over" hidden>
- <div class="in">
+ <div class="in" style="max-width:500px">
   <h1 id="overT">#1 VICTORY ROYALE!</h1>
   <div class="sub" id="overSub">NICE LIST CHAMPION</div>
   <p id="overP"></p>
   <div class="stats" id="stats"></div>
-  <button class="btn" id="again">READY UP</button>
-  <button class="btn alt" id="toLobby">CHANGE ELF</button>
+  <button class="btn" id="again"><span>READY UP</span></button>
+  <button class="btn alt" id="toLobby"><span>CHANGE ELF</span></button>
  </div>
 </div>
+
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
 const $=id=>document.getElementById(id);
 const mobile=matchMedia('(pointer:coarse)').matches;
 let LOW=mobile;
 try{const q=new URLSearchParams(location.search).get('q')||localStorage.getItem('elfniteQ');if(q==='low')LOW=true;if(q==='high')LOW=false}catch(e){}
-$('pqual').textContent=LOW?'⚡ FAST':'✨ HD';
+$('pqual').innerHTML=`<span>${LOW?'⚡ FAST':'✨ ULTRA'}</span>`;
 $('pqual').onclick=()=>{try{localStorage.setItem('elfniteQ',LOW?'high':'low')}catch(e){}location.reload()};
 
-// ---------- renderer ----------
+// ---------- Crisp Custom Vector SVG Weapon Icons (Zero Emojis!) ----------
+const SVG_ICONS={
+ pick:`<svg viewBox="0 0 64 64" fill="none"><path d="M14 52L46 20" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/><path d="M18 48L42 24" stroke="#dc2626" stroke-width="6" stroke-dasharray="6 6"/><path d="M24 10C37 11 49 21 53 38C47 30 39 24 31 21C27 19 24 15 24 10Z" fill="#7dd3fc" stroke="#fff" stroke-width="2.5"/><circle cx="44" cy="22" r="5" fill="#f7d046"/></svg>`,
+ ar:`<svg viewBox="0 0 64 64" fill="none"><rect x="16" y="25" width="28" height="10" rx="2" fill="#dc2626" stroke="#fff" stroke-width="2"/><rect x="44" y="27" width="14" height="5" rx="1.5" fill="#334155"/><path d="M7 27L16 26V36L7 39Z" fill="#f8fafc"/><path d="M29 35L33 48H27L24 35Z" fill="#f7d046"/><rect x="23" y="19" width="12" height="5" rx="1.5" fill="#38bdf8"/></svg>`,
+ shot:`<svg viewBox="0 0 64 64" fill="none"><rect x="16" y="25" width="38" height="8" rx="2" fill="#f7d046" stroke="#fff" stroke-width="2"/><rect x="30" y="33" width="16" height="6" rx="2" fill="#dc2626"/><path d="M6 34L17 25V34L10 42Z" fill="#92400e" stroke="#fde68a" stroke-width="1.5"/><circle cx="55" cy="29" r="3" fill="#fff"/></svg>`,
+ sniper:`<svg viewBox="0 0 64 64" fill="none"><rect x="16" y="28" width="20" height="7" rx="1.5" fill="#92400e"/><path d="M36 29L60 28V33L36 34Z" fill="#7dd3fc" stroke="#fff" stroke-width="1.5"/><rect x="22" y="20" width="18" height="5" rx="2" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/><path d="M5 33L16 28V36L8 42Z" fill="#78350f"/></svg>`,
+ cocoa:`<svg viewBox="0 0 64 64" fill="none"><rect x="14" y="22" width="30" height="30" rx="6" fill="#0284c7" stroke="#7dd3fc" stroke-width="2.5"/><path d="M44 27H50C53 27 55 29 55 33V38C55 41 53 43 50 43H44" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round"/><path d="M18 30H40V46C40 48 38 49 36 49H22C20 49 18 48 18 46V30Z" fill="#38bdf8"/><path d="M22 15C22 11 25 11 25 15M30 13C30 9 33 9 33 13M38 15C38 11 41 11 41 15" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+};
+
+// ---------- Renderer + Selective UnrealBloom Post-Processing ----------
 let R;
 try{
  R=new THREE.WebGLRenderer({canvas:$('view'),antialias:!LOW,powerPreference:LOW?'default':'high-performance'});
 }catch(e){
- $('go').textContent='3D UNAVAILABLE';$('best').textContent='WebGL is off in your browser. Close and reopen the app to play.';throw e;
+ $('go').innerHTML='<span>3D UNAVAILABLE</span>';$('loadTxt').textContent='WebGL is off in your browser.';throw e;
 }
 R.setPixelRatio(LOW?Math.min(devicePixelRatio||1,1.25):Math.min(devicePixelRatio||1,2));
 R.setSize(innerWidth,innerHeight);
 R.outputColorSpace=THREE.SRGBColorSpace;
 R.toneMapping=THREE.ACESFilmicToneMapping;
-R.toneMappingExposure=1.12;
+R.toneMappingExposure=1.08;
 R.shadowMap.enabled=!LOW;
 R.shadowMap.type=THREE.PCFSoftShadowMap;
 
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x1f4b82);
-scene.fog=new THREE.FogExp2(0x28568f,0.0046);
-if(!LOW){const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.32}
-const cam=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.2,360);
-addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+scene.fog=new THREE.FogExp2(0x28436e,0.0038);
+if(!LOW){const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.34}
+const cam=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.2,420);
 
-// Bright crisp Fortnite-winter lighting!
-scene.add(new THREE.AmbientLight(0xb8d8ff,.65));
-scene.add(new THREE.HemisphereLight(0xaad8ff,0x4a382c,.72));
-const sun=new THREE.DirectionalLight(0xfff4de,1.65);sun.position.set(60,95,45);
+let composer=null,bloomPass=null;
 if(!LOW){
- sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
- sun.shadow.camera.near=10;sun.shadow.camera.far=200;
- const ss=56;sun.shadow.camera.left=-ss;sun.shadow.camera.right=ss;sun.shadow.camera.top=ss;sun.shadow.camera.bottom=-ss;
- sun.shadow.bias=-0.0012;
+ composer=new EffectComposer(R);
+ composer.addPass(new RenderPass(scene,cam));
+ bloomPass=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.42,.55,.92);
+ composer.addPass(bloomPass);
+ composer.addPass(new OutputPass());
+}
+addEventListener('resize',()=>{
+ cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
+ R.setSize(innerWidth,innerHeight);
+ if(composer)composer.setSize(innerWidth,innerHeight);
+});
+
+// Warm golden twilight sun + cool arctic-blue sky bounce (Pixar/Fortnite winter color contrast!)
+scene.add(new THREE.AmbientLight(0x8cb8ef,.45));
+scene.add(new THREE.HemisphereLight(0x9bd2ff,0x3c4b74,.78));
+const sun=new THREE.DirectionalLight(0xffe1b8,2.05);
+sun.position.set(58,64,42);
+if(!LOW){
+ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+ sun.shadow.camera.near=10;sun.shadow.camera.far=220;
+ const ss=68;sun.shadow.camera.left=-ss;sun.shadow.camera.right=ss;sun.shadow.camera.top=ss;sun.shadow.camera.bottom=-ss;
+ sun.shadow.bias=-0.0008;
 }
 scene.add(sun,sun.target);
+// Cool twilight rim backlight for crisp silhouette separation
+const rimL=new THREE.DirectionalLight(0x6ec5ff,.62);rimL.position.set(-55,35,-60);scene.add(rimL);
+// Dynamic warm muzzle-flash point light!
+const muzzleLight=new THREE.PointLight(0xffb84d,0,18,2);scene.add(muzzleLight);
 
-// ---------- audio ----------
+// ---------- Audio ----------
 let ac=null,muted=false;
 try{muted=localStorage.getItem('uesMute')==='1'}catch(e){}
-const updMute=()=>{$('pmute').textContent=muted?'🔇':'🔊';$('pmute').classList.toggle('muted',muted)};updMute();
+const updMute=()=>{$('pmute').innerHTML=`<span>${muted?'🔇':'🔊'}</span>`;$('pmute').classList.toggle('muted',muted)};updMute();
 $('pmute').onclick=()=>{muted=!muted;try{localStorage.setItem('uesMute',muted?'1':'0')}catch(e){}updMute()};
 function sfx(f,d,type='square',v=.055,slide=0){
  if(muted)return;
@@ -253,74 +342,119 @@ function sfx(f,d,type='square',v=.055,slide=0){
  }catch(e){}
 }
 
-// ---------- crisp procedural textures ----------
+// ---------- 1. CUSTOM GLSL SHADER: Twilight Sunset + Animated Northern Lights Sky Dome! ----------
+const skyUniforms={uTime:{value:0}};
+const skyMat=new THREE.ShaderMaterial({
+ side:THREE.BackSide,depthWrite:false,fog:false,uniforms:skyUniforms,
+ vertexShader:`varying vec3 vDir;void main(){vDir=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+ fragmentShader:`
+  uniform float uTime;
+  varying vec3 vDir;
+  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+  void main(){
+   vec3 d=normalize(vDir);
+   float h=clamp(d.y,0.0,1.0);
+   // Rich Fortnite Winter twilight gradient: warm coral-gold horizon -> arctic cobalt -> deep indigo zenith
+   vec3 horiz=vec3(0.95,0.58,0.44);
+   vec3 mid=vec3(0.16,0.34,0.62);
+   vec3 top=vec3(0.05,0.09,0.24);
+   vec3 col=mix(horiz,mid,smoothstep(0.0,0.26,h));
+   col=mix(col,top,smoothstep(0.22,0.82,h));
+   // Golden twilight sun disc & halo
+   vec3 sunDir=normalize(vec3(0.62,0.26,0.45));
+   float sDot=max(dot(d,sunDir),0.0);
+   col+=vec3(1.0,0.76,0.45)*pow(sDot,9.0)*0.55;
+   col+=vec3(1.4,1.2,0.9)*smoothstep(0.9965,0.9992,sDot);
+   // Shimmering Animated Northern Lights (Aurora Borealis!)
+   if(h>0.12){
+    vec2 auUv=vec2(atan(d.z,d.x)*1.8,h*3.6);
+    float w1=sin(auUv.x*2.4+uTime*0.35+noise(auUv*2.0+uTime*0.1)*3.0);
+    float ribbon=smoothstep(0.45,0.95,w1)*smoothstep(0.12,0.32,h)*smoothstep(0.85,0.38,h);
+    vec3 auCol=mix(vec3(0.12,0.95,0.68),vec3(0.58,0.28,1.0),smoothstep(0.22,0.62,h));
+    col+=auCol*ribbon*0.42;
+   }
+   // Twinkling crisp winter stars in upper sky
+   if(h>0.18){
+    vec2 st=floor(vec2(atan(d.z,d.x)*140.0,asin(h)*140.0));
+    float r=hash(st);
+    if(r>0.993){float tw=0.55+0.45*sin(uTime*3.0+r*60.0);col+=vec3(0.95,0.98,1.2)*tw*smoothstep(0.18,0.48,h);}
+   }
+   // Soft glowing twilight clouds
+   if(h>0.03){
+    vec2 cuv=d.xz/(h+0.22)*1.6+vec2(uTime*0.015,0.0);
+    float cl=noise(cuv)*0.6+noise(cuv*2.3)*0.4;
+    float cm=smoothstep(0.54,0.82,cl)*smoothstep(0.03,0.16,h)*smoothstep(0.65,0.2,h);
+    col=mix(col,mix(vec3(0.98,0.78,0.68),vec3(0.52,0.64,0.84),h*1.6),cm*0.42);
+   }
+   gl_FragColor=vec4(col,1.0);
+  }
+ `
+});
+const skyDome=new THREE.Mesh(new THREE.SphereGeometry(320,32,20),skyMat);
+scene.add(skyDome);
+
+// ---------- 2. PBR Snow Textures + Normal Map + Sparkling Snow Glint! ----------
 const ANISO=LOW?2:Math.min(8,R.capabilities?.getMaxAnisotropy?.()||8);
-function mkTex(w,h,fn,rep=[1,1]){
+const prnd=(i,j)=>((Math.sin(i*12.9898+j*78.233)*43758.5453)%1+1)%1;
+function mkTex(w,h,fn,rep=[1,1],isColor=true){
  const sc=LOW&&w>=512?.5:1,c=document.createElement('canvas');
  c.width=Math.round(w*sc);c.height=Math.round(h*sc);
  const g=c.getContext('2d');if(sc!==1)g.scale(sc,sc);fn(g,w,h);
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);
- t.anisotropy=ANISO;t.colorSpace=THREE.SRGBColorSpace;return t;
+ t.anisotropy=ANISO;if(isColor)t.colorSpace=THREE.SRGBColorSpace;return t;
 }
-const prnd=(i,j)=>((Math.sin(i*12.9898+j*78.233)*43758.5453)%1+1)%1;
 
-const snowGroundTex=mkTex(512,512,(g,w,h)=>{
- g.fillStyle='#e4effa';g.fillRect(0,0,w,h);
- for(let i=0;i<3600;i++){
-  const x=prnd(i,1)*w,y=prnd(i,2)*h,v=218+Math.floor(prnd(i,3)*34);
-  g.fillStyle=`rgb(${v-6},${v},${Math.min(255,v+10)})`;g.fillRect(x,y,3,3);
+const snowTex=mkTex(512,512,(g,w,h)=>{
+ g.fillStyle='#e8f1fb';g.fillRect(0,0,w,h);
+ // Subtle wind-swept snowdrift ripples
+ for(let y=0;y<h;y+=8){
+  const v=226+Math.floor(Math.sin(y*.05)*12);
+  g.fillStyle=`rgba(${v-10},${v},${Math.min(255,v+14)},.32)`;g.fillRect(0,y,w,6);
  }
-},[18,18]);
+ for(let i=0;i<4200;i++){
+  const x=prnd(i,1)*w,y=prnd(i,2)*h,v=214+Math.floor(prnd(i,3)*40);
+  g.fillStyle=`rgb(${v-8},${v},${Math.min(255,v+12)})`;g.fillRect(x,y,3,2);
+ }
+},[20,20],true);
+
+// Procedural Normal Map for bumpy sculpted snowdrifts!
+const snowNormTex=mkTex(256,256,(g,w,h)=>{
+ const img=g.createImageData(w,h),d=img.data;
+ for(let y=0;y<h;y++){
+  for(let x=0;x<w;x++){
+   const nx=Math.sin(x*.098+Math.cos(y*.07)*1.4)*.32+(prnd(x,y)-.5)*.16;
+   const ny=Math.cos(y*.12+Math.sin(x*.06)*1.2)*.32+(prnd(y,x)-.5)*.16;
+   const idx=(y*w+x)*4;
+   d[idx]=Math.round((nx*.5+.5)*255);d[idx+1]=Math.round((ny*.5+.5)*255);d[idx+2]=242;d[idx+3]=255;
+  }
+ }
+ g.putImageData(img,0,0);
+},[20,20],false);
 
 const gingerWallTex=mkTex(256,256,(g,w,h)=>{
- g.fillStyle='#a85c2c';g.fillRect(0,0,w,h);
- for(let r=0;r<8;r++){const off=(r%2)*32;for(let c=-1;c<6;c++){g.fillStyle=prnd(c+r*5,r)>.5?'#b86734':'#9a5024';g.fillRect(c*64+off+3,r*32+3,58,26)}}
- // Frosting mortar trim
- g.fillStyle='#fff4e6';g.fillRect(0,0,w,10);g.fillRect(0,h-10,w,10);
+ g.fillStyle='#8c461e';g.fillRect(0,0,w,h);
+ for(let r=0;r<6;r++){
+  const off=(r%2)*32;
+  for(let c=-1;c<6;c++){
+   g.fillStyle=prnd(c+r*5,r)>.5?'#b4602c':'#9c5024';
+   g.fillRect(c*64+off+3,r*42+3,58,36);
+   g.fillStyle='rgba(255,230,190,.16)';g.fillRect(c*64+off+5,r*42+5,54,4);
+  }
+ }
+ // Thick piped frosting mortar & gumdrop studs!
+ g.fillStyle='#fff7ed';g.fillRect(0,0,w,12);g.fillRect(0,h-12,w,12);
+ for(let x=16;x<w;x+=48){g.fillStyle=x%96?'#dc2626':'#16a34a';g.beginPath();g.arc(x,22,7,0,7);g.fill()}
 });
 
 const rampCandyTex=mkTex(256,256,(g,w,h)=>{
- g.fillStyle='#fff4e6';g.fillRect(0,0,w,h);
+ g.fillStyle='#fff6ec';g.fillRect(0,0,w,h);
  g.fillStyle='#d41e26';
- for(let i=-w;i<w*2;i+=48){g.beginPath();g.moveTo(i,0);g.lineTo(i+24,0);g.lineTo(i-80,h);g.lineTo(i-104,h);g.fill()}
- g.fillStyle='#f2c14e';g.fillRect(0,0,14,h);g.fillRect(w-14,0,14,h);
+ for(let i=-w;i<w*2;i+=44){g.beginPath();g.moveTo(i,0);g.lineTo(i+22,0);g.lineTo(i-86,h);g.lineTo(i-108,h);g.fill()}
+ g.fillStyle='#f7d046';g.fillRect(0,0,16,h);g.fillRect(w-16,0,16,h);
 });
 
-const cabinTex=mkTex(512,512,(g,w,h)=>{
- g.fillStyle='#784422';g.fillRect(0,0,w,h);
- for(let y=0;y<h;y+=32){g.fillStyle=y%64?'#864e28':'#6d3c1e';g.fillRect(0,y,w,30);g.fillStyle='#3a1e0e';g.fillRect(0,y+30,w,2)}
- g.fillStyle='#fff4e6';g.fillRect(0,0,w,14);
- [84,316].forEach(wx=>{
-  g.fillStyle='#1a1210';g.fillRect(wx-6,140,124,132);
-  const wg=g.createLinearGradient(0,146,0,266);wg.addColorStop(0,'#fff8cc');wg.addColorStop(1,'#f2a83c');
-  g.fillStyle=wg;g.fillRect(wx,146,112,120);
-  g.fillStyle='#2a160c';g.fillRect(wx+53,146,6,120);g.fillRect(wx,203,112,6);
-  g.fillStyle='#eef6ff';g.fillRect(wx-8,272,128,12);
- });
- // Festive red door in center
- g.fillStyle='#1a100c';g.fillRect(216,320,80,192);g.fillStyle='#c8102e';g.fillRect(222,326,68,186);
- g.fillStyle='#f2c14e';g.beginPath();g.arc(276,422,6,0,7);g.fill();
-});
-
-const chestTex=mkTex(128,128,(g,w,h)=>{
- g.fillStyle='#e8a818';g.fillRect(0,0,w,h);
- g.fillStyle='#f7d046';g.fillRect(6,6,w-12,h-12);
- g.fillStyle='#c8102e';g.fillRect(52,0,24,h);g.fillRect(0,52,w,24);
- g.fillStyle='#fff8cc';g.fillRect(56,56,16,16);
-});
-
-const umbrellaTex=mkTex(256,256,(g,w,h)=>{
- for(let i=0;i<12;i++){
-  g.fillStyle=i%2?'#fff6ee':'#d41e26';
-  g.beginPath();g.moveTo(w/2,h/2);g.arc(w/2,h/2,w/2,i*Math.PI/6,(i+1)*Math.PI/6);g.closePath();g.fill();
- }
- g.fillStyle='#f7d046';g.beginPath();g.arc(w/2,h/2,20,0,7);g.fill();
-});
-
-const MAT=(o)=>LOW?new THREE.MeshLambertMaterial(o):new THREE.MeshStandardMaterial({roughness:.75,metalness:.06,...o});
-const GLOSS=(c,m=.25,r=.22)=>LOW?new THREE.MeshLambertMaterial({color:c}):new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
-
-// ---------- Island Terrain & POIs (220x220m snowy island!) ----------
+// ---------- Island Terrain, POIs & Frozen Reflection Pond ----------
 const ISLAND_R=104;
 const POIS=[
  {name:'POLAR PLAZA',x:0,z:0,r:20},
@@ -332,124 +466,238 @@ const POIS=[
 function heightAt(x,z){
  const d=Math.hypot(x,z);
  if(d>ISLAND_R+14)return -3.2;
- // Flatten near POIs so buildings & fights sit cleanly
+ // Frozen Ice Lake depression near (+24, -22)
+ const dl=Math.hypot(x-26,z+24);
+ if(dl<16)return -0.75+Math.max(0,(dl-11)/5)*0.95;
  let flat=1;
  for(const p of POIS){const dp=Math.hypot(x-p.x,z-p.z);if(dp<p.r+10)flat=Math.min(flat,Math.max(0,(dp-p.r)/10))}
- let h=(Math.sin(x*.042)*2.6+Math.cos(z*.038)*2.4+Math.sin((x+z)*.026)*3.0)*flat;
- // Smooth beach slope into arctic ocean at edge
+ let h=(Math.sin(x*.042)*2.7+Math.cos(z*.038)*2.5+Math.sin((x+z)*.026)*3.1)*flat;
  if(d>ISLAND_R-16){const k=(d-(ISLAND_R-16))/26;h=h*(1-k)-3.2*k}
  return h;
 }
 
-// Build snowy terrain mesh
-const tGeo=new THREE.PlaneGeometry(250,250,76,76);tGeo.rotateX(-Math.PI/2);
+const tGeo=new THREE.PlaneGeometry(250,250,96,96);tGeo.rotateX(-Math.PI/2);
 const tp=tGeo.attributes.position,tc=new Float32Array(tp.count*3);
 for(let i=0;i<tp.count;i++){
  const px=tp.getX(i),pz=tp.getZ(i),py=heightAt(px,pz);
  tp.setY(i,py);
- // Snow white on hills, soft icy tint near shore, cozy green-tint in Polar Plaza
  const dPlaza=Math.hypot(px,pz);
- if(dPlaza<14){tc[i*3]=.72;tc[i*3+1]=.86;tc[i*3+2]=.76}
- else if(py<-.4){tc[i*3]=.62;tc[i*3+1]=.78;tc[i*3+2]=.92}
- else{const l=.92+Math.min(.08,py*.015);tc[i*3]=l;tc[i*3+1]=l+.02;tc[i*3+2]=Math.min(1,l+.05)}
+ if(dPlaza<14){tc[i*3]=.72;tc[i*3+1]=.78;tc[i*3+2]=.86} // Cobble plaza snow tint
+ else if(py<-.4){tc[i*3]=.55;tc[i*3+1]=.76;tc[i*3+2]=.96} // Icy shoreline
+ else{const l=.90+Math.min(.10,py*.018);tc[i*3]=l;tc[i*3+1]=Math.min(1,l+.03);tc[i*3+2]=Math.min(1,l+.08)}
 }
 tGeo.setAttribute('color',new THREE.BufferAttribute(tc,3));
 tGeo.computeVertexNormals();
-const terrain=new THREE.Mesh(tGeo,MAT({map:snowGroundTex,vertexColors:true,roughness:.9}));
-terrain.receiveShadow=!LOW;scene.add(terrain);
-
-// Arctic Ocean plane
-const ocean=new THREE.Mesh(new THREE.PlaneGeometry(600,600),GLOSS(0x165e8a,.2,.22));
-ocean.rotation.x=-Math.PI/2;ocean.position.y=-1.35;scene.add(ocean);
-
-// Distant snowy mountain peaks ring
-const mtnMat=MAT({color:0xd2e4f8,roughness:.92});
-for(let i=0;i<14;i++){
- const a=i*Math.PI*2/14,r=148+(i%3)*12,h=28+(i%4)*10;
- const m=new THREE.Mesh(new THREE.ConeGeometry(28,h,6),mtnMat);
- m.position.set(Math.cos(a)*r,h/2-4,Math.sin(a)*r);scene.add(m);
-}
-
-// Static world geometry: Cabins, Trees, Rocks (harvestable for mats!)
-const CABINS=[],TREES=[],CHESTS=[];
-const cabinMat=MAT({map:cabinTex,roughness:.85}),roofRedMat=MAT({color:0xc8102e,roughness:.75}),roofSnowMat=MAT({color:0xf2f8ff,roughness:.9});
-const pineMat=MAT({color:0x166032,roughness:.85}),trunkMat=MAT({color:0x4f2c16,roughness:.9});
-
-function addCabin(cx,cz,w,d,h,rot=0){
- const y=heightAt(cx,cz);
- const g=new THREE.Group();
- const box=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),cabinMat);box.position.y=h/2;box.castShadow=box.receiveShadow=!LOW;g.add(box);
- const rf=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*.76,3.2,4),roofRedMat);rf.rotation.y=Math.PI/4;rf.position.y=h+1.55;rf.castShadow=!LOW;g.add(rf);
- const cap=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*.5,1.3,4),roofSnowMat);cap.rotation.y=Math.PI/4;cap.position.y=h+2.6;g.add(cap);
- g.position.set(cx,y-.3,cz);g.rotation.y=rot;scene.add(g);
- CABINS.push({x:cx,z:cz,w,d,h:h+y,r:Math.max(w,d)*.52});
-}
-function addTree(tx,tz,sc=1){
- const y=heightAt(tx,tz);if(y<-.2)return;
- const g=new THREE.Group();
- const tr=new THREE.Mesh(new THREE.CylinderGeometry(.32*sc,.46*sc,2.0*sc,8),trunkMat);tr.position.y=1*sc;g.add(tr);
- for(let k=0;k<3;k++){
-  const cn=new THREE.Mesh(new THREE.ConeGeometry((2.1-k*.5)*sc,2.5*sc,10),pineMat);
-  cn.position.y=(2.4+k*1.5)*sc;cn.castShadow=!LOW;g.add(cn);
- }
- g.position.set(tx,y-.15,tz);scene.add(g);
- TREES.push({x:tx,y,z:tz,r:1.2*sc,hp:45,alive:true,mesh:g});
-}
-
-// Giant Polar Plaza Christmas Tree!
-{
- const tg=new THREE.Group(),ty=heightAt(0,0);
- const tr=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.2,2.8,12),trunkMat);tr.position.y=1.4;tg.add(tr);
- for(let i=0;i<5;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(4.4-i*.75,3.2,14),pineMat);c.position.y=3.2+i*1.9;c.castShadow=!LOW;tg.add(c)}
- const star=new THREE.Mesh(new THREE.OctahedronGeometry(.85),new THREE.MeshBasicMaterial({color:0xffe46b}));star.position.y=13.5;tg.add(star);
- const cols=[0xff3b52,0xf7d046,0x39b8ff,0x5ef289];
- for(let i=0;i<24;i++){const lv=i/24,a=i*2.4,rad=(4.1-lv*3.4)*.9;const o=new THREE.Mesh(new THREE.SphereGeometry(.25,8,6),new THREE.MeshBasicMaterial({color:cols[i%4]}));o.position.set(Math.cos(a)*rad,2.6+lv*9.5,Math.sin(a)*rad);tg.add(o)}
- tg.position.set(0,ty,0);scene.add(tg);
- CABINS.push({x:0,z:0,w:2.6,d:2.6,h:ty+13,r:1.8});
-}
-
-// Populate POIs with Cabins
-addCabin(-11,8,7,6,4.5,0);addCabin(11,-9,7,6,4.5,0);
-addCabin(-56,-12,8,7,5,0);addCabin(-46,-24,7,6,4.5,0);addCabin(-52,-6,6,6,4.2,0);
-addCabin(50,12,7,7,5.5,0);addCabin(58,24,6,6,6.5,0);
-addCabin(-14,-58,12,9,6.5,0);addCabin(-2,-52,7,6,5,0);
-addCabin(10,56,7,6,4.5,0);addCabin(22,52,7,6,4.5,0);
-// Forest trees around island
-for(let i=0;i<70;i++){
- const a=prnd(i,11)*Math.PI*2,r=18+prnd(i,17)*(ISLAND_R-26);
- const tx=Math.cos(a)*r,tz=Math.sin(a)*r;
- if(CABINS.some(c=>Math.hypot(c.x-tx,c.z-tz)<c.r+4))continue;
- addTree(tx,tz,.85+prnd(i,23)*.55);
-}
-
-// ---------- Shrinking Blizzard Storm Cylinder! ----------
-const stormMat=new THREE.MeshBasicMaterial({color:0x9333ea,transparent:true,opacity:.26,side:THREE.DoubleSide,depthWrite:false});
-const stormWall=new THREE.Mesh(new THREE.CylinderGeometry(1,1,120,48,1,true),stormMat);
-stormWall.position.y=50;scene.add(stormWall);
-
-// ---------- Santa's Battle Sleigh (Fortnite Battle Bus!) ----------
-const busGroup=new THREE.Group();
-const bSled=new THREE.Mesh(new THREE.BoxGeometry(3.2,1.6,6.8),GLOSS(0xc8102e,.25,.28));
-const bTrim=new THREE.Mesh(new THREE.BoxGeometry(3.4,.3,7.2),GLOSS(0xf7d046,.7,.2));bTrim.position.y=.85;
-const bBal=new THREE.Mesh(new THREE.SphereGeometry(3.6,18,14),MAT({map:rampCandyTex}));bBal.scale.set(1,1.15,1.25);bBal.position.y=6.2;
-const bRopeM=new THREE.LineBasicMaterial({color:0xf7d046});
-[[-1.4,-2.2],[1.4,-2.2],[-1.4,2.2],[1.4,2.2]].forEach(([rx,rz])=>{
- busGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(rx,.8,rz),new THREE.Vector3(rx*.7,3.5,rz*.6)]),bRopeM));
+const snowMat=new THREE.MeshStandardMaterial({
+ map:snowTex,normalMap:snowNormTex,normalScale:new THREE.Vector2(.65,.65),
+ vertexColors:true,roughness:.72,metalness:.06
 });
-busGroup.add(bSled,bTrim,bBal);scene.add(busGroup);
+// Subtle Pixar/Fortnite view-dependent snow crystal sparkle glints!
+if(!LOW){
+ snowMat.onBeforeCompile=sh=>{
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSnowWPos;');
+  sh.vertexShader=sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvSnowWPos=(modelMatrix*vec4(transformed,1.0)).xyz;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vSnowWPos;\nfloat spHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>',`
+   vec2 cell=floor(vSnowWPos.xz*4.2);
+   float h=spHash(cell);
+   vec3 vd=normalize(cameraPosition-vSnowWPos);
+   float gl=step(0.975,h)*pow(max(dot(vd,normalize(vec3(sin(h*60.0),0.65,cos(h*40.0)))),0.0),14.0);
+   gl_FragColor.rgb+=vec3(0.9,0.96,1.2)*gl*0.65;
+   #include <dithering_fragment>
+  `);
+ };
+}
+const terrain=new THREE.Mesh(tGeo,snowMat);terrain.receiveShadow=!LOW;scene.add(terrain);
 
-// Falling snow
-const SN=LOW?240:580,snPos=new Float32Array(SN*3);
-for(let i=0;i<SN;i++){snPos[i*3]=(Math.random()-.5)*72;snPos[i*3+1]=Math.random()*36;snPos[i*3+2]=(Math.random()-.5)*72}
+// Reflective Frozen Ice Pond (+26, -24) & Arctic Ocean
+const pond=new THREE.Mesh(new THREE.CircleGeometry(14.5,32),new THREE.MeshStandardMaterial({color:0x7cc8f5,roughness:.08,metalness:.35}));
+pond.rotation.x=-Math.PI/2;pond.position.set(26,-.28,-24);pond.receiveShadow=!LOW;scene.add(pond);
+const ocean=new THREE.Mesh(new THREE.PlaneGeometry(680,680),new THREE.MeshStandardMaterial({color:0x0f3b66,roughness:.18,metalness:.32}));
+ocean.rotation.x=-Math.PI/2;ocean.position.y=-1.38;scene.add(ocean);
+
+// Distant Twilight Alpine Mountain Peaks Ring (two-tone snowy caps!)
+const mtnMat=new THREE.MeshStandardMaterial({color:0x7ea2d0,roughness:.88});
+const mtnCapMat=new THREE.MeshStandardMaterial({color:0xedf4ff,roughness:.76});
+for(let i=0;i<16;i++){
+ const a=i*Math.PI*2/16,r=152+(i%3)*14,h=34+(i%4)*12;
+ const g=new THREE.Group();
+ const b=new THREE.Mesh(new THREE.ConeGeometry(30,h,7),mtnMat);b.position.y=h/2-4;
+ const c=new THREE.Mesh(new THREE.ConeGeometry(13,h*.44,7),mtnCapMat);c.position.y=h*.78-4;
+ g.add(b,c);g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);scene.add(g);
+}
+
+// ---------- 3. CUSTOM GLSL SHADER: Swirling Electric-Purple Blizzard Storm Wall! ----------
+const stormUniforms={uTime:{value:0}};
+const stormMat=new THREE.ShaderMaterial({
+ transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:stormUniforms,
+ vertexShader:`varying vec2 vUv;varying float vY;void main(){vUv=uv;vY=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+ fragmentShader:`
+  uniform float uTime;varying vec2 vUv;varying float vY;
+  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+  void main(){
+   vec2 uv=vec2(vUv.x*22.0+uTime*0.55,vUv.y*5.0-uTime*0.25);
+   float n=noise(uv)*0.6+noise(uv*2.4+vec2(uTime*0.9,0.0))*0.4;
+   float streak=smoothstep(0.55,0.92,noise(vec2(vUv.x*48.0+uTime*2.4,vUv.y*12.0+vUv.x*10.0)));
+   float groundEdge=smoothstep(0.0,0.08,vUv.y)*smoothstep(1.0,0.65,vUv.y);
+   vec3 col=mix(vec3(0.45,0.12,0.88),vec3(0.95,0.45,1.35),n*0.7+streak*0.6);
+   // Bright glowing energy rim near ground
+   float rim=smoothstep(0.14,0.0,vUv.y);
+   col+=vec3(1.1,0.55,1.6)*rim*0.8;
+   float alpha=(0.24+n*0.22+streak*0.25+rim*0.4)*groundEdge;
+   gl_FragColor=vec4(col,alpha);
+  }
+ `
+});
+const stormWall=new THREE.Mesh(new THREE.CylinderGeometry(1,1,115,64,1,true),stormMat);
+stormWall.position.y=52;scene.add(stormWall);
+
+// ---------- 4. BLENDER 5.3 .GLB ASSET LOADER! ----------
+const ASSETS={};
+const loader=new GLTFLoader();
+const ASSET_LIST=[
+ ['logan','assets/elf_logan.glb'],
+ ['ellie','assets/elf_ellie.glb'],
+ ['valarie','assets/elf_valarie.glb'],
+ ['glider','assets/glider.glb'],
+ ['ginger','assets/bot_gingerbread.glb'],
+ ['bear','assets/bot_bear.glb'],
+ ['roomba','assets/bot_roomba.glb'],
+ ['cabin','assets/cabin.glb'],
+ ['pine','assets/pine_tree.glb'],
+ ['plazaTree','assets/plaza_tree.glb'],
+ ['chest','assets/chest.glb'],
+ ['bus','assets/battle_sleigh.glb'],
+ ['weapons','assets/weapons.glb'],
+ ['props','assets/props.glb'],
+];
+
+function enableShadows(obj){
+ obj.traverse(c=>{if(c.isMesh){c.castShadow=!LOW;c.receiveShadow=!LOW}});
+ return obj;
+}
+
+// Extract named weapon & prop prototypes once loaded
+const WEP_PROTOS={},PROP_PROTOS={};
+const CABINS=[],TREES=[],CHIMNEYS=[];
+let busGroup=new THREE.Group();scene.add(busGroup);
+
+async function loadAllAssets(){
+ let done=0;
+ await Promise.all(ASSET_LIST.map(([key,url])=>new Promise(res=>{
+  loader.load(url,gltf=>{
+   ASSETS[key]=gltf.scene;
+   done++;
+   $('loadFill').style.width=`${Math.round(done/ASSET_LIST.length*100)}%`;
+   $('loadTxt').textContent=`LOADED ${key.toUpperCase()} (${done}/${ASSET_LIST.length})`;
+   res();
+  },undefined,()=>{
+   done++;$('loadFill').style.width=`${Math.round(done/ASSET_LIST.length*100)}%`;res();
+  });
+ })));
+
+ // Extract handheld weapons from weapons.glb
+ if(ASSETS.weapons){
+  ['pick','ar','shot','sniper'].forEach(k=>{
+   const found=ASSETS.weapons.getObjectByName('Wep_'+k);
+   if(found)WEP_PROTOS[k]=found;
+  });
+ }
+ // Extract boulder & streetlamp from props.glb
+ if(ASSETS.props){
+  PROP_PROTOS.rock=ASSETS.props.getObjectByName('Prop_rock');
+  PROP_PROTOS.lamp=ASSETS.props.getObjectByName('Prop_lamp');
+ }
+
+ buildWorldFromAssets();
+ $('loadBar').style.display='none';
+ $('loadTxt').textContent='BLENDER 3D ASSETS READY — PICK YOUR ELF!';
+ $('go').disabled=false;
+ $('go').innerHTML='<span>DROP IN</span>';
+}
+
+function buildWorldFromAssets(){
+ // 1) Hero Polar Plaza Giant Christmas Tree
+ if(ASSETS.plazaTree){
+  const pt=enableShadows(ASSETS.plazaTree.clone(true));
+  pt.position.set(0,heightAt(0,0),0);scene.add(pt);
+  CABINS.push({x:0,z:0,w:3.2,d:3.2,h:heightAt(0,0)+15,r:2.4});
+ }
+ // 2) 11 Sculpted Alpine Log Cabins across all 5 POIs!
+ const cabinSpecs=[
+  [-11,9,.4],[12,-10,-2.6],
+  [-56,-12,.2],[-45,-25,1.2],[-53,-5,-.8],
+  [50,12,-1.1],[59,24,-2.4],
+  [-15,-58,.15],[-2,-52,-1.3],
+  [10,56,2.8],[23,52,-2.2]
+ ];
+ cabinSpecs.forEach(([cx,cz,rot])=>{
+  const y=heightAt(cx,cz);
+  if(ASSETS.cabin){
+   const cb=enableShadows(ASSETS.cabin.clone(true));
+   cb.position.set(cx,y-.25,cz);cb.rotation.y=rot;scene.add(cb);
+   // Track chimney world position for curling chimney smoke particles!
+   const chX=cx+Math.cos(rot)*2.0-Math.sin(rot)*1.2;
+   const chZ=cz-Math.sin(rot)*2.0-Math.cos(rot)*1.2;
+   CHIMNEYS.push({x:chX,y:y+7.8,z:chZ});
+  }
+  CABINS.push({x:cx,z:cz,w:7.4,d:6.4,h:y+7.5,r:4.2});
+ });
+
+ // 3) 68 Harvestable Sculpted Snow-Draped Pine Trees
+ for(let i=0;i<68;i++){
+  const a=prnd(i,11)*Math.PI*2,r=17+prnd(i,17)*(ISLAND_R-25);
+  const tx=Math.cos(a)*r,tz=Math.sin(a)*r,y=heightAt(tx,tz);
+  if(y<-.15||CABINS.some(c=>Math.hypot(c.x-tx,c.z-tz)<c.r+4.5))continue;
+  const sc=.85+prnd(i,23)*.55;
+  const mesh=ASSETS.pine?enableShadows(ASSETS.pine.clone(true)):new THREE.Mesh(new THREE.ConeGeometry(2,6,8),new THREE.MeshStandardMaterial({color:0x166032}));
+  mesh.position.set(tx,y-.2,tz);mesh.rotation.y=prnd(i,31)*6.28;mesh.scale.setScalar(sc);
+  scene.add(mesh);
+  TREES.push({x:tx,y,z:tz,r:1.3*sc,hp:45,alive:true,sc,mesh});
+ }
+
+ // 4) High-Density World Dressing: Snow-Capped Boulders + Glowing Victorian Streetlamps!
+ if(PROP_PROTOS.rock){
+  for(let i=0;i<44;i++){
+   const a=prnd(i,41)*6.28,r=15+prnd(i,43)*(ISLAND_R-22);
+   const rx=Math.cos(a)*r,rz=Math.sin(a)*r,y=heightAt(rx,rz);
+   if(y<-.2||CABINS.some(c=>Math.hypot(c.x-rx,c.z-rz)<c.r+3))continue;
+   const rk=enableShadows(PROP_PROTOS.rock.clone(true));
+   rk.position.set(rx,y-.15,rz);rk.rotation.y=prnd(i,47)*6.28;rk.scale.setScalar(.7+prnd(i,53)*1.1);
+   scene.add(rk);
+  }
+ }
+ if(PROP_PROTOS.lamp){
+  const lampPts=[
+   [-8,0],[8,0],[0,-8],[0,8],[-14,14],[14,-14],
+   [-49,-15],[-58,-18],[46,18],[56,14],[-9,-54],[14,52],[26,-10]
+  ];
+  lampPts.forEach(([lx,lz])=>{
+   const lp=enableShadows(PROP_PROTOS.lamp.clone(true));
+   lp.position.set(lx,heightAt(lx,lz)-.1,lz);scene.add(lp);
+  });
+ }
+
+ // 5) Hero Santa's Battle Sleigh
+ if(ASSETS.bus){
+  const bm=enableShadows(ASSETS.bus.clone(true));
+  busGroup.add(bm);
+ }
+}
+
+// Falling Winter Snow + Rising Cabin Chimney Smoke
+const SN=LOW?260:640,snPos=new Float32Array(SN*3);
+for(let i=0;i<SN;i++){snPos[i*3]=(Math.random()-.5)*76;snPos[i*3+1]=Math.random()*38;snPos[i*3+2]=(Math.random()-.5)*76}
 const snGeo=new THREE.BufferGeometry();snGeo.setAttribute('position',new THREE.BufferAttribute(snPos,3));
-const snowPts=new THREE.Points(snGeo,new THREE.PointsMaterial({color:0xffffff,size:2.1,sizeAttenuation:false}));
+const snowPts=new THREE.Points(snGeo,new THREE.PointsMaterial({color:0xffffff,size:2.2,sizeAttenuation:false,transparent:true,opacity:.85}));
 scene.add(snowPts);
 
-// ---------- 3D Characters (Our Elf-on-the-Shelf look + Gingerbread/Bear/Roomba bots!) ----------
+// ---------- Character Instantiator (Clones Blender GLB with Articulated Limbs & Handheld Weapons!) ----------
 const SKINS=[
- {name:'LOGAN',hair:0x381e14,scale:.88,floppy:false,bow:false},
- {name:'ELLIE',hair:0x381e14,scale:1.0,floppy:true,bow:false},
- {name:'VALARIE',hair:0x5e3418,scale:.95,floppy:false,bow:true},
+ {name:'LOGAN',key:'logan'},
+ {name:'ELLIE',key:'ellie'},
+ {name:'VALARIE',key:'valarie'},
 ];
 let pickedSkin=0;
 document.querySelectorAll('.skin').forEach(b=>b.onclick=()=>{
@@ -457,97 +705,79 @@ document.querySelectorAll('.skin').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('.skin').forEach(x=>x.classList.toggle('on',+x.dataset.s===pickedSkin));
 });
 
-function buildElfMesh(cfg,isPlayer=false){
+function spawnCharacter(assetKey,isPlayer=false){
  const g=new THREE.Group();
- const redM=GLOSS(0xd41e26,.1,.45),whtM=MAT({color:0xfaf7f2}),skinM=MAT({color:0xf5c6b0});
- const hairM=MAT({color:cfg.hair}),eyeM=GLOSS(0x227ec2,.2,.15),blkM=new THREE.MeshBasicMaterial({color:0x100c12}),cheekM=new THREE.MeshBasicMaterial({color:0xea8f8d});
- const legG=new THREE.CylinderGeometry(.12,.11,.54,10);
- const lL=new THREE.Mesh(legG,redM);lL.position.set(-.16,.27,0);
- const lR=new THREE.Mesh(legG,redM);lR.position.set(.16,.27,0);
- const torso=new THREE.Mesh(new THREE.CylinderGeometry(.25,.28,.64,14),redM);torso.position.y=.84;torso.castShadow=!LOW;
- const collar=new THREE.Mesh(new THREE.ConeGeometry(.43,.28,8),whtM);collar.position.y=1.1;
- const armG=new THREE.CylinderGeometry(.09,.08,.48,10),mitG=new THREE.SphereGeometry(.12,10,8);
- const aL=new THREE.Group();aL.position.set(-.32,1.04,0);const aLm=new THREE.Mesh(armG,redM);aLm.position.y=-.22;const mL=new THREE.Mesh(mitG,whtM);mL.position.y=-.45;aL.add(aLm,mL);
- const aR=new THREE.Group();aR.position.set(.32,1.04,0);const aRm=new THREE.Mesh(armG,redM);aRm.position.y=-.22;const mR=new THREE.Mesh(mitG,whtM);mR.position.y=-.45;aR.add(aRm,mR);
- // Held holiday weapon barrel in right hand
- const gun=new THREE.Mesh(new THREE.BoxGeometry(.1,.12,.68),GLOSS(0xd41e26,.3,.3));gun.position.set(0,-.42,.26);aR.add(gun);
- const head=new THREE.Group();head.position.y=1.42;
- head.add(new THREE.Mesh(new THREE.SphereGeometry(.32,14,12),skinM));
- const hair=new THREE.Mesh(new THREE.SphereGeometry(.334,14,12,0,Math.PI*2,0,Math.PI*.56),hairM);hair.rotation.x=-.25;head.add(hair);
- [-.11,.11].forEach(ex=>{
-  const sc=new THREE.Mesh(new THREE.SphereGeometry(.078,8,8),whtM);sc.position.set(ex,.035,.28);sc.scale.set(1,1.15,.5);
-  const ir=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),eyeM);ir.position.set(ex,.035,.315);
-  const pu=new THREE.Mesh(new THREE.SphereGeometry(.026,6,6),blkM);pu.position.set(ex,.035,.345);
-  const ch=new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),cheekM);ch.position.set(ex*1.36,-.07,.27);ch.scale.set(1,.7,.4);
-  head.add(sc,ir,pu,ch);
- });
- const brim=new THREE.Mesh(new THREE.TorusGeometry(.3,.09,10,20),whtM);brim.rotation.x=Math.PI/2-.22;brim.position.set(0,.18,-.04);head.add(brim);
- const hat=new THREE.Mesh(new THREE.ConeGeometry(.31,.7,14),redM);hat.position.set(0,.48,cfg.floppy?-.16:-.05);hat.rotation.x=cfg.floppy?-.58:-.16;head.add(hat);
- if(cfg.bow){const bow=new THREE.Mesh(new THREE.BoxGeometry(.28,.1,.1),GLOSS(0xf7d046,.5,.2));bow.position.set(0,.26,.22);head.add(bow)}
- g.add(lL,lR,torso,collar,aL,aR,head);
- // Peppermint Umbrella Glider (hidden until gliding!)
- let glider=null;
- if(isPlayer){
-  glider=new THREE.Group();glider.position.y=2.3;
-  const canopy=new THREE.Mesh(new THREE.ConeGeometry(1.75,.55,18),MAT({map:umbrellaTex,side:THREE.DoubleSide}));canopy.position.y=.45;
-  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1.3,8),MAT({color:0xf7d046}));shaft.position.y=-.15;
-  glider.add(canopy,shaft);glider.visible=false;g.add(glider);
- }
- g.scale.setScalar(cfg.scale);
- g.userData={lL,lR,aL,aR,gun,glider};
- return g;
-}
+ const src=ASSETS[assetKey];
+ let rig=src?enableShadows(src.clone(true)):new THREE.Mesh(new THREE.BoxGeometry(.6,1.6,.6),new THREE.MeshStandardMaterial({color:0xd41e26}));
+ g.add(rig);
+ const lL=rig.getObjectByName('LegL'),lR=rig.getObjectByName('LegR');
+ const aL=rig.getObjectByName('ArmL'),aR=rig.getObjectByName('ArmR');
+ const torso=rig.getObjectByName('Torso'),head=rig.getObjectByName('Head');
+ const wMount=rig.getObjectByName('WeaponMount');
 
-function buildBotMesh(kind){
- if(kind==='elf')return buildElfMesh(SKINS[Math.floor(Math.random()*3)],false);
- const g=new THREE.Group();
- if(kind==='roomba'){
-  const d=new THREE.Mesh(new THREE.CylinderGeometry(.85,.9,.4,16),GLOSS(0x525666,.5,.3));d.position.y=.25;
-  const led=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),new THREE.MeshBasicMaterial({color:0xff3030}));led.position.set(0,.52,.3);
-  const gun=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,.7),GLOSS(0xd41e26,.3,.3));gun.position.set(0,.58,.4);
-  g.add(d,led,gun);g.userData={lL:led,lR:led,aL:gun,aR:gun};return g;
+ // Attach all 4 Blender 3D weapon models to WeaponMount (counter-rotated for level aiming!)
+ const wepMeshes={};
+ if(wMount){
+  ['pick','ar','shot','sniper'].forEach(k=>{
+   if(WEP_PROTOS[k]){
+    const wm=WEP_PROTOS[k].clone(true);
+    wm.rotation.x=k==='pick'?.6:1.15;
+    wm.visible=(k==='ar');
+    wMount.add(wm);
+    wepMeshes[k]=wm;
+   }
+  });
  }
- const col=kind==='bear'?0x7a4e2a:0xb86830;
- const bm=MAT({color:col});
- const lL=new THREE.Mesh(new THREE.CylinderGeometry(.14,.13,.55,8),bm);lL.position.set(-.18,.28,0);
- const lR=lL.clone();lR.position.x=.18;
- const body=new THREE.Mesh(new THREE.BoxGeometry(.68,.75,.42),bm);body.position.y=.9;body.castShadow=!LOW;
- const head=new THREE.Mesh(new THREE.SphereGeometry(.35,12,10),bm);head.position.y=1.55;
- const eyeM=new THREE.MeshBasicMaterial({color:0xff3030});
- [-.11,.11].forEach(ex=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.06,6,6),eyeM);e.position.set(ex,1.6,.3);g.add(e)});
- const aL=new THREE.Mesh(new THREE.BoxGeometry(.16,.5,.16),bm);aL.position.set(-.45,.95,0);
- const aR=aL.clone();aR.position.set(.45,.95,.15);
- g.add(lL,lR,body,head,aL,aR);g.userData={lL,lR,aL,aR};return g;
+ // Attach Sculpted Blender Peppermint Umbrella Glider for player!
+ let glider=null;
+ if(isPlayer&&ASSETS.glider){
+  glider=enableShadows(ASSETS.glider.clone(true));
+  glider.position.set(0,2.35,0);glider.visible=false;
+  g.add(glider);
+ }
+ g.userData={lL,lR,aL,aR,torso,head,wepMeshes,glider};
+ return g;
 }
 
 // ---------- Weapons & Loot ----------
 const WEAPS={
- pick:   {name:'Pickaxe',ico:'⛏️',dmg:24,cd:.38,range:3.8,melee:true,col:0xf7d046},
- ar:     {name:'Mint AR',ico:'🔫',dmg:18,cd:.17,range:85,spread:.022,pellets:1,col:0x39b8ff,sfx:[420,210]},
- shot:   {name:'Snowgun',ico:'💥',dmg:12,cd:.72,range:28,spread:.075,pellets:5,col:0xf7d046,sfx:[160,65]},
- sniper: {name:'Icicle',ico:'🎯',dmg:68,cd:1.05,range:155,spread:.003,pellets:1,ads:true,col:0x7ee0ff,sfx:[880,180]},
+ pick:  {name:'Pickaxe',dmg:24,cd:.36,range:4.0,melee:true,col:0x7dd3fc},
+ ar:    {name:'Mint AR',dmg:19,cd:.16,range:92,spread:.020,pellets:1,col:0x38bdf8,sfx:[440,210]},
+ shot:  {name:'Snowgun',dmg:13,cd:.70,range:30,spread:.072,pellets:5,col:0xf7d046,sfx:[165,65]},
+ sniper:{name:'Icicle', dmg:74,cd:1.05,range:165,spread:.002,pellets:1,ads:true,col:0x7ee0ff,sfx:[900,190]},
 };
-const RAR_MULT=[1,1,1.18,1.35,1.55];
+const RAR_MULT=[1,1,1.16,1.32,1.52,1.72];
 const BOT_NAMES=['Gingerbread_99','Roomba_TTV','SweatyEllie','NoScope_Logan','FrostyBoi','MrsClaus_OG','CoalDropper','ShelfCamper','MintyShield','SleighSniper','TinselKing','CocoaChugger','CandyCaneKid','Nutcracker_X','JingleBot','SnowmanPro','WrappingGod','Rudolph_2026','NorthPoleNPC'];
 
-// ---------- Pooled particles + tracer bolts ----------
-const NP=160,pGeo=new THREE.BoxGeometry(.22,.22,.22),pMeshes=[],pData=[];
-for(let i=0;i<NP;i++){const m=new THREE.Mesh(pGeo,new THREE.MeshBasicMaterial({color:0xffffff}));m.visible=false;scene.add(m);pMeshes.push(m);pData.push({x:0,y:0,z:0,vx:0,vy:0,vz:0,l:0})}
+// ---------- Pooled VFX Particles (Impacts, Snow Dust, Chimney Smoke!) ----------
+const NP=220,pGeo=new THREE.BoxGeometry(.22,.22,.22),pMeshes=[],pData=[];
+for(let i=0;i<NP;i++){
+ const m=new THREE.Mesh(pGeo,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:1}));
+ m.visible=false;scene.add(m);pMeshes.push(m);pData.push({x:0,y:0,z:0,vx:0,vy:0,vz:0,l:0,ml:1,grav:16,sc:1});
+}
 let pIdx=0;
-function burst(px,py,pz,cols,n=10,spd=8){
+function burst(px,py,pz,cols,n=10,spd=8,grav=16,sc=1){
  for(let i=0;i<n;i++){
   const idx=pIdx++%NP,d=pData[idx],m=pMeshes[idx],a=Math.random()*6.28,sp=spd*(.3+Math.random()*.8);
-  d.x=px;d.y=py;d.z=pz;d.vx=Math.cos(a)*sp;d.vy=2+Math.random()*spd*.65;d.vz=Math.sin(a)*sp;d.l=.4+Math.random()*.45;
-  m.material.color.setHex(cols[i%cols.length]);m.visible=true;m.position.set(px,py,pz);
+  d.x=px;d.y=py;d.z=pz;d.vx=Math.cos(a)*sp;d.vy=(grav<0?1.6:2+Math.random()*spd*.65);d.vz=Math.sin(a)*sp;
+  d.l=d.ml=.38+Math.random()*.45;d.grav=grav;d.sc=sc;
+  m.material.color.setHex(cols[i%cols.length]);m.material.opacity=1;m.scale.setScalar(sc);m.visible=true;m.position.set(px,py,pz);
  }
 }
 
-// ---------- Dynamic Building Pieces (Snap-Grid Gingerbread Walls & Candy-Cane Ramps!) ----------
-const BUILD_SZ=4.0,wallGeo=new THREE.BoxGeometry(BUILD_SZ,3.4,.36),wallMat=MAT({map:gingerWallTex,roughness:.8});
+// ---------- Snap-Grid Building + Holographic Cyan Blueprint Preview! ----------
+const BUILD_SZ=4.0,wallGeo=new THREE.BoxGeometry(BUILD_SZ,3.4,.38);
+const wallMat=new THREE.MeshStandardMaterial({map:gingerWallTex,roughness:.74,metalness:.05});
 const rampShape=new THREE.Shape();rampShape.moveTo(0,0);rampShape.lineTo(BUILD_SZ,0);rampShape.lineTo(BUILD_SZ,3.4);rampShape.closePath();
 const buildRampGeo=new THREE.ExtrudeGeometry(rampShape,{depth:BUILD_SZ,bevelEnabled:false});
 buildRampGeo.translate(-BUILD_SZ/2,0,-BUILD_SZ/2);
-const buildRampMat=MAT({map:rampCandyTex,roughness:.65});
+const buildRampMat=new THREE.MeshStandardMaterial({map:rampCandyTex,roughness:.55,metalness:.08});
+
+// Glowing Cyan Holographic Fortnite Blueprint Ghost!
+const holoMat=new THREE.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:.32,wireframe:false,depthWrite:false});
+const holoWire=new THREE.MeshBasicMaterial({color:0x7dd3fc,wireframe:true,transparent:true,opacity:.75});
+const bpWall=new THREE.Group();bpWall.add(new THREE.Mesh(wallGeo,holoMat),new THREE.Mesh(wallGeo,holoWire));bpWall.visible=false;scene.add(bpWall);
+const bpRamp=new THREE.Group();bpRamp.add(new THREE.Mesh(buildRampGeo,holoMat),new THREE.Mesh(buildRampGeo,holoWire));bpRamp.visible=false;scene.add(bpRamp);
 
 // ---------- Game State ----------
 let wins=0,bestElims=0;
@@ -556,39 +786,46 @@ const updBest=()=>{$('best').textContent=(wins||bestElims)?`VICTORY ROYALES: ${w
 
 const dyn=new THREE.Group();scene.add(dyn);
 let S=null;
+const dmgPops=[];
 
 function clearDyn(){
  while(dyn.children.length)dyn.remove(dyn.children[0]);
  for(let i=0;i<NP;i++){pData[i].l=0;pMeshes[i].visible=false}
+ dmgPops.forEach(p=>p.el.remove());dmgPops.length=0;
+ bpWall.visible=false;bpRamp.visible=false;
 }
 
 function addChest(cx,cz){
  const y=heightAt(cx,cz),g=new THREE.Group();
- const box=new THREE.Mesh(new THREE.BoxGeometry(1.15,.9,.85),MAT({map:chestTex,roughness:.4}));box.position.y=.45;box.castShadow=!LOW;
- const glow=new THREE.Mesh(new THREE.CylinderGeometry(.12,.55,3.2,8,1,true),new THREE.MeshBasicMaterial({color:0xf7d046,transparent:true,opacity:.26,side:THREE.DoubleSide,depthWrite:false}));glow.position.y=1.9;
+ const box=ASSETS.chest?enableShadows(ASSETS.chest.clone(true)):new THREE.Mesh(new THREE.BoxGeometry(1.1,.9,.85),new THREE.MeshStandardMaterial({color:0xf7d046}));
+ // Radiant Golden Supply Beam (blooms cleanly!)
+ const glow=new THREE.Mesh(new THREE.CylinderGeometry(.08,.58,4.6,10,1,true),new THREE.MeshBasicMaterial({color:0xffe46b,transparent:true,opacity:.26,side:THREE.DoubleSide,depthWrite:false}));
+ glow.position.y=2.6;
  g.add(box,glow);g.position.set(cx,y,cz);dyn.add(g);
  S.chests.push({x:cx,y,z:cz,open:false,mesh:g,glow});
 }
 
 function initMatch(){
  clearDyn();
- // Reset harvested trees
- for(const t of TREES){t.hp=45;t.alive=true;t.mesh.visible=true}
+ for(const t of TREES){t.hp=45;t.alive=true;t.mesh.visible=true;t.mesh.scale.setScalar(t.sc)}
  const skin=SKINS[pickedSkin];
- const pm=buildElfMesh(skin,true);pm.visible=false;dyn.add(pm);
- // Pick random Battle Sleigh flight line across island + random final storm eye
+ const pm=spawnCharacter(skin.key,true);pm.visible=false;dyn.add(pm);
+
  const busAng=Math.random()*Math.PI*2;
  const eyeA=Math.random()*Math.PI*2,eyeD=Math.random()*36;
  S={
-  run:true,paused:false,t:0,phase:'bus', // 'bus' -> 'drop' -> 'play'
+  run:true,paused:false,t:0,phase:'bus',
   bus:{x:-Math.cos(busAng)*125,z:-Math.sin(busAng)*125,vx:Math.cos(busAng)*22,vz:Math.sin(busAng)*22,ang:Math.atan2(Math.cos(busAng),Math.sin(busAng))},
-  p:{x:0,y:48,z:0,vx:0,vy:0,vz:0,yaw:0,pitch:-.15,hp:100,sh:0,mats:60,slot:0,cd:0,gliding:false,drink:0,emote:0,anim:0,elims:0,mesh:pm,
+  p:{x:0,y:48,z:0,vx:0,vy:0,vz:0,yaw:0,pitch:-.14,hp:100,sh:0,mats:60,slot:1,cd:0,gliding:false,emote:0,anim:0,elims:0,mesh:pm,swingT:0,
      inv:[{k:'pick',rar:1},{k:'ar',rar:1},{k:'shot',rar:1},null,{k:'cocoa',cnt:1}]},
   bots:[],chests:[],builds:[],bolts:[],
   storm:{cx:Math.cos(eyeA)*eyeD,cz:Math.sin(eyeA)*eyeD,r:128,targetR:74,phase:0,timer:24,shrinking:false},
-  feed:[],dmgT:0,toastT:0,hurtT:0,xhHit:0,ads:false,
+  bpMode:null, // null | 'wall' | 'ramp'
+  toastT:0,hurtT:0,xhHit:0,ads:false,shake:0,recoil:0,smokeT:0,stepT:0,
+  camPos:new THREE.Vector3(0,58,0),
  };
- // Place 22 glowing Gift Chests around POIs and landmarks
+ syncPlayerWeaponMesh();
+
  const chestSpots=[
   [5,4],[-6,-5],[0,10],[-49,-15],[-56,-20],[-44,-12],[48,18],[56,14],[46,24],
   [-8,-52],[-18,-56],[2,-58],[14,50],[24,58],[6,60],
@@ -596,31 +833,28 @@ function initMatch(){
  ];
  chestSpots.forEach(([cx,cz])=>addChest(cx,cz));
 
- // Spawn 19 AI Bots spread across POIs (some drop in with you!)
  for(let i=0;i<19;i++){
   const poi=POIS[i%POIS.length];
   const a=Math.random()*6.28,rad=8+Math.random()*34;
   let bx=poi.x+Math.cos(a)*rad,bz=poi.z+Math.sin(a)*rad;
   if(Math.hypot(bx,bz)>ISLAND_R-10){bx*=.75;bz*=.75}
-  const kind=i%4===0?'roomba':i%3===0?'bear':i%2===0?'ginger':'elf';
-  const bm=buildBotMesh(kind),by=heightAt(bx,bz);
+  const kind=i%4===0?'roomba':i%3===0?'bear':i%2===0?'ginger':['logan','ellie','valarie'][i%3];
+  const bm=spawnCharacter(kind,false),by=heightAt(bx,bz);
   bm.position.set(bx,by+24+Math.random()*18,bz);dyn.add(bm);
-  const wChoice=i%3===0?'shot':'ar';
   S.bots.push({
-   name:BOT_NAMES[i%BOT_NAMES.length],kind,x:bx,y:by+24+Math.random()*18,z:bz,vx:0,vy:0,vz:0,ang:Math.random()*6.28,
-   hp:100,sh:i%2?25:0,alive:true,cd:.8+Math.random()*1.5,weap:wChoice,aiT:0,wallCd:0,anim:0,mesh:bm
+   name:BOT_NAMES[i%BOT_NAMES.length],kind,x:bx,y:by+24+Math.random()*18,z:bz,ang:Math.random()*6.28,
+   hp:100,sh:i%2?25:0,alive:true,cd:.8+Math.random()*1.5,weap:i%3===0?'shot':'ar',aiT:0,wallCd:0,anim:0,mesh:bm
   });
  }
 
  $('lobby').hidden=true;$('over').hidden=true;$('pause').hidden=true;
- $('busHint').style.display='block';
- $('feed').innerHTML='';
+ $('busHint').style.display='block';$('feed').innerHTML='';
  renderHotbar();updateHud();
- toast('ABOARD SANTA\'S BATTLE SLEIGH — PRESS SPACE TO DROP!','#f7d046',3.6);
+ toast("ABOARD SANTA'S BATTLE SLEIGH — PRESS SPACE TO DROP!",'#f7d046',3.6);
  sfx(440,.12,'triangle',.06,660);
 }
 
-// ---------- UI helpers ----------
+// ---------- UI & 3D Floating Damage Popups ----------
 function toast(msg,col='#f7d046',dur=2.4){
  const el=$('toast');el.textContent=msg;el.style.color=col;el.style.borderColor=col;el.classList.add('on');
  if(S)S.toastT=dur;
@@ -631,26 +865,45 @@ function addFeed(txt,col='#f7d046'){
  while(f.children.length>4)f.removeChild(f.lastChild);
  setTimeout(()=>{if(d.parentNode)d.remove()},5500);
 }
-function showDmg(amt,isShield){
- const d=$('dmg');d.textContent=`-${Math.round(amt)}`;d.style.color=isShield?'#5ee7ff':'#f7d046';d.classList.add('on');
- S.dmgT=.45;S.xhHit=.14;
+function spawnDmgPop(wx,wy,wz,amt,isShield,isCrit=false){
+ const el=document.createElement('div');
+ el.className='dmgPop';
+ el.textContent=isCrit?`${Math.round(amt)}!`:`${Math.round(amt)}`;
+ el.style.color=isCrit?'#f7d046':(isShield?'#38bdf8':'#ffffff');
+ el.style.fontSize=isCrit?'32px':'24px';
+ $('dmgLayer').appendChild(el);
+ dmgPops.push({x:wx+(Math.random()-.5)*.4,y:wy,z:wz+(Math.random()-.5)*.4,t:0,el});
+ S.xhHit=.15;
+}
+function syncPlayerWeaponMesh(){
+ if(!S)return;
+ const it=S.p.inv[S.p.slot],k=it?it.k:null,wm=S.p.mesh.userData.wepMeshes;
+ if(wm)Object.entries(wm).forEach(([wk,obj])=>{obj.visible=(wk===k)});
 }
 function renderHotbar(){
  const box=$('slots');box.innerHTML='';
  S.p.inv.forEach((it,i)=>{
   const d=document.createElement('button');
-  const rar=it?(it.k==='cocoa'?2:it.rar||1):0;
+  const rar=it?(it.k==='cocoa'?3:it.rar||1):0;
   d.className='slot'+(i===S.p.slot?' on':'')+(rar?' r'+rar:'');
-  if(!it){d.innerHTML=`<span class="k">${i+1}</span><span class="ico" style="opacity:.2">·</span>`}
-  else if(it.k==='cocoa'){d.innerHTML=`<span class="k">${i+1}</span><span class="ico">☕</span><span class="nm">COCOA</span><span class="cnts">${it.cnt}</span>`}
-  else{const w=WEAPS[it.k];d.innerHTML=`<span class="k">${i+1}</span><span class="ico">${w.ico}</span><span class="nm">${w.name}</span>`}
+  if(!it){d.innerHTML=`<span class="k">${i+1}</span><span class="nm" style="opacity:.25">EMPTY</span>`}
+  else if(it.k==='cocoa'){d.innerHTML=`<span class="k">${i+1}</span>${SVG_ICONS.cocoa}<span class="nm">COCOA</span><span class="cnts">${it.cnt}</span>`}
+  else{const w=WEAPS[it.k];d.innerHTML=`<span class="k">${i+1}</span>${SVG_ICONS[it.k]}<span class="nm">${w.name}</span>`}
   d.onpointerdown=e=>{e.stopPropagation();selectSlot(i)};
   box.appendChild(d);
  });
 }
-function selectSlot(i){if(!S||!S.run)return;S.p.slot=i;S.p.drink=0;S.ads=false;renderHotbar()}
+function selectSlot(i){if(!S||!S.run)return;S.p.slot=i;S.ads=false;S.bpMode=null;updBpTxt();syncPlayerWeaponMesh();renderHotbar()}
+function updBpTxt(){$('bpTxt').innerHTML=`<b>[F]</b> BLUEPRINT: ${S&&S.bpMode?S.bpMode.toUpperCase():'OFF'}`}
 
-// ---------- Building Placement (Instant Snap-Grid Wall / Ramp!) ----------
+// ---------- Snap-Grid Building (With Snappy Pop-In Animation & Blueprint Preview!) ----------
+function getBuildSnap(ang,px,pz){
+ const rx=px-Math.sin(ang)*3.8,rz=pz-Math.cos(ang)*3.8;
+ const gx=Math.round(rx/BUILD_SZ)*BUILD_SZ,gz=Math.round(rz/BUILD_SZ)*BUILD_SZ;
+ const snapAng=Math.round(ang/(Math.PI/2))*(Math.PI/2);
+ return {gx,gy:heightAt(gx,gz),gz,snapAng};
+}
+
 function placeBuild(kind,ownerIsPlayer=true,bx=null,bz=null,yaw=null){
  const p=S.p;
  if(ownerIsPlayer){
@@ -659,98 +912,99 @@ function placeBuild(kind,ownerIsPlayer=true,bx=null,bz=null,yaw=null){
   p.mats-=10;
  }
  const ang=yaw!==null?yaw:p.yaw;
- const dirX=bx!==null?0:-Math.sin(ang),dirZ=bz!==null?0:-Math.cos(ang);
- const rx=bx!==null?bx:p.x+dirX*3.6,rz=bz!==null?bz:p.z+dirZ*3.6;
- // Snap to 4m grid & cardinal direction
- const gx=Math.round(rx/BUILD_SZ)*BUILD_SZ,gz=Math.round(rz/BUILD_SZ)*BUILD_SZ;
+ const gx=bx!==null?Math.round(bx/BUILD_SZ)*BUILD_SZ:getBuildSnap(ang,p.x,p.z).gx;
+ const gz=bz!==null?Math.round(bz/BUILD_SZ)*BUILD_SZ:getBuildSnap(ang,p.x,p.z).gz;
  const snapAng=Math.round(ang/(Math.PI/2))*(Math.PI/2);
  const gy=heightAt(gx,gz);
- // Avoid stacking identical build at exact same spot
  if(S.builds.some(b=>b.alive&&Math.hypot(b.x-gx,b.z-gz)<1.2&&b.kind===kind))return;
  const m=new THREE.Mesh(kind==='wall'?wallGeo:buildRampGeo,kind==='wall'?wallMat:buildRampMat);
  m.position.set(gx,gy+(kind==='wall'?1.7:0),gz);
  m.rotation.y=kind==='wall'?snapAng:snapAng+Math.PI/2;
  m.castShadow=m.receiveShadow=!LOW;
+ m.scale.set(1,.05,1); // Snappy Fortnite pop-in build animation!
  dyn.add(m);
- S.builds.push({kind,x:gx,y:gy,z:gz,ang:snapAng,hp:120,alive:true,mesh:m});
- burst(gx,gy+1.5,gz,[0xf5e4c8,0xd41e26,0xf7d046],8,5);
- if(ownerIsPlayer)sfx(kind==='wall'?320:420,.08,'triangle',.06,520);
+ S.builds.push({kind,x:gx,y:gy,z:gz,ang:snapAng,hp:120,alive:true,pop:0,mesh:m});
+ burst(gx,gy+1.5,gz,[0xfff4e6,0xb4602c,0x38bdf8],10,6);
+ if(ownerIsPlayer)sfx(kind==='wall'?340:440,.08,'triangle',.06,560);
 }
 
-// ---------- Open Gift Chest ----------
+// ---------- Open Hero Gift Chest ----------
 function tryOpenChest(){
  if(!S||!S.run||S.phase!=='play')return;
  const p=S.p;
  for(const ch of S.chests){
   if(ch.open)continue;
-  if(Math.hypot(ch.x-p.x,ch.z-p.z)<3.4){
-   ch.open=true;ch.glow.visible=false;ch.mesh.scale.set(1,.45,1);
+  if(Math.hypot(ch.x-p.x,ch.z-p.z)<3.6){
+   ch.open=true;ch.glow.visible=false;ch.mesh.scale.set(1,.48,1);
    p.mats+=40;
-   burst(ch.x,ch.y+1.2,ch.z,[0xf7d046,0xffffff,0x39b8ff,0xff5c6c],24,10);
+   burst(ch.x,ch.y+1.2,ch.z,[0xf7d046,0xffffff,0x38bdf8,0xff5c6c],28,11);
    sfx(523,.09,'triangle',.07);setTimeout(()=>sfx(784,.12,'triangle',.07),80);setTimeout(()=>sfx(1046,.18,'triangle',.07),160);
-   // Grant upgraded weapon + Hot Cocoa Jug!
-   const roll=Math.random(),rar=Math.min(4,2+Math.floor(Math.random()*3));
-   const rarNames=['','','RARE','EPIC','LEGENDARY'];
-   if(roll<.38){p.inv[3]={k:'sniper',rar};toast(`🎁 ${rarNames[rar]} ICICLE SNIPER +40 MATS!`,'#7ee0ff',2.4)}
-   else if(roll<.72){p.inv[1]={k:'ar',rar};toast(`🎁 ${rarNames[rar]} MINT AR +40 MATS!`,'#c084fc',2.4)}
-   else{p.inv[2]={k:'shot',rar};toast(`🎁 ${rarNames[rar]} SNOWGUN +40 MATS!`,'#f7d046',2.4)}
+   const roll=Math.random(),rar=Math.min(5,3+Math.floor(Math.random()*3));
+   const rarNames=['','','UNCOMMON','RARE','EPIC','LEGENDARY'];
+   if(roll<.38){p.inv[3]={k:'sniper',rar};toast(`${rarNames[rar]} ICICLE SNIPER +40 MATS!`,'#7ee0ff',2.4)}
+   else if(roll<.72){p.inv[1]={k:'ar',rar};toast(`${rarNames[rar]} MINT AR +40 MATS!`,'#c084fc',2.4)}
+   else{p.inv[2]={k:'shot',rar};toast(`${rarNames[rar]} SNOWGUN +40 MATS!`,'#f7d046',2.4)}
    if(!p.inv[4])p.inv[4]={k:'cocoa',cnt:1};else p.inv[4].cnt++;
-   renderHotbar();
-   return;
+   renderHotbar();return;
   }
  }
 }
 
-// ---------- Fire Weapon / Swing Pickaxe / Drink Cocoa ----------
+// ---------- Fire Weapon / Swing Pickaxe / Drink Hot Cocoa ----------
 function firePlayer(){
  const p=S.p;if(!S.run||S.phase!=='play'||p.cd>0)return;
+ // If holographic Blueprint mode is active, Left-Click places the blueprint!
+ if(S.bpMode){placeBuild(S.bpMode,true);p.cd=.18;return}
  const it=p.inv[p.slot];if(!it)return;
  if(it.k==='cocoa'){
   if(it.cnt<=0)return;
-  if(p.hp>=100&&p.sh>=100){toast('HP & MINTY SHIELD ALREADY FULL!','#5ee7ff',1.3);return}
+  if(p.hp>=100&&p.sh>=100){toast('HP & SHIELD ALREADY FULL!','#5ee7ff',1.3);return}
   it.cnt--;if(it.cnt<=0)p.inv[4]=null;
   p.hp=Math.min(100,p.hp+40);p.sh=Math.min(100,p.sh+50);p.cd=.7;
-  burst(p.x,p.y+1.2,p.z,[0x5ee7ff,0x5ef289,0xffffff],16,6);
-  sfx(440,.14,'sine',.07,880);toast('☕ CHUGGED HOT COCOA! +40 HP · +50 SHIELD','#5ee7ff',2);
+  burst(p.x,p.y+1.2,p.z,[0x38bdf8,0x4ade80,0xffffff],18,6);
+  sfx(440,.14,'sine',.07,880);toast('CHUGGED HOT COCOA! +40 HP · +50 SHIELD','#38bdf8',2);
   renderHotbar();return;
  }
  const w=WEAPS[it.k],mult=RAR_MULT[it.rar||1];
  p.cd=w.cd;p.emote=0;
- // Camera ray direction
  const dir=new THREE.Vector3(0,0,-1).applyQuaternion(cam.quaternion).normalize();
  const origin=cam.position.clone().addScaledVector(dir,S.ads?1.5:3.2);
 
  if(w.melee){
+  p.swingT=.28;
   sfx(240,.08,'triangle',.06,120);
-  // Harvest trees!
   for(const tr of TREES){
    if(!tr.alive)continue;
-   if(Math.hypot(tr.x-p.x,tr.z-p.z)<4.2){
-    tr.hp-=18;p.mats+=15;burst(tr.x,tr.y+2,tr.z,[0x166032,0x4f2c16,0xffffff],10,7);
-    toast('+15 MATS','#f7d046',.9);sfx(180,.08,'square',.05,90);
-    if(tr.hp<=0){tr.alive=false;tr.mesh.visible=false;p.mats+=20;toast('TIMBER! +20 MATS','#8ef0b8',1.2)}
+   if(Math.hypot(tr.x-p.x,tr.z-p.z)<4.3){
+    tr.hp-=18;p.mats+=15;S.shake=.08;
+    burst(tr.x,tr.y+2,tr.z,[0x166032,0x4f2c16,0xffffff],12,7);
+    spawnDmgPop(tr.x,tr.y+2.5,tr.z,18,false,false);
+    sfx(180,.08,'square',.05,90);
+    if(tr.hp<=0){tr.alive=false;tr.mesh.visible=false;p.mats+=20;toast('TIMBER! +20 MATS','#4ade80',1.2)}
     return;
    }
   }
-  // Chop built walls/ramps
   for(const bl of S.builds){
    if(!bl.alive)continue;
    if(Math.hypot(bl.x-p.x,bl.z-p.z)<3.6){
-    bl.hp-=45;p.mats+=8;burst(bl.x,bl.y+1.6,bl.z,[0xa85c2c,0xfff4e6],8,6);
+    bl.hp-=45;p.mats+=8;S.shake=.07;burst(bl.x,bl.y+1.6,bl.z,[0xa85c2c,0xfff4e6],8,6);
     if(bl.hp<=0){bl.alive=false;dyn.remove(bl.mesh)}
     return;
    }
   }
-  // Hit close bots
   for(const bt of S.bots){
    if(!bt.alive)continue;
-   if(Math.hypot(bt.x-p.x,bt.z-p.z)<3.6){damageBot(bt,w.dmg,'Pickaxe',true);return}
+   if(Math.hypot(bt.x-p.x,bt.z-p.z)<3.8){damageBot(bt,w.dmg,'Pickaxe',true);return}
   }
   return;
  }
 
- // Ranged firearm!
+ // Ranged Firearm + Dynamic Muzzle Flash Light + Recoil & Shake!
  sfx(w.sfx[0],.12,it.k==='shot'?'sawtooth':'square',.065,w.sfx[1]);
+ S.recoil=it.k==='sniper'?.14:(it.k==='shot'?.10:.032);
+ S.shake=it.k==='shot'?.14:(it.k==='sniper'?.16:.04);
+ muzzleLight.position.set(origin.x,origin.y,origin.z);muzzleLight.intensity=5.5;
+ burst(origin.x,origin.y,origin.z,[0xffe46b,0xffffff,w.col],4,5,0,.6);
  const dmgPerPellet=Math.round(w.dmg*mult);
  for(let k=0;k<w.pellets;k++){
   const d2=dir.clone();
@@ -759,24 +1013,24 @@ function firePlayer(){
  }
 }
 
+const boltGeo=new THREE.CylinderGeometry(.045,.045,1.45,6);boltGeo.rotateX(Math.PI/2);
 function fireBolt(ox,oy,oz,dx,dy,dz,dmg,range,col,fromPlayer,wName,ownerBot=null){
- const spd=fromPlayer?125:68;
- const m=new THREE.Mesh(new THREE.BoxGeometry(.11,.11,1.3),new THREE.MeshBasicMaterial({color:col}));
- m.position.set(ox,oy,oz);
- m.lookAt(ox+dx,oy+dy,oz+dz);
+ const spd=fromPlayer?135:70;
+ // Sleek glowing energy dart (blooms sharply instead of a fat brick!)
+ const m=new THREE.Mesh(boltGeo,new THREE.MeshBasicMaterial({color:col}));
+ m.position.set(ox,oy,oz);m.lookAt(ox+dx,oy+dy,oz+dz);
  dyn.add(m);
  S.bolts.push({x:ox,y:oy,z:oz,vx:dx*spd,vy:dy*spd,vz:dz*spd,dmg,l:range/spd,fromPlayer,wName,ownerBot,mesh:m});
 }
 
-function damageBot(bt,dmg,wName,byPlayer,killerBot=null){
+function damageBot(bt,dmg,wName,byPlayer,killerBot=null,isCrit=false){
  if(!bt.alive)return;
- const rawDmg=dmg;
- let hitShield=false;
- if(bt.sh>0){const s=Math.min(bt.sh,dmg);bt.sh-=s;dmg-=s;hitShield=true}
- bt.hp-=dmg;
- if(byPlayer)showDmg(rawDmg,hitShield);
- burst(bt.x,bt.y+1.2,bt.z,hitShield?[0x5ee7ff,0xffffff]:[0xf7d046,0xff5c6c],8,7);
- // Bot reacts by throwing up a Gingerbread Wall if off cooldown!
+ const rawDmg=isCrit?Math.round(dmg*1.6):dmg;
+ let rem=rawDmg,hitShield=false;
+ if(bt.sh>0){const s=Math.min(bt.sh,rem);bt.sh-=s;rem-=s;hitShield=true}
+ bt.hp-=rem;
+ if(byPlayer)spawnDmgPop(bt.x,bt.y+2.1,bt.z,rawDmg,hitShield,isCrit);
+ burst(bt.x,bt.y+1.2,bt.z,hitShield?[0x38bdf8,0xffffff]:[0xf7d046,0xff5c6c],10,7);
  if(bt.hp>0&&(byPlayer||killerBot)&&bt.wallCd<=0&&Math.random()<.55){
   bt.wallCd=8;
   const angToAtt=Math.atan2((byPlayer?S.p.x:killerBot.x)-bt.x,(byPlayer?S.p.z:killerBot.z)-bt.z);
@@ -784,12 +1038,12 @@ function damageBot(bt,dmg,wName,byPlayer,killerBot=null){
  }
  if(bt.hp<=0){
   bt.alive=false;bt.mesh.visible=false;
-  burst(bt.x,bt.y+1,bt.z,[0xf7d046,0x39b8ff,0xffffff,0xff5c6c],22,10);
+  burst(bt.x,bt.y+1.1,bt.z,[0x38bdf8,0xf7d046,0xffffff,0xff5c6c],24,11);
   if(byPlayer){
    S.p.elims++;S.p.mats+=30;
    sfx(660,.12,'triangle',.07,990);
-   addFeed(`YOU eliminated ${bt.name} (${wName})`,'#39b8ff');
-   toast(`ELIMINATED ${bt.name}! +30 MATS`,'#39b8ff',2.0);
+   addFeed(`YOU eliminated ${bt.name} (${wName})`,'#38bdf8');
+   toast(`ELIMINATED ${bt.name}! +30 MATS`,'#38bdf8',2.0);
   }else if(killerBot){
    addFeed(`${killerBot.name} eliminated ${bt.name}`,'#ff8a96');
   }else{
@@ -802,16 +1056,14 @@ function damageBot(bt,dmg,wName,byPlayer,killerBot=null){
 function hurtPlayer(dmg,why){
  const p=S.p;if(!S.run||S.phase!=='play')return;
  if(p.sh>0){const s=Math.min(p.sh,dmg);p.sh-=s;dmg-=s}
- p.hp=Math.max(0,p.hp-dmg);S.hurtT=.22;
+ p.hp=Math.max(0,p.hp-dmg);S.hurtT=.24;S.shake=.12;
  sfx(110,.16,'sawtooth',.06,60);
  if(p.hp<=0)finishMatch(false,why||'Eliminated in the North Pole.');
 }
-
 function checkWin(){
  const left=1+S.bots.filter(b=>b.alive).length;
- if(left<=1&&S.run)finishMatch(true,'You outlasted every elf, gingerbread and Roomba on the island!');
+ if(left<=1&&S.run)finishMatch(true,'You outlasted every Elf, Gingerbread Trooper, Frost Bear and Roomba on the island!');
 }
-
 function finishMatch(won,msg){
  S.run=false;document.exitPointerLock?.();
  if(won){wins++;try{localStorage.setItem('elfniteWins',wins)}catch(e){}}
@@ -851,10 +1103,11 @@ addEventListener('keydown',e=>{
   else if(S.phase==='drop'){S.p.gliding=!S.p.gliding;sfx(520,.1,'triangle',.05,740)}
  }
  if(e.code>='Digit1'&&e.code<='Digit5')selectSlot(+e.code[5]-1);
- if(e.code==='KeyQ')placeBuild('wall',true);
- if(e.code==='KeyC'||e.code==='KeyV')placeBuild('ramp',true);
+ if(e.code==='KeyF'){S.bpMode=S.bpMode===null?'wall':(S.bpMode==='wall'?'ramp':null);updBpTxt();sfx(480,.06,'sine',.04)}
+ if(e.code==='KeyQ'){if(S.bpMode){S.bpMode='wall';updBpTxt()}else placeBuild('wall',true)}
+ if(e.code==='KeyC'||e.code==='KeyV'){if(S.bpMode){S.bpMode='ramp';updBpTxt()}else placeBuild('ramp',true)}
  if(e.code==='KeyE')tryOpenChest();
- if(e.code==='KeyB'){S.p.emote=3.2;toast('💃 VICTORY EMOTE!','#f7d046',1.8);sfx(523,.08,'triangle',.05);setTimeout(()=>sfx(659,.08,'triangle',.05),90);setTimeout(()=>sfx(784,.12,'triangle',.05),180)}
+ if(e.code==='KeyB'){S.p.emote=3.2;toast('VICTORY EMOTE!','#f7d046',1.8);sfx(523,.08,'triangle',.05);setTimeout(()=>sfx(659,.08,'triangle',.05),90);setTimeout(()=>sfx(784,.12,'triangle',.05),180)}
 });
 addEventListener('keyup',e=>{K[e.code]=false});
 addEventListener('wheel',e=>{if(S&&S.run&&!S.paused)selectSlot((S.p.slot+(e.deltaY>0?1:4))%5)},{passive:true});
@@ -863,12 +1116,12 @@ cv.addEventListener('mousedown',e=>{
  if(!S||!S.run||S.paused||mobile)return;
  if(document.pointerLockElement!==cv){lockPtr();return}
  if(e.button===0){fireHeld=true;firePlayer()}
- else if(e.button===2)S.ads=true;
+ else if(e.button===2){if(S.bpMode){S.bpMode=S.bpMode==='wall'?'ramp':'wall';updBpTxt()}else S.ads=true}
 });
 addEventListener('mouseup',e=>{if(e.button===0)fireHeld=false;if(e.button===2&&S)S.ads=false});
 addEventListener('mousemove',e=>{
  if(document.pointerLockElement===cv&&S&&S.run&&!S.paused){
-  const sens=S.ads?.0012:.0024;
+  const sens=S.ads?.0011:.0023;
   S.p.yaw-=e.movementX*sens;
   S.p.pitch=Math.max(-1.15,Math.min(1.05,S.p.pitch-e.movementY*sens));
  }
@@ -897,13 +1150,13 @@ bind('bjmp',()=>{if(!S||!S.run)return;if(S.phase==='bus')dropFromBus();else if(S
 bind('bwall',()=>placeBuild('wall',true));
 bind('bramp',()=>placeBuild('ramp',true));
 bind('bopen',()=>tryOpenChest());
-bind('bdance',()=>{if(S&&S.run){S.p.emote=3.2;toast('💃 VICTORY EMOTE!','#f7d046',1.6)}});
+bind('bdance',()=>{if(S&&S.run){S.p.emote=3.2;toast('VICTORY EMOTE!','#f7d046',1.6)}});
 
 function dropFromBus(){
  if(!S||S.phase!=='bus')return;
  S.phase='drop';S.p.x=S.bus.x;S.p.y=46;S.p.z=S.bus.z;S.p.vy=-4;S.p.mesh.visible=true;
  $('busHint').style.display='none';
- toast('SKYDIVING! STEER TO A LANDMARK!','#7ee0ff',2.4);
+ toast('SKYDIVING! STEER TOWARD A LANDMARK!','#7ee0ff',2.4);
  sfx(360,.25,'sine',.06,180);
 }
 function togglePause(){if(!S||!S.run)return;S.paused=!S.paused;$('pause').hidden=!S.paused;if(!S.paused)lockPtr()}
@@ -913,14 +1166,12 @@ $('again').onclick=()=>{initMatch();lockPtr()};
 $('toLobby').onclick=()=>{$('over').hidden=true;$('lobby').hidden=false};
 $('restartP').onclick=()=>{$('pause').hidden=true;if(S)S.run=false;$('lobby').hidden=false};
 
-// ---------- Collision helpers ----------
+// ---------- Collision & Ramp Walkable Surface ----------
 function collideStatic(o,rad=.6){
- // Cabins
  for(const c of CABINS){
   const dx=o.x-c.x,dz=o.z-c.z,d=Math.hypot(dx,dz);
   if(d<c.r+rad&&o.y<c.h&&d>.001){o.x=c.x+dx/d*(c.r+rad);o.z=c.z+dz/d*(c.r+rad)}
  }
- // Built Gingerbread Walls!
  for(const b of S.builds){
   if(!b.alive||b.kind!=='wall')continue;
   if(o.y>b.y+3.3||o.y+1.6<b.y)continue;
@@ -931,7 +1182,6 @@ function collideStatic(o,rad=.6){
    o.x+=Math.sin(b.ang)*push;o.z+=Math.cos(b.ang)*push;
   }
  }
- // Keep inside island coastline
  const dist=Math.hypot(o.x,o.z);
  if(dist>ISLAND_R-1){o.x=o.x/dist*(ISLAND_R-1);o.z=o.z/dist*(ISLAND_R-1)}
 }
@@ -949,13 +1199,16 @@ function surfaceHeight(px,pz){
  return h;
 }
 
-// ---------- Main Update ----------
+// ---------- Main Update Loop ----------
+const tmpV=new THREE.Vector3();
 function update(dt){
  S.t+=dt;
  if(S.toastT>0&&(S.toastT-=dt)<=0)$('toast').classList.remove('on');
- if(S.dmgT>0&&(S.dmgT-=dt)<=0)$('dmg').classList.remove('on');
  if(S.xhHit>0)S.xhHit-=dt;
  if(S.hurtT>0)S.hurtT-=dt;
+ if(S.shake>0)S.shake=Math.max(0,S.shake-dt*1.2);
+ if(S.recoil>0)S.recoil=Math.max(0,S.recoil-dt*.9);
+ if(muzzleLight.intensity>0)muzzleLight.intensity=Math.max(0,muzzleLight.intensity-dt*45);
 
  // Battle Sleigh flight
  S.bus.x+=S.bus.vx*dt;S.bus.z+=S.bus.vz*dt;
@@ -965,149 +1218,171 @@ function update(dt){
  const p=S.p;
  if(p.cd>0)p.cd-=dt;
  if(p.emote>0)p.emote-=dt;
+ if(p.swingT>0)p.swingT-=dt;
 
- // Phase logic: Bus -> Drop/Glider -> Ground Combat
+ let isSprinting=false;
  if(S.phase==='bus'){
   p.x=S.bus.x;p.y=48;p.z=S.bus.z;
   if(Math.hypot(S.bus.x,S.bus.z)>105&&S.t>4.5)dropFromBus();
  }else if(S.phase==='drop'){
   const fw=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)-joy.y;
   const sd=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+joy.x;
-  const sp=p.gliding?13:18,sy=Math.sin(p.yaw),cy=Math.cos(p.yaw);
+  const sp=p.gliding?13.5:19,sy=Math.sin(p.yaw),cy=Math.cos(p.yaw);
   p.x+=(-sy*fw+cy*sd)*sp*dt;p.z+=(-cy*fw-sy*sd)*sp*dt;
   const fl=heightAt(p.x,p.z);
   if(p.y-fl<18)p.gliding=true;
-  p.vy=p.gliding?-5.8:-18;
+  p.vy=p.gliding?-5.8:-18.5;
   p.y+=p.vy*dt;
-  p.mesh.userData.glider.visible=p.gliding;
+  if(p.mesh.userData.glider)p.mesh.userData.glider.visible=p.gliding;
   if(p.y<=fl+.1){
-   p.y=fl;p.vy=0;p.gliding=false;p.mesh.userData.glider.visible=false;S.phase='play';
-   toast('LANDED! LOOT GIFT CHESTS [E] & BUILD [Q/C]!','#f7d046',2.6);
+   p.y=fl;p.vy=0;p.gliding=false;if(p.mesh.userData.glider)p.mesh.userData.glider.visible=false;S.phase='play';
+   burst(p.x,p.y+.2,p.z,[0xffffff,0xd8ecff],16,7,10,1.2);
+   toast('LANDED! LOOT GIFT CHESTS [E] & BUILD [Q/C/F]!','#f7d046',2.8);
    sfx(220,.12,'triangle',.06,120);
   }
  }else{
-  // Ground third-person movement
   const fw=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)-joy.y;
   const sd=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+joy.x;
   const len=Math.hypot(fw,sd),f2=len>1?fw/len:fw,s2=len>1?sd/len:sd;
-  const sprint=(K.ShiftLeft||K.ShiftRight)&&fw>.2&&!S.ads;
-  const sp=(sprint?12.2:8.6)*(S.ads?.55:1);
+  isSprinting=(K.ShiftLeft||K.ShiftRight)&&fw>.2&&!S.ads;
+  const sp=(isSprinting?12.6:8.8)*(S.ads?.55:1);
   const sy=Math.sin(p.yaw),cy=Math.cos(p.yaw);
   p.x+=(-sy*f2+cy*s2)*sp*dt;p.z+=(-cy*f2-sy*s2)*sp*dt;
-  if(len>.1){p.anim+=dt*(sprint?13:9);p.emote=0}
+  if(len>.1){
+   p.anim+=dt*(isSprinting?13.5:9.5);p.emote=0;
+   // Snow footprint dust puffs behind boots!
+   S.stepT-=dt;
+   if(S.stepT<=0&&p.y<=surfaceHeight(p.x,p.z)+.2){
+    S.stepT=isSprinting?.14:.26;
+    burst(p.x,p.y+.1,p.z,[0xffffff,0xdbeafe],2,2.2,6,.85);
+   }
+  }
   const fl=surfaceHeight(p.x,p.z);
-  if(K.Space&&p.y<=fl+.12){p.vy=9.2;sfx(480,.09,'triangle',.04,700)}
+  if(K.Space&&p.y<=fl+.12){p.vy=9.4;sfx(480,.09,'triangle',.04,700)}
   p.vy-=24*dt;p.y+=p.vy*dt;
   if(p.y<fl){p.y=fl;p.vy=0}
   collideStatic(p,.55);
   if(fireHeld&&p.cd<=0)firePlayer();
  }
 
- // Update player 3D elf mesh
- p.mesh.position.set(p.x,p.y,p.z);
- if(p.emote>0){
-  p.mesh.rotation.y=p.yaw+Math.PI+S.t*9;
-  p.mesh.userData.aL.rotation.z=Math.sin(S.t*16)*.9+.7;
-  p.mesh.userData.aR.rotation.z=-Math.sin(S.t*16)*.9-.7;
- }else{
-  p.mesh.rotation.y=p.yaw+Math.PI;
-  p.mesh.userData.aL.rotation.z=0;p.mesh.userData.aR.rotation.z=0;
-  const sw=S.phase==='play'?Math.sin(p.anim)*.65:0;
-  p.mesh.userData.lL.rotation.x=sw;p.mesh.userData.lR.rotation.x=-sw;
-  p.mesh.userData.aL.rotation.x=-sw;p.mesh.userData.aR.rotation.x=-.95; // aiming pose
+ // Animate Holographic Cyan Blueprint Ghost when active!
+ if(S.phase==='play'&&S.bpMode){
+  const sn=getBuildSnap(p.yaw,p.x,p.z);
+  bpWall.visible=S.bpMode==='wall';bpRamp.visible=S.bpMode==='ramp';
+  const bp=S.bpMode==='wall'?bpWall:bpRamp;
+  bp.position.set(sn.gx,sn.gy+(S.bpMode==='wall'?1.7:0),sn.gz);
+  bp.rotation.y=S.bpMode==='wall'?sn.snapAng:sn.snapAng+Math.PI/2;
+  holoMat.opacity=.24+Math.sin(S.t*6)*.08;
+ }else{bpWall.visible=false;bpRamp.visible=false}
+
+ // Animate snappy pop-in scale on newly built walls & ramps!
+ for(const b of S.builds){
+  if(b.alive&&b.pop<1){b.pop=Math.min(1,b.pop+dt*7.5);b.mesh.scale.set(1,b.pop,1)}
  }
 
- // Storm shrinking cycle
- const st=S.storm;
- st.timer-=dt;
+ // Animate Articulated Blender Elf Character (Legs, Arms, Pickaxe Swing, Glider Grip, Emote!)
+ p.mesh.position.set(p.x,p.y,p.z);
+ const ud=p.mesh.userData;
+ if(p.emote>0){
+  p.mesh.rotation.y=p.yaw+Math.PI+S.t*8.5;
+  if(ud.aL)ud.aL.rotation.z=Math.sin(S.t*16)*.9+.8;
+  if(ud.aR)ud.aR.rotation.z=-Math.sin(S.t*16)*.9-.8;
+  if(ud.lL)ud.lL.rotation.x=Math.sin(S.t*16)*.45;
+  if(ud.lR)ud.lR.rotation.x=-Math.sin(S.t*16)*.45;
+ }else{
+  p.mesh.rotation.y=p.yaw+Math.PI;
+  if(ud.aL)ud.aL.rotation.z=0;if(ud.aR)ud.aR.rotation.z=0;
+  const sw=S.phase==='play'?Math.sin(p.anim)*.7:0;
+  if(ud.lL)ud.lL.rotation.x=sw;
+  if(ud.lR)ud.lR.rotation.x=-sw;
+  if(p.gliding){
+   if(ud.aL)ud.aL.rotation.x=-2.7;if(ud.aR)ud.aR.rotation.x=-2.7;
+  }else{
+   if(ud.aL)ud.aL.rotation.x=-sw*.85;
+   if(ud.aR)ud.aR.rotation.x=p.swingT>0?(-1.8+Math.sin(p.swingT*14)*1.2):-1.15-S.recoil*3.2;
+  }
+ }
+
+ // Storm Shrinking Cycle
+ const st=S.storm;st.timer-=dt;
  if(!st.shrinking&&st.timer<=0){
   st.shrinking=true;st.timer=20;
-  toast('⚠️ BLIZZARD STORM IS SHRINKING!','#c084fc',2.8);
-  sfx(220,.3,'sawtooth',.05,140);
+  toast('BLIZZARD STORM IS CLOSING IN!','#d8b4fe',2.8);sfx(220,.3,'sawtooth',.05,140);
  }else if(st.shrinking){
   const shrinkSpd=(st.r-st.targetR)/Math.max(.5,st.timer);
   st.r=Math.max(st.targetR,st.r-shrinkSpd*dt);
   if(st.timer<=0){
    st.shrinking=false;st.phase++;
-   const targets=[74,42,18,4,1];
-   st.targetR=targets[Math.min(targets.length-1,st.phase)];
-   st.timer=18;
+   const targets=[74,42,18,4,1];st.targetR=targets[Math.min(targets.length-1,st.phase)];st.timer=18;
   }
  }
- stormWall.position.set(st.cx,50,st.cz);
- stormWall.scale.set(st.r,1,st.r);
+ stormWall.position.set(st.cx,52,st.cz);stormWall.scale.set(st.r,1,st.r);
  const inStorm=S.phase==='play'&&Math.hypot(p.x-st.cx,p.z-st.cz)>st.r;
  $('stormFx').style.opacity=inStorm?.9:0;
  if(inStorm){
   p.hp=Math.max(0,p.hp-4.5*dt);
-  if(p.hp<=0)finishMatch(false,'Frozen solid in the Blizzard Storm.');
+  if(p.hp<=0)finishMatch(false,'Frozen solid in the Aurora Blizzard Storm.');
  }
 
- // AI Bots: rotate into safe zone, fight each other AND the player!
+ // AI Bots
  for(const bt of S.bots){
   if(!bt.alive)continue;
   if(bt.wallCd>0)bt.wallCd-=dt;
   const fl=heightAt(bt.x,bt.z);
   if(bt.y>fl+.1){bt.y=Math.max(fl,bt.y-14*dt);bt.mesh.position.set(bt.x,bt.y,bt.z);continue}
-  // Storm tick on bots
   if(Math.hypot(bt.x-st.cx,bt.z-st.cz)>st.r){
    bt.hp-=4.5*dt;
    if(bt.hp<=0){damageBot(bt,99,'Storm',false,null);continue}
   }
-  // Find nearest target (player or another bot!)
-  let targ=null,td=52;
+  let targ=null,td=54;
   if(S.phase==='play'){const dp=Math.hypot(p.x-bt.x,p.z-bt.z);if(dp<td){td=dp;targ={x:p.x,y:p.y,z:p.z,isP:true}}}
   for(const o of S.bots){if(o===bt||!o.alive)continue;const d=Math.hypot(o.x-bt.x,o.z-bt.z);if(d<td){td=d;targ={x:o.x,y:o.y,z:o.z,bot:o}}}
-  // Rotate toward safe circle if outside
   const ds=Math.hypot(bt.x-st.cx,bt.z-st.cz);
   if(ds>st.r-8){
    bt.ang=Math.atan2(st.cx-bt.x,st.cz-bt.z);
    bt.x+=Math.sin(bt.ang)*7.2*dt;bt.z+=Math.cos(bt.ang)*7.2*dt;
   }else if(targ){
    bt.ang=Math.atan2(targ.x-bt.x,targ.z-bt.z);
-   const strafe=Math.sin(S.t*2+bt.x)*3.5;
-   const mv=td>16?5.4:(td<8?-3.5:0);
+   const strafe=Math.sin(S.t*2+bt.x)*3.5,mv=td>16?5.4:(td<8?-3.5:0);
    bt.x+=(Math.sin(bt.ang)*mv+Math.cos(bt.ang)*strafe)*dt;
    bt.z+=(Math.cos(bt.ang)*mv-Math.sin(bt.ang)*strafe)*dt;
    bt.cd-=dt;
-   if(bt.cd<=0&&td<44){
+   if(bt.cd<=0&&td<45){
     bt.cd=bt.weap==='shot'?1.4:.95+Math.random()*.6;
-    const dx=targ.x-bt.x,dy=(targ.y+1.1)-(bt.y+1.2),dz=targ.z-bt.z,l=Math.hypot(dx,dy,dz)||1;
-    const sp=.075;
-    fireBolt(bt.x,bt.y+1.25,bt.z,dx/l+(Math.random()-.5)*sp,dy/l+(Math.random()-.5)*sp*.5,dz/l+(Math.random()-.5)*sp,bt.weap==='shot'?11:8,48,0xff7a5c,false,bt.weap,bt);
+    const dx=targ.x-bt.x,dy=(targ.y+1.1)-(bt.y+1.2),dz=targ.z-bt.z,l=Math.hypot(dx,dy,dz)||1,sp=.072;
+    fireBolt(bt.x,bt.y+1.25,bt.z,dx/l+(Math.random()-.5)*sp,dy/l+(Math.random()-.5)*sp*.5,dz/l+(Math.random()-.5)*sp,bt.weap==='shot'?11:8,50,0xff6b52,false,bt.weap,bt);
    }
   }else{
    bt.aiT-=dt;if(bt.aiT<=0){bt.aiT=2+Math.random()*3;bt.ang+=(Math.random()-.5)*2.4}
    bt.x+=Math.sin(bt.ang)*4.2*dt;bt.z+=Math.cos(bt.ang)*4.2*dt;
   }
-  bt.y=heightAt(bt.x,bt.z);collideStatic(bt,.55);bt.anim+=dt*8;
+  bt.y=heightAt(bt.x,bt.z);collideStatic(bt,.55);bt.anim+=dt*8.5;
   bt.mesh.position.set(bt.x,bt.y,bt.z);bt.mesh.rotation.y=bt.ang;
-  if(bt.mesh.userData.lL){const s=Math.sin(bt.anim)*.5;bt.mesh.userData.lL.rotation.x=s;bt.mesh.userData.lR.rotation.x=-s}
+  const bu=bt.mesh.userData;
+  if(bu.lL){const s=Math.sin(bt.anim)*.55;bu.lL.rotation.x=s;bu.lR.rotation.x=-s}
+  if(bu.aR)bu.aR.rotation.x=-1.05;
  }
 
- // Projectile bolts (hit walls, cabins, bots, and player!)
+ // Projectile Bolts (with Headshot Crits!)
  for(const b of S.bolts){
   b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.l-=dt;b.mesh.position.set(b.x,b.y,b.z);
-  if(b.y<heightAt(b.x,b.z)){b.l=0;burst(b.x,b.y,b.z,[0xffffff,0xd8ecff],4,5)}
-  // Hit built walls/ramps
+  if(b.y<heightAt(b.x,b.z)){b.l=0;burst(b.x,b.y,b.z,[0xffffff,0xd8ecff],5,5)}
   if(b.l>0)for(const bl of S.builds){
    if(!bl.alive)continue;
    if(Math.hypot(b.x-bl.x,b.z-bl.z)<2.1&&b.y>=bl.y&&b.y<=bl.y+3.5){
-    bl.hp-=b.dmg;b.l=0;burst(b.x,b.y,b.z,[0xa85c2c,0xfff4e6],6,6);
+    bl.hp-=b.dmg;b.l=0;burst(b.x,b.y,b.z,[0xb4602c,0xfff4e6],7,6);
     if(bl.hp<=0){bl.alive=false;dyn.remove(bl.mesh)}
     break;
    }
   }
-  // Hit cabins
-  if(b.l>0)for(const c of CABINS){if(Math.hypot(b.x-c.x,b.z-c.z)<c.r&&b.y<c.h){b.l=0;burst(b.x,b.y,b.z,[0xfff4e6],4,4);break}}
-  // Hit bots
+  if(b.l>0)for(const c of CABINS){if(Math.hypot(b.x-c.x,b.z-c.z)<c.r&&b.y<c.h){b.l=0;burst(b.x,b.y,b.z,[0xfff4e6],5,4);break}}
   if(b.l>0)for(const bt of S.bots){
    if(!bt.alive||bt===b.ownerBot)continue;
-   if(Math.hypot(b.x-bt.x,b.z-bt.z)<.95&&Math.abs(b.y-(bt.y+1.0))<1.2){
-    b.l=0;damageBot(bt,b.dmg,b.wName,b.fromPlayer,b.ownerBot);break;
+   if(Math.hypot(b.x-bt.x,b.z-bt.z)<.95&&Math.abs(b.y-(bt.y+1.05))<1.25){
+    const isCrit=b.y>bt.y+1.48;
+    b.l=0;damageBot(bt,b.dmg,b.wName,b.fromPlayer,b.ownerBot,isCrit);break;
    }
   }
-  // Hit player
   if(b.l>0&&!b.fromPlayer&&S.phase==='play'){
    if(Math.hypot(b.x-p.x,b.z-p.z)<.95&&Math.abs(b.y-(p.y+1.0))<1.2){
     b.l=0;hurtPlayer(b.dmg,`Eliminated by ${b.ownerBot?b.ownerBot.name:'a rogue elf'}.`);
@@ -1117,96 +1392,153 @@ function update(dt){
  }
  S.bolts=S.bolts.filter(b=>b.l>0);
 
- // Chest pulse & proximity prompt
+ // Chest pulse & prompt
  let nearChest=false;
  for(const ch of S.chests){
   if(ch.open)continue;
-  ch.glow.rotation.y=S.t*1.5;
-  if(S.phase==='play'&&Math.hypot(ch.x-p.x,ch.z-p.z)<3.4)nearChest=true;
+  ch.glow.rotation.y=S.t*1.6;
+  if(S.phase==='play'&&Math.hypot(ch.x-p.x,ch.z-p.z)<3.6)nearChest=true;
  }
  $('prompt').style.display=nearChest?'block':'none';
 
- // Particles & snow
+ // Cozy curling chimney smoke puffs!
+ S.smokeT-=dt;
+ if(S.smokeT<=0&&CHIMNEYS.length){
+  S.smokeT=.28;
+  const ch=CHIMNEYS[Math.floor(Math.random()*CHIMNEYS.length)];
+  if(Math.hypot(ch.x-p.x,ch.z-p.z)<95)burst(ch.x,ch.y,ch.z,[0xdbeafe,0x94a3b8],1,1.2,-2.4,2.4);
+ }
+
+ // Particles & Falling Snow
  for(let i=0;i<NP;i++){
   const d=pData[i];if(d.l<=0)continue;
-  d.l-=dt;d.vy-=16*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;
-  pMeshes[i].position.set(d.x,d.y,d.z);if(d.l<=0)pMeshes[i].visible=false;
+  d.l-=dt;d.vy-=d.grav*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;
+  pMeshes[i].position.set(d.x,d.y,d.z);
+  pMeshes[i].material.opacity=Math.max(0,d.l/d.ml);
+  if(d.l<=0)pMeshes[i].visible=false;
  }
  const sa=snGeo.attributes.position;
- for(let i=0;i<SN;i++){sa.array[i*3+1]-=dt*3.5;if(sa.array[i*3+1]<0)sa.array[i*3+1]+=36}
+ for(let i=0;i<SN;i++){sa.array[i*3+1]-=dt*3.8;if(sa.array[i*3+1]<0)sa.array[i*3+1]+=38}
  sa.needsUpdate=true;snowPts.position.set(p.x,Math.max(0,p.y-4),p.z);
+ if(!LOW){sun.position.set(p.x+52,66,p.z+38);sun.target.position.set(p.x,p.y,p.z);sun.target.updateMatrixWorld()}
 
- // Follow shadows smoothly around player
- if(!LOW){sun.position.set(p.x+45,78,p.z+35);sun.target.position.set(p.x,p.y,p.z);sun.target.updateMatrixWorld()}
-
- // Third-person over-the-shoulder Fortnite Camera!
+ // Smooth Over-the-Shoulder Fortnite Camera + Sprint FOV Punch + Micro Screen-Shake!
  const isSniperAds=S.ads&&p.inv[p.slot]?.k==='sniper';
- const wantFov=isSniperAds?28:(S.ads?46:68);
+ const wantFov=isSniperAds?24:(S.ads?44:(isSprinting?73:66));
  cam.fov+=(wantFov-cam.fov)*Math.min(1,dt*10);cam.updateProjectionMatrix();
- $('xh').className='xh'+(S.xhHit>0?' hit':'')+(isSniperAds?' sniper':'');
+ $('xh').className='xh'+(S.xhHit>0?' hit':'');
+ $('scopeOv').classList.toggle('on',isSniperAds);
  $('hurtFx').style.opacity=S.hurtT>0?.85:0;
 
  if(S.phase==='bus'){
-  cam.position.set(S.bus.x-Math.sin(S.bus.ang)*16,58,S.bus.z-Math.cos(S.bus.ang)*16);
-  cam.lookAt(S.bus.x,49,S.bus.z);
+  cam.position.set(S.bus.x-Math.sin(S.bus.ang)*17,58,S.bus.z-Math.cos(S.bus.ang)*17);
+  cam.lookAt(S.bus.x,50,S.bus.z);
+  S.camPos.copy(cam.position);
  }else{
-  const dist=S.phase==='drop'?8.5:(isSniperAds?.6:(S.ads?2.4:4.6));
-  const shoulder=isSniperAds?0:.75;
+  const dist=S.phase==='drop'?8.6:(isSniperAds?.5:(S.ads?2.3:4.6));
+  const shoulder=isSniperAds?0:.78;
   const sy=Math.sin(p.yaw),cy=Math.cos(p.yaw),cp=Math.cos(p.pitch),sp=Math.sin(p.pitch);
-  const cx=p.x+sy*dist*cp+cy*shoulder,cy0=Math.max(heightAt(p.x,p.z)+.6,p.y+1.85-sp*dist),cz=p.z+cy*dist*cp-sy*shoulder;
-  cam.position.set(cx,cy0,cz);
-  cam.rotation.order='YXZ';cam.rotation.y=p.yaw;cam.rotation.x=p.pitch;cam.rotation.z=0;
+  const tx=p.x+sy*dist*cp+cy*shoulder;
+  const ty=Math.max(heightAt(p.x,p.z)+.65,p.y+1.88-sp*dist);
+  const tz=p.z+cy*dist*cp-sy*shoulder;
+  S.camPos.lerp(tmpV.set(tx,ty,tz),Math.min(1,dt*18));
+  const sx=(Math.random()-.5)*S.shake,sy2=(Math.random()-.5)*S.shake;
+  cam.position.set(S.camPos.x+sx,S.camPos.y+sy2,S.camPos.z);
+  cam.rotation.order='YXZ';cam.rotation.y=p.yaw;cam.rotation.x=p.pitch+S.recoil;cam.rotation.z=0;
  }
+
+ // Project 3D Floating Fortnite Damage Numbers to Screen!
+ for(let i=dmgPops.length-1;i>=0;i--){
+  const dp=dmgPops[i];dp.t+=dt;dp.y+=dt*1.4;
+  if(dp.t>.75){dp.el.remove();dmgPops.splice(i,1);continue}
+  tmpV.set(dp.x,dp.y,dp.z).project(cam);
+  if(tmpV.z>1){dp.el.style.opacity='0';continue}
+  const sx=(tmpV.x*.5+.5)*innerWidth,sy=(-tmpV.y*.5+.5)*innerHeight;
+  dp.el.style.left=`${sx}px`;dp.el.style.top=`${sy}px`;
+  dp.el.style.opacity=String(1-dp.t/.75);
+ }
+
  updateHud();
 }
 
-// ---------- HUD + Minimap ----------
+// ---------- HUD: Top Bearing Compass + Stylized Topographic Minimap ----------
 const mapC=$('map'),mg=mapC.getContext('2d');
+const compC=$('compC'),cg=compC.getContext('2d');
 function updateHud(){
  const p=S.p,alive=1+S.bots.filter(b=>b.alive).length;
  $('alive').textContent=alive;$('elims').textContent=p.elims;
- $('shBar').style.width=`${p.sh}%`;$('shTxt').textContent=`SHIELD ${Math.ceil(p.sh)}`;
- $('hpBar').style.width=`${p.hp}%`;$('hpTxt').textContent=`HP ${Math.ceil(p.hp)}`;
- $('matsTxt').textContent=`🧱 MATS: ${p.mats}`;
+ $('shBar').style.width=$('shTrail').style.width=`${p.sh}%`;$('shTxt').textContent=Math.ceil(p.sh);
+ $('hpBar').style.width=$('hpTrail').style.width=`${p.hp}%`;$('hpTxt').textContent=Math.ceil(p.hp);
+ $('matsTxt').innerHTML=`MATS: <b>${p.mats}</b>`;
  const st=S.storm,sec=Math.max(0,Math.ceil(st.timer));
  $('stormLbl').textContent=(st.shrinking?'BLIZZARD CLOSING ':'BLIZZARD IN ')+`0:${String(sec).padStart(2,'0')}`;
 
- // Draw Island Minimap + Safe Circle + Storm Circle + POIs!
- const mw=mapC.width,sc=mw/230,ox=mw/2,oz=mw/2;
- mg.fillStyle='#103354';mg.fillRect(0,0,mw,mw);
- mg.fillStyle='#dceaf8';mg.beginPath();mg.arc(ox,oz,ISLAND_R*sc,0,7);mg.fill();
- // POIs
- mg.fillStyle='#6d4c30';
- for(const c of CABINS)mg.fillRect(ox+c.x*sc-2,oz+c.z*sc-2,4,4);
- // Unopened chests (tiny gold glints)
- mg.fillStyle='#f7d046';
- for(const ch of S.chests)if(!ch.open)mg.fillRect(ox+ch.x*sc-1,oz+ch.z*sc-1,2,2);
- // Next safe zone (white ring) + current storm wall (purple ring)
- mg.strokeStyle='rgba(255,255,255,.9)';mg.lineWidth=1.5;mg.beginPath();mg.arc(ox+st.cx*sc,oz+st.cz*sc,st.targetR*sc,0,7);mg.stroke();
- mg.strokeStyle='#c084fc';mg.lineWidth=2.5;mg.beginPath();mg.arc(ox+st.cx*sc,oz+st.cz*sc,st.r*sc,0,7);mg.stroke();
- // Battle sleigh if active
- if(S.phase==='bus'){mg.fillStyle='#e0243f';mg.fillRect(ox+S.bus.x*sc-3,oz+S.bus.z*sc-3,6,6)}
- // Player arrow
+ // Nearest POI Name Banner
+ let nearPoi='NORTH POLE ISLAND';
+ for(const poi of POIS){if(Math.hypot(p.x-poi.x,p.z-poi.z)<poi.r+10){nearPoi=poi.name;break}}
+ $('poiTag').textContent=nearPoi;
+
+ // Draw Top Bearing Compass (N / NE / E / SE / S / SW / W / NW + Storm Eye Marker!)
+ const cw=compC.width,ch=compC.height;
+ cg.clearRect(0,0,cw,ch);
+ const deg=((-p.yaw*180/Math.PI)%360+360)%360;
+ const pxPerDeg=2.4;
+ const marks={0:'N',45:'NE',90:'E',135:'SE',180:'S',225:'SW',270:'W',315:'NW'};
+ cg.font='700 11px "Chakra Petch",sans-serif';cg.textAlign='center';
+ for(let d=-75;d<=75;d+=15){
+  const worldDeg=(Math.round((deg+d)/15)*15%360+360)%360;
+  let diff=worldDeg-deg;if(diff>180)diff-=360;if(diff<-180)diff+=360;
+  const x=cw/2+diff*pxPerDeg;
+  const lbl=marks[worldDeg];
+  cg.fillStyle=lbl?'#f7d046':'rgba(255,255,255,.55)';
+  cg.fillRect(x-.5,lbl?2:6,1,lbl?6:4);
+  cg.fillText(lbl||String(worldDeg),x,21);
+ }
+ // Purple Storm-Eye diamond on compass!
+ const eyeDeg=((Math.atan2(st.cx-p.x,-(st.cz-p.z))*180/Math.PI)%360+360)%360;
+ let ed=eyeDeg-deg;if(ed>180)ed-=360;if(ed<-180)ed+=360;
+ if(Math.abs(ed)<74){
+  const ex=cw/2+ed*pxPerDeg;
+  cg.fillStyle='#c084fc';cg.beginPath();cg.moveTo(ex,4);cg.lineTo(ex+5,9);cg.lineTo(ex,14);cg.lineTo(ex-5,9);cg.fill();
+ }
+
+ // Topographic Island Minimap
+ const mw=mapC.width,sc=mw/228,ox=mw/2,oz=mw/2;
+ mg.fillStyle='#0b2644';mg.fillRect(0,0,mw,mw);
+ mg.fillStyle='#d4e6f8';mg.beginPath();mg.arc(ox,oz,ISLAND_R*sc,0,7);mg.fill();
+ mg.fillStyle='#e8f3ff';mg.beginPath();mg.arc(ox,oz,(ISLAND_R-14)*sc,0,7);mg.fill();
+ // Frozen pond on minimap
+ mg.fillStyle='#38bdf8';mg.beginPath();mg.arc(ox+26*sc,oz-24*sc,13*sc,0,7);mg.fill();
+ // Cabins & chests
+ mg.fillStyle='#6b4226';for(const c of CABINS)mg.fillRect(ox+c.x*sc-2,oz+c.z*sc-2,4,4);
+ mg.fillStyle='#f7d046';for(const ch of S.chests)if(!ch.open)mg.fillRect(ox+ch.x*sc-1,oz+ch.z*sc-1,2,2);
+ // Safe zone & Storm ring
+ mg.strokeStyle='rgba(255,255,255,.9)';mg.lineWidth=1.4;mg.beginPath();mg.arc(ox+st.cx*sc,oz+st.cz*sc,st.targetR*sc,0,7);mg.stroke();
+ mg.strokeStyle='#c084fc';mg.lineWidth=2.4;mg.beginPath();mg.arc(ox+st.cx*sc,oz+st.cz*sc,st.r*sc,0,7);mg.stroke();
+ if(S.phase==='bus'){mg.fillStyle='#ef4444';mg.fillRect(ox+S.bus.x*sc-3,oz+S.bus.z*sc-3,6,6)}
  const px=ox+p.x*sc,pz=oz+p.z*sc;
- mg.fillStyle='#1d4ed8';mg.beginPath();mg.arc(px,pz,4,0,7);mg.fill();
- mg.fillStyle='#fff';mg.beginPath();mg.arc(px,pz,2.5,0,7);mg.fill();
- mg.strokeStyle='#fff';mg.lineWidth=1.8;mg.beginPath();mg.moveTo(px,pz);mg.lineTo(px-Math.sin(p.yaw)*8,pz-Math.cos(p.yaw)*8);mg.stroke();
+ mg.fillStyle='#1d4ed8';mg.beginPath();mg.arc(px,pz,4.2,0,7);mg.fill();
+ mg.fillStyle='#fff';mg.beginPath();mg.arc(px,pz,2.4,0,7);mg.fill();
+ mg.strokeStyle='#fff';mg.lineWidth=1.8;mg.beginPath();mg.moveTo(px,pz);mg.lineTo(px-Math.sin(p.yaw)*8.5,pz-Math.cos(p.yaw)*8.5);mg.stroke();
 }
 
-// ---------- Loop ----------
+// ---------- Main Render Loop ----------
 const clock=new THREE.Clock();
 function frame(){
  const dt=Math.min(.05,clock.getDelta());
+ skyUniforms.uTime.value+=dt;
+ stormUniforms.uTime.value+=dt;
  if(S&&S.run&&!S.paused)update(dt);
  else{
-  // Scenic lobby island flyover!
   const a=performance.now()*.00018;
-  cam.position.set(Math.cos(a)*72,38,Math.sin(a)*72);cam.lookAt(0,4,0);
+  cam.position.set(Math.cos(a)*68,34,Math.sin(a)*68);cam.lookAt(0,4,0);
  }
- R.render(scene,cam);
+ if(composer)composer.render();
+ else R.render(scene,cam);
  requestAnimationFrame(frame);
 }
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(S)S.run=false;try{localStorage.setItem('elfniteQ','low')}catch(_){}$('overT').textContent='GRAPHICS RESET';$('overP').textContent='WebGL context lost. Tap Ready Up to reload in Fast mode.';$('again').onclick=()=>location.reload();$('over').hidden=false});
+loadAllAssets();
 frame();
 </script>
 </body></html>
