@@ -15,6 +15,7 @@ DIRS = {  # source folder -> v2 folder
     'last-elf-standing': 'last-elf-standing',
     'elf-cam': 'elf-cam',
     'ransom-notes': 'ransom-notes',
+    'elfnite': 'elfnite',
 }
 # Specific sentences first (pronouns, story), then general name swaps.
 SPECIFIC = {
@@ -32,6 +33,10 @@ SPECIFIC = {
     'ransom-notes': [
         ('["Valarie","V"],', ''), ('["All three","A"]', '["Both","A"]'),
         ('DO NOT TELL ELLIE. DO NOT TELL VALARIE. JUST', 'DO NOT TELL MR. MOOSE. JUST'),
+    ],
+    'elfnite': [
+        ('   <button class="skin" data-s="2">VALARIE<small>Stacker</small></button>\n', ''),
+        (" {name:'VALARIE',model:'valarie',hair:0x5e3418,scale:.95,floppy:false,bow:true},\n", ''),
     ],
     'index.html': [
         ('or "catch" Ellie, Logan and Valarie in your living room.', 'or "catch" Mr. Moose and Jack Frost in your living room.'),

@@ -192,7 +192,12 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
 const $=id=>document.getElementById(id);
 const mobile=matchMedia('(pointer:coarse)').matches;
@@ -212,28 +217,42 @@ R.setPixelRatio(LOW?Math.min(devicePixelRatio||1,1.25):Math.min(devicePixelRatio
 R.setSize(innerWidth,innerHeight);
 R.outputColorSpace=THREE.SRGBColorSpace;
 R.toneMapping=THREE.ACESFilmicToneMapping;
-R.toneMappingExposure=1.12;
+R.toneMappingExposure=LOW?1.12:.95;
 R.shadowMap.enabled=!LOW;
 R.shadowMap.type=THREE.PCFSoftShadowMap;
 
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x1f4b82);
-scene.fog=new THREE.FogExp2(0x28568f,0.0046);
-if(!LOW){const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.32}
+scene.background=new THREE.Color(0x9fbbd8);
+scene.fog=new THREE.FogExp2(0xbcd0e2,LOW?0.0042:0.0026);
+// Blender-rendered winter sky: background plus image-based lighting (sun direction matches the sun light below)
+new THREE.TextureLoader().load('sky.jpg',t=>{t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;scene.background=t;
+ if(!LOW){const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromEquirectangular(t).texture;scene.environmentIntensity=.9;pm.dispose()}});
 const cam=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.2,360);
-addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight);if(comp){comp.setSize(innerWidth,innerHeight);gtao&&gtao.setSize(innerWidth,innerHeight)}});
 
 // Bright crisp Fortnite-winter lighting!
-scene.add(new THREE.AmbientLight(0xb8d8ff,.65));
-scene.add(new THREE.HemisphereLight(0xaad8ff,0x4a382c,.72));
-const sun=new THREE.DirectionalLight(0xfff4de,1.65);sun.position.set(60,95,45);
+scene.add(new THREE.AmbientLight(0xb8d8ff,LOW?.65:.12));
+scene.add(new THREE.HemisphereLight(0xaad8ff,0x4a382c,LOW?.72:.3));
+const SUN_OFF=[60,48,40];
+const sun=new THREE.DirectionalLight(LOW?0xfff4de:0xffe6c4,LOW?1.65:3.1);sun.position.set(...SUN_OFF);
 if(!LOW){
- sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.04;sun.shadow.radius=3;
  sun.shadow.camera.near=10;sun.shadow.camera.far=200;
  const ss=56;sun.shadow.camera.left=-ss;sun.shadow.camera.right=ss;sun.shadow.camera.top=ss;sun.shadow.camera.bottom=-ss;
  sun.shadow.bias=-0.0012;
 }
 scene.add(sun,sun.target);
+
+// ---------- post-processing (HD only): ambient occlusion, glow, multisampled edges ----------
+let comp=null,gtao=null;
+if(!LOW){try{
+ const rt=new THREE.WebGLRenderTarget(innerWidth,innerHeight,{type:THREE.HalfFloatType,samples:4});
+ comp=new EffectComposer(R,rt);comp.setPixelRatio(R.getPixelRatio());comp.setSize(innerWidth,innerHeight);
+ comp.addPass(new RenderPass(scene,cam));
+ gtao=new GTAOPass(scene,cam,innerWidth,innerHeight);gtao.blendIntensity=.85;gtao.updateGtaoMaterial({radius:1.1,distanceExponent:1.6,thickness:1.2,scale:1});gtao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:12});comp.addPass(gtao);
+ comp.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),.32,.55,.92));
+ comp.addPass(new OutputPass());
+}catch(e){console.warn('post off',e);comp=null}}
 
 // ---------- audio ----------
 let ac=null,muted=false;
@@ -271,6 +290,14 @@ const snowGroundTex=mkTex(512,512,(g,w,h)=>{
   g.fillStyle=`rgb(${v-6},${v},${Math.min(255,v+10)})`;g.fillRect(x,y,3,3);
  }
 },[18,18]);
+
+function mkNormal(n,hf,rep,str=2){const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),im=g.createImageData(n,n),H=new Float32Array(n*n);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++)H[y*n+x]=hf(x/n,y/n);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const dx=(H[y*n+(x+1)%n]-H[y*n+(x-1+n)%n])*str,dy=(H[((y+1)%n)*n+x]-H[((y-1+n)%n)*n+x])*str,l=Math.hypot(dx,dy,1),i=(y*n+x)*4;
+  im.data[i]=(-dx/l*.5+.5)*255;im.data[i+1]=(-dy/l*.5+.5)*255;im.data[i+2]=(1/l*.5+.5)*255;im.data[i+3]=255}
+ g.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=ANISO;return t}
+const TAU=Math.PI*2;
+const snowNorm=LOW?null:mkNormal(256,(u,v)=>Math.sin((u*3+v*1+Math.sin(v*TAU*2)*.08)*TAU*2)*.6+Math.sin((u*-2+v*5)*TAU)*.25+prnd(Math.floor(u*256),Math.floor(v*256))*.35,18,3.2);
 
 const gingerWallTex=mkTex(256,256,(g,w,h)=>{
  g.fillStyle='#a85c2c';g.fillRect(0,0,w,h);
@@ -355,19 +382,31 @@ for(let i=0;i<tp.count;i++){
 }
 tGeo.setAttribute('color',new THREE.BufferAttribute(tc,3));
 tGeo.computeVertexNormals();
-const terrain=new THREE.Mesh(tGeo,MAT({map:snowGroundTex,vertexColors:true,roughness:.9}));
+const terrain=new THREE.Mesh(tGeo,LOW?MAT({map:snowGroundTex,vertexColors:true,roughness:.9}):new THREE.MeshPhysicalMaterial({map:snowGroundTex,vertexColors:true,roughness:.78,normalMap:snowNorm,normalScale:new THREE.Vector2(.55,.55),sheen:.6,sheenColor:new THREE.Color(0xdfeeff),sheenRoughness:.4}));
 terrain.receiveShadow=!LOW;scene.add(terrain);
 
 // Arctic Ocean plane
-const ocean=new THREE.Mesh(new THREE.PlaneGeometry(600,600),GLOSS(0x165e8a,.2,.22));
+const waveNorm=LOW?null:mkNormal(256,(u,v)=>Math.sin((u*3+v)*TAU+Math.sin(v*TAU*2)*.6)*.45+Math.sin((-u*2+v*5)*TAU+1)*.3+Math.sin((u*7+v*4)*TAU)*.15+Math.sin((u*11-v*6)*TAU+2)*.1,26,1.6);
+const ocean=new THREE.Mesh(new THREE.PlaneGeometry(600,600),LOW?GLOSS(0x165e8a,.2,.22):new THREE.MeshPhysicalMaterial({color:0x0b3a58,roughness:.14,metalness:0,normalMap:waveNorm,normalScale:new THREE.Vector2(.35,.35),clearcoat:.6,clearcoatRoughness:.1}));
 ocean.rotation.x=-Math.PI/2;ocean.position.y=-1.35;scene.add(ocean);
 
 // Distant snowy mountain peaks ring
-const mtnMat=MAT({color:0xd2e4f8,roughness:.92});
+// Rugged peaks: ridged-noise displaced cones, snow on top and on gentle slopes, blue-grey rock on steep faces
+const hsh=(x,y,z)=>{const v=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return v-Math.floor(v)};
+function vnoise(x,y,z){const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),fx=x-X,fy=y-Y,fz=z-Z,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),w=fz*fz*(3-2*fz),L=(a,b,t)=>a+(b-a)*t;
+ return L(L(L(hsh(X,Y,Z),hsh(X+1,Y,Z),u),L(hsh(X,Y+1,Z),hsh(X+1,Y+1,Z),u),v),L(L(hsh(X,Y,Z+1),hsh(X+1,Y,Z+1),u),L(hsh(X,Y+1,Z+1),hsh(X+1,Y+1,Z+1),u),v),w)*2-1}
+function ridged(x,y,z){let s=0,a=.5,f=1;for(let o=0;o<5;o++){s+=a*(1-Math.abs(vnoise(x*f,y*f,z*f)));a*=.5;f*=2.03}return s}
+const mtnMat=MAT({vertexColors:true,roughness:.9});
 for(let i=0;i<14;i++){
- const a=i*Math.PI*2/14,r=148+(i%3)*12,h=28+(i%4)*10;
- const m=new THREE.Mesh(new THREE.ConeGeometry(28,h,6),mtnMat);
- m.position.set(Math.cos(a)*r,h/2-4,Math.sin(a)*r);scene.add(m);
+ const a=i*Math.PI*2/14,r=148+(i%3)*12,h=34+(i%4)*12,seg=LOW?20:56,geo=new THREE.ConeGeometry(30,h,seg,LOW?8:22);
+ const pp=geo.attributes.position,col=new Float32Array(pp.count*3),q=i*7.31;
+ for(let k=0;k<pp.count;k++){const x=pp.getX(k),y=pp.getY(k),z=pp.getZ(k),t=(y+h/2)/h,n=ridged(x*.06+q,y*.06,z*.06);
+  const sc=1+(n-.55)*.9*(1-t*.6);pp.setXYZ(k,x*sc,y+(n-.5)*h*.18*(1-t)*(t>.98?0:1),z*sc)}
+ geo.computeVertexNormals();const nn=geo.attributes.normal;
+ for(let k=0;k<pp.count;k++){const t=(pp.getY(k)+h/2)/h,ny=nn.getY(k),snow=ny>.62-t*.35+vnoise(pp.getX(k)*.3,pp.getY(k)*.3,pp.getZ(k)*.3+q)*.12;
+  const c=snow?[.93,.95,.99]:[.42+t*.1,.47+t*.1,.56+t*.08];col[k*3]=c[0];col[k*3+1]=c[1];col[k*3+2]=c[2]}
+ geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+ const m=new THREE.Mesh(geo,mtnMat);m.position.set(Math.cos(a)*r,h/2-6,Math.sin(a)*r);m.rotation.y=i;scene.add(m);
 }
 
 // Static world geometry: Cabins, Trees, Rocks (harvestable for mats!)
@@ -384,6 +423,8 @@ function addCabin(cx,cz,w,d,h,rot=0){
  g.position.set(cx,y-.3,cz);g.rotation.y=rot;scene.add(g);
  CABINS.push({x:cx,z:cz,w,d,h:h+y,r:Math.max(w,d)*.52});
 }
+const snowCapGeo=new THREE.ConeGeometry(.78,1.4,10,1,true);{const pp=snowCapGeo.attributes.position;for(let i=0;i<pp.count;i++){if(pp.getY(i)<0){const a=Math.atan2(pp.getZ(i),pp.getX(i));pp.setY(i,pp.getY(i)+Math.sin(a*5)*.12)}}snowCapGeo.computeVertexNormals();snowCapGeo.scale(1,.55,1)}
+const snowCapMat=MAT({color:0xf4f8ff,roughness:.85,side:THREE.DoubleSide});
 function addTree(tx,tz,sc=1){
  const y=heightAt(tx,tz);if(y<-.2)return;
  const g=new THREE.Group();
@@ -391,6 +432,7 @@ function addTree(tx,tz,sc=1){
  for(let k=0;k<3;k++){
   const cn=new THREE.Mesh(new THREE.ConeGeometry((2.1-k*.5)*sc,2.5*sc,10),pineMat);
   cn.position.y=(2.4+k*1.5)*sc;cn.castShadow=!LOW;g.add(cn);
+  if(!LOW){const cap=new THREE.Mesh(snowCapGeo,snowCapMat);cap.scale.setScalar((2.1-k*.5)*sc);cap.position.y=(2.4+k*1.5+.5)*sc;g.add(cap)}
  }
  g.position.set(tx,y-.15,tz);scene.add(g);
  TREES.push({x:tx,y,z:tz,r:1.2*sc,hp:45,alive:true,mesh:g});
@@ -447,9 +489,9 @@ scene.add(snowPts);
 
 // ---------- 3D Characters (Our Elf-on-the-Shelf look + Gingerbread/Bear/Roomba bots!) ----------
 const SKINS=[
- {name:'LOGAN',hair:0x381e14,scale:.88,floppy:false,bow:false},
- {name:'ELLIE',hair:0x381e14,scale:1.0,floppy:true,bow:false},
- {name:'VALARIE',hair:0x5e3418,scale:.95,floppy:false,bow:true},
+ {name:'LOGAN',model:'logan',hair:0x381e14,scale:.88,floppy:false,bow:false},
+ {name:'ELLIE',model:'ellie',hair:0x381e14,scale:1.0,floppy:true,bow:false},
+ {name:'VALARIE',model:'valarie',hair:0x5e3418,scale:.95,floppy:false,bow:true},
 ];
 let pickedSkin=0;
 document.querySelectorAll('.skin').forEach(b=>b.onclick=()=>{
@@ -457,7 +499,45 @@ document.querySelectorAll('.skin').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('.skin').forEach(x=>x.classList.toggle('on',+x.dataset.s===pickedSkin));
 });
 
+// Blender-modelled elves (jointed parts, animated in code). Fast mode keeps the simple built-in elves.
+let ELVES=null;
+function elfMaterials(root){const cache={};root.traverse(o=>{if(!o.isMesh)return;o.castShadow=!LOW;o.receiveShadow=!LOW;
+ const n=o.material.name,c=o.material.color.clone();o.material=cache[n]||(cache[n]=
+  n==='velvet'?new THREE.MeshPhysicalMaterial({color:0xb5101f,roughness:.72,sheen:1,sheenColor:new THREE.Color(0xff5a6a),sheenRoughness:.42}):
+  n==='fur'?new THREE.MeshPhysicalMaterial({color:0xf5f1ea,roughness:.96,sheen:1,sheenColor:new THREE.Color(0xffffff),sheenRoughness:.8}):
+  n==='skin'||n==='nose'?new THREE.MeshPhysicalMaterial({color:c,roughness:.5,sheen:.35,sheenColor:new THREE.Color(0xffc0a8),sheenRoughness:.6}):
+  /eyewhite|iris|pupil/.test(n)?new THREE.MeshPhysicalMaterial({color:c,roughness:.08,clearcoat:1,clearcoatRoughness:.05}):
+  new THREE.MeshStandardMaterial({color:c,roughness:o.material.roughness}))})}
+const elfReady=LOW?Promise.resolve():new Promise(res=>{
+ fetch('elves.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(j=>{
+  const uri=j.buffers[0].uri,bin=Uint8Array.from(atob(uri.slice(uri.indexOf(',')+1)),c=>c.charCodeAt(0));delete j.buffers[0].uri;
+  const js=new TextEncoder().encode(JSON.stringify(j)),jp=(4-js.length%4)%4,bp=(4-bin.length%4)%4,jl=js.length+jp,bl=bin.length+bp,glb=new ArrayBuffer(28+jl+bl),dv=new DataView(glb),u8=new Uint8Array(glb);
+  dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,glb.byteLength,true);dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);u8.set(js,20);u8.fill(0x20,20+js.length,20+jl);
+  dv.setUint32(20+jl,bl,true);dv.setUint32(24+jl,0x004E4942,true);u8.set(bin,28+jl);
+  new GLTFLoader().parse(glb,'',g=>{elfMaterials(g.scene);ELVES={};for(const k of ['logan','ellie','valarie'])ELVES[k]=g.scene.getObjectByName('elf_'+k);res()},e=>{console.warn('elves',e);res()});
+ }).catch(e=>{console.warn('elves',e);res()});
+ setTimeout(res,12000);
+});
+function buildElfModel(cfg,isPlayer){
+ const src=ELVES[cfg.model];if(!src)return null;
+ const g=new THREE.Group(),m=src.clone(true);m.position.set(0,0,0);g.add(m);
+ const part=s=>m.children.find(c=>c.name.endsWith('_'+s));
+ const lL=part('legL'),lR=part('legR'),aL=part('armL'),aR=part('armR');
+ const gun=new THREE.Group();gun.position.set(0,-.5,.2);aR.add(gun);
+ const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.055,.065,.7,12).rotateX(Math.PI/2),candyGunMat);barrel.castShadow=true;gun.add(barrel);
+ const grip=new THREE.Mesh(new THREE.BoxGeometry(.09,.2,.12),GLOSS(0xf4f0e8,.1,.3));grip.position.set(0,-.1,-.18);gun.add(grip);
+ let glider=null;
+ if(isPlayer){
+  glider=new THREE.Group();glider.position.y=2.4;
+  const canopy=new THREE.Mesh(new THREE.ConeGeometry(1.75,.55,24),MAT({map:umbrellaTex,side:THREE.DoubleSide}));canopy.position.y=.45;canopy.castShadow=true;
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1.3,8),MAT({color:0xf7d046}));shaft.position.y=-.15;
+  glider.add(canopy,shaft);glider.visible=false;g.add(glider);
+ }
+ g.scale.setScalar(cfg.scale);g.userData={lL,lR,aL,aR,gun,glider};return g;
+}
+const candyGunMat=LOW?null:new THREE.MeshPhysicalMaterial({map:rampCandyTex,roughness:.25,clearcoat:1,clearcoatRoughness:.1});
 function buildElfMesh(cfg,isPlayer=false){
+ if(ELVES){const m=buildElfModel(cfg,isPlayer);if(m)return m}
  const g=new THREE.Group();
  const redM=GLOSS(0xd41e26,.1,.45),whtM=MAT({color:0xfaf7f2}),skinM=MAT({color:0xf5c6b0});
  const hairM=MAT({color:cfg.hair}),eyeM=GLOSS(0x227ec2,.2,.15),blkM=new THREE.MeshBasicMaterial({color:0x100c12}),cheekM=new THREE.MeshBasicMaterial({color:0xea8f8d});
@@ -499,7 +579,7 @@ function buildElfMesh(cfg,isPlayer=false){
 }
 
 function buildBotMesh(kind){
- if(kind==='elf')return buildElfMesh(SKINS[Math.floor(Math.random()*3)],false);
+ if(kind==='elf')return buildElfMesh(SKINS[Math.floor(Math.random()*SKINS.length)],false);
  const g=new THREE.Group();
  if(kind==='roomba'){
   const d=new THREE.Mesh(new THREE.CylinderGeometry(.85,.9,.4,16),GLOSS(0x525666,.5,.3));d.position.y=.25;
@@ -909,6 +989,7 @@ function dropFromBus(){
 function togglePause(){if(!S||!S.run)return;S.paused=!S.paused;$('pause').hidden=!S.paused;if(!S.paused)lockPtr()}
 $('ppause').onclick=togglePause;$('resume').onclick=togglePause;
 $('go').onclick=()=>{initMatch();lockPtr()};
+if(!LOW){const gb=$('go'),t0=gb.textContent;gb.disabled=true;gb.textContent='LOADING ELVES…';elfReady.then(()=>{gb.disabled=false;gb.textContent=t0})}
 $('again').onclick=()=>{initMatch();lockPtr()};
 $('toLobby').onclick=()=>{$('over').hidden=true;$('lobby').hidden=false};
 $('restartP').onclick=()=>{$('pause').hidden=true;if(S)S.run=false;$('lobby').hidden=false};
@@ -1137,7 +1218,7 @@ function update(dt){
  sa.needsUpdate=true;snowPts.position.set(p.x,Math.max(0,p.y-4),p.z);
 
  // Follow shadows smoothly around player
- if(!LOW){sun.position.set(p.x+45,78,p.z+35);sun.target.position.set(p.x,p.y,p.z);sun.target.updateMatrixWorld()}
+ if(!LOW){sun.position.set(p.x+SUN_OFF[0],SUN_OFF[1],p.z+SUN_OFF[2]);sun.target.position.set(p.x,p.y,p.z);sun.target.updateMatrixWorld()}
 
  // Third-person over-the-shoulder Fortnite Camera!
  const isSniperAds=S.ads&&p.inv[p.slot]?.k==='sniper';
@@ -1203,7 +1284,8 @@ function frame(){
   const a=performance.now()*.00018;
   cam.position.set(Math.cos(a)*72,38,Math.sin(a)*72);cam.lookAt(0,4,0);
  }
- R.render(scene,cam);
+ if(waveNorm){const tt=performance.now()*.00002;waveNorm.offset.set(tt,tt*.6)}
+ comp?comp.render():R.render(scene,cam);
  requestAnimationFrame(frame);
 }
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(S)S.run=false;try{localStorage.setItem('elfniteQ','low')}catch(_){}$('overT').textContent='GRAPHICS RESET';$('overP').textContent='WebGL context lost. Tap Ready Up to reload in Fast mode.';$('again').onclick=()=>location.reload();$('over').hidden=false});
