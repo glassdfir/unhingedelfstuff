@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Elf Cam</title>
+<meta name="claude:search" content="A Christmas camera toy with three modes: a photo booth that puts a tracked elf hat, Santa hat or reindeer antlers on your face, a silly naughty-or-nice face scanner, and an elf sighting mode for placing pixel elf stickers into your room. Photos stay on the device and can be saved or shared.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a goofy instant camera from the North Pole gift shop
+   IDEA: a red-and-white instant camera with a big shutter button
+   PICTURE: the live camera view itself, center stage
+   COLOUR and TYPE: candy red body, cream, gold; Press Start 2P labels + Rubik
+   LAYOUT: back link, title, mode tabs, viewfinder, shutter row, privacy note */
+:root{color-scheme:dark;--bg:#120c0b;--ink:#f6eadc;--red:#d4213d;--gold:#f2c14e;--cream:#fff4e6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.wrap{max-width:560px;margin:0 auto;padding:clamp(10px,3vw,24px) max(4vw,10px) 36px}
+.back{font:11px "Press Start 2P",monospace;color:var(--gold);text-decoration:none;display:inline-block;padding:10px 0}
+h1{font:clamp(22px,6vw,36px)/1.2 "Press Start 2P",monospace;margin:2px 0 4px;color:var(--cream);text-shadow:3px 3px 0 var(--red)}
+.sub{margin:0 0 12px;opacity:.8}
+.cam{background:linear-gradient(170deg,#e0243f,var(--red) 45%,#8f0a1f);border-radius:22px;padding:12px;box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.3)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.tabs button{font:9px/1.4 "Press Start 2P",monospace;padding:12px 4px;min-height:44px;border:0;border-radius:10px;background:rgba(0,0,0,.3);color:#ffd9de;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--cream);color:#8f0a1f;box-shadow:0 3px 0 #b8a994}
+.vf{position:relative;aspect-ratio:3/4;background:#000;border-radius:12px;overflow:hidden;border:4px solid #1a0f0a;touch-action:none}
+.vf canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.vf video{display:none}
+.note{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;text-align:center;padding:10%;background:rgba(10,6,6,.85);font-size:15px}
+.note[hidden]{display:none}
+.btn{font:12px "Press Start 2P",monospace;background:var(--gold);color:#2a1712;border:0;border-radius:10px;padding:14px 18px;min-height:44px;cursor:pointer;box-shadow:0 4px 0 #a5791c}
+.btn:focus-visible,.tabs button:focus-visible,.row button:focus-visible,.shutter:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.row button{font:9px "Press Start 2P",monospace;min-height:44px;min-width:64px;padding:8px;border:0;border-radius:10px;background:rgba(0,0,0,.3);color:#fff;cursor:pointer}
+.shutter{width:76px;height:76px;border-radius:50%;border:6px solid var(--cream);background:radial-gradient(circle at 35% 30%,#ff8a96,var(--red) 60%,#7a0a1c);cursor:pointer;box-shadow:0 5px 0 #4a0510;flex:none}
+.shutter:active{transform:translateY(3px);box-shadow:0 2px 0 #4a0510}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:44px}
+.opts button{font:9px "Press Start 2P",monospace;min-height:44px;padding:8px 10px;border:0;border-radius:10px;background:rgba(0,0,0,.3);color:#fff;cursor:pointer;display:flex;align-items:center;gap:6px}
+.opts button[aria-pressed=true]{background:var(--gold);color:#2a1712}
+.opts canvas{width:22px;height:28px;image-rendering:pixelated}
+.priv{font-size:14px;opacity:.7;margin:14px 2px 0}
+.shot{position:fixed;inset:0;z-index:10;background:rgba(10,6,6,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+.shot[hidden]{display:none}
+.shot img{max-width:min(92vw,520px);max-height:70vh;border:8px solid var(--cream);border-bottom-width:34px;border-radius:4px;box-shadow:0 12px 30px rgba(0,0,0,.6);transform:rotate(-1.5deg)}
+.shot .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+</style>
+<div class="wrap">
+<a class="back" href="../">← ARCADE</a>
+<h1>ELF CAM</h1>
+<p class="sub">The North Pole's official camera. Become an elf, get scanned for naughtiness, or catch Ellie, Logan and Valarie on camera.</p>
+<div class="cam">
+ <div class="tabs" role="group" aria-label="Camera mode"><button data-m="booth" aria-pressed="true">ELF BOOTH</button><button data-m="scan" aria-pressed="false">NAUGHTY OR NICE</button><button data-m="sight" aria-pressed="false">ELF SIGHTING</button></div>
+ <div class="vf" id="vf"><video id="v" playsinline muted></video><canvas id="c"></canvas>
+  <div class="note" id="note"><p><b>Elf Cam needs your camera.</b><br>Everything stays on this device. Nothing is uploaded.</p><button class="btn" id="go">TURN ON CAMERA</button><p id="noteErr" style="font-size:13px;opacity:.8"></p></div></div>
+ <div class="opts" id="opts"></div>
+ <div class="row"><button id="flip" aria-label="Switch camera">FLIP</button><button class="shutter" id="snap" aria-label="Take photo"></button><button id="act">SCAN</button></div>
+</div>
+<p class="priv">Elf Cam runs entirely in your browser. The camera picture never leaves your phone or computer, and photos only save if you tap Save.</p>
+</div>
+<div class="shot" id="shot" hidden><img id="shotImg" alt="Your Elf Cam photo"><div class="acts"><a class="btn" id="save" download="elf-cam.png" href="#">SAVE</a><button class="btn" id="share" hidden>SHARE</button><button class="btn" id="close" style="background:#3a2a2a;color:#fff;box-shadow:0 4px 0 #1a0f0a">CLOSE</button></div></div>
+<script type="module">
+const $=id=>document.getElementById(id),V=$('v'),C=$('c'),x=C.getContext('2d');
+let mode='booth',facing='user',stream=null,det=null,faces=[],style='elf',lastDet=0;
+// ---------- pixel sprites for sightings ----------
+const PAL={k:'#1a0f0a',r:'#d4213d',R:'#8f0a1f',w:'#fff4e6',s:'#f6c9a8',S:'#d99a7a',p:'#ef8f8f',y:'#f2c14e'};
+function pix(rows){const c=document.createElement('canvas');c.width=Math.max(...rows.map(r=>r.length));c.height=rows.length;const g=c.getContext('2d');rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(PAL[ch]){g.fillStyle=PAL[ch];g.fillRect(i,j,1,1)}}));return c}
+const ELVES=[{n:'Ellie',s:pix(["kk...................","kwk..................",".kRk.................",".kRrkk...............","..kRrrrkkk...........","...kRrrrrrrkk........","....kRrrrrrrrk.......","...kwwwwwwwwwwk......","..kwwwwwwwwwwwwk.....","..kSssssssssssk......","..kwwwwwwwwwwwwkk.kk.","..krrrrrrrrrrrrkkwwwk","..kwwwwwwwwwwwwk.kwk.","..kSkkksssskkkSk.kwk.","..kSsskssskskSk..k...","..kSspssssssspSk.....","..kSssskkkkssssk.....","...kSsssssssssk......","....kkkkkkkkkk.......","...kkrrrrrrrrkk......","..krrwrrrrrrwrrk.....",".kwwkrrrrrrrrkwwk....",".kwwkRwwwwwwRkwwk....","..kkkRrrrrrrRkkk.....","....kRrrrrrrRk.......","....krrk..krrk.......","....kwwk..kwwk.......","....kkkk..kkkk......."])},
+ {n:'Logan',s:pix(["......kkkk.........","....kkrrrrkk.......","...krrrrrrrrk......","..krrrrrrrrrrk.....","..krrrrrrrrrRkkk...",".krrrrrrrrrrrRrrRk.",".kwwwwwwwwwwwwkkRk.","kwwwwwwwwwwwwWk.kRk","kWwwwwwwwwwwWWk.kwk",".kkkkkkkkkkkkkk.kwwk",".kSsssssssssssk..kk.",".kSpssssssssspk.....",".kSsssskkkssssk.....","..kSsskwrwkssk......","...kkkkwwwkkk.......",".....krkkkrk........","...kkrrrrrrrkk......","..krrwrrrrrwrrk.....","..kRrrrwwwrrrRk.....","...kRrrrrrrrRk......","...kwwk..kwwk.......","...kkkk..kkkk......."])},
+ {n:'Valarie',s:pix(["......kkk.......","....kkrrrkk.....","...krrrrrrrk....","..krrrrrrrrrk...","kkkwwkwwwwwkwwkk","kwwwkwwwwwwwkwwk","kkkwwwwwwwwwwkkk","..kSssssssssk...","..kSkksssskkSk..","..kSsksssksSk...","..kSpsssssspk...","..kSssskkssSk...","...kSsssssSk....","....kkkkkkk.....","...krrwwwrrk....","..kwkrrrrrkwk...","..kkkwwwwwkkk...","...krrrrrrrk....","...kwk...kwk....","...kkk...kkk...."])}];
+let stickers=[],sel=-1;
+// ---------- options per mode ----------
+function opts(){const o=$('opts');o.innerHTML='';
+ if(mode==='booth'){[['elf','ELF HAT'],['santa','SANTA'],['reindeer','REINDEER']].forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',style===k);b.onclick=()=>{style=k;opts()};o.append(b)});$('act').textContent='SNOW';$('act').setAttribute('aria-pressed',snowOn)}
+ else if(mode==='scan'){const p=document.createElement('p');p.style.cssText='margin:6px 2px;font-size:14px;opacity:.85';p.textContent='Point at a face and press SCAN. Results are 100% scientific.';o.append(p);$('act').textContent='SCAN'}
+ else{ELVES.forEach((e,i)=>{const b=document.createElement('button'),c=document.createElement('canvas');c.width=e.s.width;c.height=e.s.height;c.getContext('2d').drawImage(e.s,0,0);b.append(c,document.createTextNode(e.n.toUpperCase()));b.onclick=()=>{const n=stickers.length;stickers.push({i,x:[.5,.3,.7,.4,.6][n%5],y:.6+(n%2)*.08,sc:1});sel=stickers.length-1};o.append(b)});
+  const big=document.createElement('button');big.textContent='BIGGER';big.onclick=()=>{if(stickers[sel])stickers[sel].sc*=1.2};const sm=document.createElement('button');sm.textContent='SMALLER';sm.onclick=()=>{if(stickers[sel])stickers[sel].sc/=1.2};o.append(big,sm);$('act').textContent='REMOVE'}}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('.tabs button').forEach(z=>z.setAttribute('aria-pressed',z===b));scan=null;
+ const want=mode==='booth'?'user':'environment';if(stream&&want!==facing){facing=want;startCam()}opts()});
+let snowOn=true;
+$('act').onclick=()=>{if(mode==='booth'){snowOn=!snowOn;$('act').setAttribute('aria-pressed',snowOn)}else if(mode==='scan')startScan();else if(stickers[sel]){stickers.splice(sel,1);sel=stickers.length-1}};
+$('flip').onclick=()=>{facing=facing==='user'?'environment':'user';if(stream)startCam()};
+// ---------- camera ----------
+async function startCam(){try{if(stream)stream.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:960},height:{ideal:1280}},audio:false});V.srcObject=stream;await V.play();$('note').hidden=true;loadDetector()}
+ catch(e){$('noteErr').textContent=(e&&e.name==='NotAllowedError')?'Camera permission was blocked. Allow the camera for this site in your browser settings, then try again.':'Could not start the camera: '+(e&&e.message||e)}}
+$('go').onclick=startCam;
+async function loadDetector(){if(det||det===false)return;try{const v=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');const fs=await v.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+ det=await v.FaceDetector.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite',delegate:'GPU'},runningMode:'VIDEO',minDetectionConfidence:.5})}catch(e){det=false;console.warn('face detector unavailable',e)}}
+// ---------- drawing helpers ----------
+const mirror=()=>facing==='user';
+function facePts(f){const W=C.width,H=C.height,k=f.keypoints,P=i=>({x:(mirror()?1-k[i].x:k[i].x)*W,y:k[i].y*H});const bb=f.boundingBox,s=Math.max(bb.width,bb.height)*(W/V.videoWidth);
+ const eR=P(0),eL=P(1),nose=P(2),mouth=P(3),earR=P(4),earL=P(5);const a=Math.atan2(eL.y-eR.y,eL.x-eR.x);const ex=(eR.x+eL.x)/2,ey=(eR.y+eL.y)/2;return{eR,eL,nose,mouth,earR,earL,a:mirror()?a:a,ex,ey,s,w:Math.hypot(earL.x-earR.x,earL.y-earR.y)*1.05||s}}
+function hat(p){const w=p.w*1.25;x.save();x.translate(p.ex,p.ey);x.rotate(p.a+(Math.abs(p.a)>Math.PI/2?Math.PI:0));x.translate(0,-p.w*.42);
+ if(style==='reindeer'){x.strokeStyle='#6a3e22';x.lineCap='round';x.lineWidth=w*.06;for(const sd of[-1,1]){x.beginPath();x.moveTo(sd*w*.18,0);x.quadraticCurveTo(sd*w*.3,-w*.4,sd*w*.22,-w*.62);x.moveTo(sd*w*.24,-w*.26);x.lineTo(sd*w*.42,-w*.36);x.moveTo(sd*w*.25,-w*.46);x.lineTo(sd*w*.06,-w*.56);x.stroke()}
+  x.restore();x.fillStyle='#e0283f';x.shadowColor='#ff4050';x.shadowBlur=w*.08;x.beginPath();x.arc(p.nose.x,p.nose.y,w*.07,0,7);x.fill();x.shadowBlur=0;x.fillStyle='rgba(255,255,255,.6)';x.beginPath();x.arc(p.nose.x-w*.02,p.nose.y-w*.025,w*.02,0,7);x.fill();return}
+ const col=style==='santa'?'#c8102e':'#1e8a4c',dark=style==='santa'?'#8f0a1f':'#12603a';
+ x.fillStyle=col;x.beginPath();x.moveTo(-w*.5,0);x.quadraticCurveTo(-w*.35,-w*.9,w*.15,-w*1.05);x.quadraticCurveTo(w*.55,-w*1.0,w*.62,-w*.55);x.quadraticCurveTo(w*.3,-w*.7,w*.25,-w*.35);x.lineTo(w*.5,0);x.closePath();x.fill();
+ x.fillStyle=dark;x.beginPath();x.moveTo(w*.05,-w*.1);x.quadraticCurveTo(w*.2,-w*.6,w*.25,-w*.35);x.lineTo(w*.5,0);x.fill();
+ if(style==='elf'){x.fillStyle='#d4213d';for(let i=0;i<5;i++){x.beginPath();x.arc(-w*.4+i*w*.2,-w*.02,w*.07,Math.PI,0);x.fill()}}
+ x.fillStyle='#fff4e6';x.beginPath();x.ellipse(0,0,w*.56,w*.12,0,0,7);x.fill();x.fillStyle='#e6dccb';x.beginPath();x.ellipse(0,w*.04,w*.5,w*.06,0,0,Math.PI);x.fill();
+ x.fillStyle=style==='elf'?'#f2c14e':'#fff4e6';x.beginPath();x.arc(w*.64,-w*.52,w*.1,0,7);x.fill();x.restore()}
+function ears(p){const w=p.w;x.fillStyle='#f3c0a0';x.strokeStyle='rgba(120,60,40,.5)';x.lineWidth=w*.012;const ca=Math.cos(p.a),sa=Math.sin(p.a);
+ for(const e of [p.earR,p.earL]){const sd=Math.sign((e.x-p.ex)*ca+(e.y-p.ey)*sa)||1;x.save();x.translate(e.x,e.y);x.rotate(p.a);x.scale(sd,1);
+  x.beginPath();x.moveTo(-w*.02,w*.12);x.quadraticCurveTo(w*.3,w*.02,w*.38,-w*.34);x.quadraticCurveTo(w*.12,-w*.14,-w*.02,-w*.12);x.closePath();x.fill();x.stroke();x.restore()}
+ x.fillStyle='rgba(240,110,110,.35)';for(const e of [p.eR,p.eL]){x.beginPath();x.ellipse(e.x,e.y+w*.22,w*.1,w*.06,p.a,0,7);x.fill()}}
+// snow
+const flakes=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),s:1+Math.random()*3,v:.0015+Math.random()*.003}));
+function snow(){x.fillStyle='rgba(255,255,255,.9)';for(const f of flakes){f.y+=f.v;f.x+=Math.sin(f.y*20+f.s)*.0006;if(f.y>1){f.y=0;f.x=Math.random()}x.beginPath();x.arc(f.x*C.width,f.y*C.height,f.s*C.width/500,0,7);x.fill()}}
+function banner(t,sub){const W=C.width,H=C.height,h=H*.1;x.fillStyle='rgba(143,10,31,.9)';x.fillRect(0,H-h,W,h);x.fillStyle='#f2c14e';x.fillRect(0,H-h,W,H*.008);x.fillStyle='#fff4e6';x.textAlign='center';x.font=`${Math.round(W*.04)}px "Press Start 2P",monospace`;x.fillText(t,W/2,H-h*.5);if(sub){x.font=`${Math.round(W*.022)}px "Press Start 2P",monospace`;x.fillStyle='#ffd9de';x.fillText(sub,W/2,H-h*.18)}x.textAlign='left'}
+// ---------- scanner ----------
+const READ=[['Cookie theft probability','%'],['Vegetables eaten this year','#'],['Bedtime compliance','grade'],['Times elf was touched','#'],['Sibling arguments','#'],['Thank-you notes written','#'],['Sock-on-floor index','%'],['Christmas spirit','%']];
+const VERDICTS=[['NICE','Ellie says: "Fine. You can stay on the list."'],['NICE (BARELY)','Ellie says: "It was close. The cookie thing almost sank you."'],['NAUGHTY','Ellie says: "I am telling Santa. Right now. I have his number."'],['NAUGHTY BUT CHARMING','Logan voted for you. Logan does not get a vote.'],['EXTREMELY NICE','Valarie is suspicious. Nobody is this nice.'],['NICE (UNDER REVIEW)','Ellie is requesting additional footage.']];
+let scan=null;
+function startScan(){const lines=[...READ].sort(()=>Math.random()-.5).slice(0,4).map(([n,u])=>{const v=u==='%'?Math.floor(Math.random()*101)+'%':u==='grade'?['A+','B','C-','D','F','INCOMPLETE'][Math.floor(Math.random()*6)]:String(Math.floor(Math.random()*40));return`${n}: ${v}`});scan={t:0,lines,v:VERDICTS[Math.floor(Math.random()*VERDICTS.length)]};beep(880,.1)}
+let ac=null;function beep(f,d,t='square',v=.04){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
+function drawScan(){const W=C.width,H=C.height,f=faces[0];let bx=W*.2,by=H*.2,bw=W*.6,bh=H*.45;if(f){const bb=f.boundingBox,sx=W/V.videoWidth;bw=bb.width*sx*1.5;bh=bb.height*sx*1.7;bx=(mirror()?V.videoWidth-bb.originX-bb.width:bb.originX)*sx-bb.width*sx*.25;by=bb.originY*sx-bb.height*sx*.45}
+ x.strokeStyle='#4dff7a';x.lineWidth=W*.006;const c=bw*.18;[[bx,by,1,1],[bx+bw,by,-1,1],[bx,by+bh,1,-1],[bx+bw,by+bh,-1,-1]].forEach(([px,py,dx,dy])=>{x.beginPath();x.moveTo(px+dx*c,py);x.lineTo(px,py);x.lineTo(px,py+dy*c);x.stroke()});
+ if(!scan){x.fillStyle='rgba(77,255,122,.9)';x.font=`${Math.round(W*.026)}px "Press Start 2P",monospace`;x.fillText(f?'FACE FOUND. PRESS SCAN.':'LOOKING FOR A FACE…',W*.05,H*.08);return}
+ scan.t++;const t=scan.t;if(t<150){const ly=by+((t*4)%Math.max(1,bh));x.fillStyle='rgba(77,255,122,.25)';x.fillRect(bx,by,bw,ly-by);x.fillStyle='#4dff7a';x.shadowColor='#4dff7a';x.shadowBlur=W*.03;x.fillRect(bx-W*.02,ly,bw+W*.04,H*.006);x.shadowBlur=0;if(t%12===0)beep(600+Math.random()*600,.05,'square',.02)}
+ x.font=`${Math.round(W*.024)}px "Press Start 2P",monospace`;x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,H*.04,W,H*.04+scan.lines.length*H*.045);x.fillStyle='#4dff7a';x.fillText(t<150?'SCANNING'+'.'.repeat(1+Math.floor(t/15)%3):'SCAN COMPLETE',W*.04,H*.08);
+ scan.lines.forEach((l,i)=>{const show=Math.min(l.length,Math.max(0,Math.floor((t-i*30)/1.5)));x.fillStyle='#e8ffe8';x.fillText(l.slice(0,show),W*.04,H*.125+i*H*.045)});
+ if(t>=150){if(t===150){beep(scan.v[0].startsWith('NAUGHTY')?160:1046,.4,'square',.06)}const s=Math.min(1,(t-150)/12);x.save();x.translate(W/2,H*.62);x.rotate(-.12);x.scale(2-s,2-s);x.globalAlpha=s;const nice=!scan.v[0].startsWith('NAUGHTY');x.strokeStyle=nice?'#4dff7a':'#ff3040';x.fillStyle=nice?'rgba(0,60,20,.75)':'rgba(70,0,10,.75)';x.lineWidth=W*.012;
+  x.font=`${Math.round(W*(scan.v[0].length>12?.045:.07))}px "Press Start 2P",monospace`;const tw=x.measureText(scan.v[0]).width;x.fillRect(-tw/2-W*.04,-H*.06,tw+W*.08,H*.1);x.strokeRect(-tw/2-W*.04,-H*.06,tw+W*.08,H*.1);x.fillStyle=nice?'#4dff7a':'#ff5060';x.textAlign='center';x.fillText(scan.v[0],0,H*.01);x.restore();x.textAlign='left';
+  banner(scan.v[0],scan.v[1].length>48?scan.v[1].slice(0,46)+'…':scan.v[1])}}
+// ---------- sighting ----------
+let drag=null;const vf=$('vf');
+function toCanvas(e){const r=C.getBoundingClientRect(),cr=C.width/C.height,rr=r.width/r.height;let w=r.width,h=r.height,ox=0,oy=0;if(rr>cr){h=r.width/cr;oy=(r.height-h)/2}else{w=r.height*cr;ox=(r.width-w)/2}return{x:(e.clientX-r.left-ox)/w,y:(e.clientY-r.top-oy)/h}}
+vf.addEventListener('pointerdown',e=>{if(mode!=='sight')return;const p=toCanvas(e);for(let i=stickers.length-1;i>=0;i--){const s=stickers[i],el=ELVES[s.i].s,sh=.22*s.sc,sw=sh*el.width/el.height*(C.height/C.width);if(Math.abs(p.x-s.x)<sw/2&&p.y<s.y&&p.y>s.y-sh){sel=i;drag={i,dx:p.x-s.x,dy:p.y-s.y};vf.setPointerCapture(e.pointerId);return}}});
+vf.addEventListener('pointermove',e=>{if(!drag)return;const p=toCanvas(e),s=stickers[drag.i];s.x=p.x-drag.dx;s.y=p.y-drag.dy});vf.addEventListener('pointerup',()=>drag=null);
+function drawSight(){const W=C.width,H=C.height;x.imageSmoothingEnabled=false;stickers.forEach((s,i)=>{const el=ELVES[s.i].s,h=H*.22*s.sc,w=h*el.width/el.height;x.fillStyle='rgba(0,0,0,.25)';x.beginPath();x.ellipse(s.x*W,s.y*H,w*.4,h*.05,0,0,7);x.fill();x.drawImage(el,s.x*W-w/2,s.y*H-h,w,h);if(i===sel&&!snapping){x.strokeStyle='rgba(242,193,78,.8)';x.setLineDash([W*.01,W*.01]);x.lineWidth=W*.004;x.strokeRect(s.x*W-w/2-4,s.y*H-h-4,w+8,h+8);x.setLineDash([])}});x.imageSmoothingEnabled=true;
+ const d=new Date(),ts=`${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}/${d.getFullYear()}  ${d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`;x.font=`${Math.round(W*.026)}px "Press Start 2P",monospace`;x.fillStyle='rgba(0,0,0,.5)';x.fillRect(0,0,W,H*.06);x.fillStyle='#fff';x.fillText('● ELF CAM 3',W*.03,H*.04);x.textAlign='right';x.fillText(ts,W*.97,H*.04);x.textAlign='left';
+ if(stickers.length)banner('ELF SIGHTING CONFIRMED',stickers.map(s=>ELVES[s.i].n).filter((v,i,a)=>a.indexOf(v)===i).join(' · ')+' spotted');else{x.fillStyle='rgba(0,0,0,.5)';x.fillRect(0,H*.88,W,H*.12);x.fillStyle='#fff';x.textAlign='center';x.font=`${Math.round(W*.024)}px "Press Start 2P",monospace`;x.fillText('TAP AN ELF BELOW TO PLACE IT',W/2,H*.95);x.textAlign='left'}}
+// ---------- main loop ----------
+let snapping=false;
+function frame(){if(V.readyState>=2){const vw=V.videoWidth,vh=V.videoHeight,tw=Math.min(900,vw),th=Math.round(tw*vh/vw);if(C.width!==tw||C.height!==th){C.width=tw;C.height=th}
+  x.save();if(mirror()){x.translate(tw,0);x.scale(-1,1)}x.drawImage(V,0,0,tw,th);x.restore();
+  if(det&&mode!=='sight'){const now=performance.now();if(now-lastDet>60){lastDet=now;try{faces=det.detectForVideo(V,now).detections||[]}catch(e){faces=[]}}}else if(mode!=='sight')faces=[];
+  if(mode==='booth'){if(snowOn)snow();for(const f of faces.slice(0,4)){const p=facePts(f);if(style==='elf')ears(p);hat(p)}if(!faces.length){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,tw,th*.07);x.fillStyle='#fff';x.font=`${Math.round(tw*.024)}px "Press Start 2P",monospace`;x.textAlign='center';x.fillText(det===false?'FACE TRACKING UNAVAILABLE':det?'LOOKING FOR A FACE…':'LOADING FACE TRACKING…',tw/2,th*.045);x.textAlign='left'}
+   banner(style==='reindeer'?'CERTIFIED REINDEER':style==='santa'?'SANTA IN TRAINING':'CERTIFIED NORTH POLE ELF',`ELF CAM · ${new Date().getFullYear()}`)}
+  else if(mode==='scan')drawScan();else drawSight()}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+// ---------- snapshot ----------
+$('snap').onclick=async()=>{if(!stream){startCam();return}snapping=true;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const url=C.toDataURL('image/png');snapping=false;
+ const fl=document.createElement('div');fl.style.cssText='position:fixed;inset:0;background:#fff;z-index:20;transition:opacity .4s';document.body.append(fl);requestAnimationFrame(()=>{fl.style.opacity=0;setTimeout(()=>fl.remove(),450)});beep(1200,.05,'square',.05);
+ $('shotImg').src=url;$('save').href=url;$('save').download=`elf-cam-${mode}-${Date.now()}.png`;$('shot').hidden=false;
+ try{const blob=await (await fetch(url)).blob(),file=new File([blob],'elf-cam.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){$('share').hidden=false;$('share').onclick=()=>navigator.share({files:[file],title:'Elf Cam'}).catch(()=>{})}}catch(e){}};
+$('close').onclick=()=>$('shot').hidden=true;
+opts();
+</script>
+</body></html>

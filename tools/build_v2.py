@@ -13,6 +13,7 @@ DIRS = {  # source folder -> v2 folder
     'valaries-present-stack': 'present-stack',
     'ellies-workshop': 'workshop',
     'last-elf-standing': 'last-elf-standing',
+    'elf-cam': 'elf-cam',
 }
 # Specific sentences first (pronouns, story), then general name swaps.
 SPECIFIC = {
@@ -23,7 +24,12 @@ SPECIFIC = {
         # In this game Ellie is the critic; with two elves, Jack Frost heckles instead.
         ('Ellie', 'Jack Frost'),
     ],
+    'elf-cam': [
+        ('catch Ellie, Logan and Valarie on camera.', 'catch Mr. Moose and Jack Frost on camera.'),
+        ('or "catch" Ellie, Logan and Valarie in your living room.', 'or "catch" Mr. Moose and Jack Frost in your living room.'),
+    ],
     'index.html': [
+        ('or "catch" Ellie, Logan and Valarie in your living room.', 'or "catch" Mr. Moose and Jack Frost in your living room.'),
         ('Meet Valarie, the newest elf. Stack wobbly presents', 'Mr. Moose is on present duty. Stack wobbly presents'),
     ],
 }
@@ -36,6 +42,8 @@ STORE_KEYS = ['loganBest', 'lge2best', 'vpsBest', 'sodq', 'ellies-workshop-v1']
 
 
 def convert(text, key):
+    if key == 'elf-cam':  # two elves on v2: drop the third sticker
+        text = re.sub(r",\n \{n:'Valarie',s:pix\(\[.*?\]\)\}", '', text, flags=re.S)
     for a, b in SPECIFIC.get(key, []):
         text = text.replace(a, b)
     for pat, rep in GENERAL:
