@@ -82,6 +82,21 @@ footer{text-align:center;padding:10px 16px 40px;font-size:14px;opacity:.6}
   <h2>GRAND THEFT SLEIGH V</h2>
   <p>3D open-world North Pole! Sky-zoom switch between Logan, Ellie and Valarie, hit slow-mo stunt ramps, and fly Santa's Sleigh.</p>
   <span class="play">PLAY ▸</span></a>
+ <a class="cab" href="elfnite/" style="--c1:#1d5ec4;--c2:#0e2254">
+  <canvas id="p9" width="160" height="100" aria-hidden="true"></canvas>
+  <h2>ELFNITE</h2>
+  <p>North Pole Battle Royale! Drop from Santa's Battle Sleigh, loot gift chests, build gingerbread walls, outrun the Blizzard Storm &amp; claim #1.</p>
+  <span class="play">PLAY ▸</span></a>
+ <a class="cab" href="sleigh-kart-64/" style="--c1:#b91c1c;--c2:#4c0d24">
+  <canvas id="p10" width="160" height="100" aria-hidden="true"></canvas>
+  <h2>SLEIGH KART 64</h2>
+  <p>3D North Pole Grand Prix! Drift-boost around the Living Room, Speedway &amp; Rooftop Rainbow Road. Chuck Homing Fruitcakes &amp; Coal Shells.</p>
+  <span class="play">PLAY ▸</span></a>
+ <a class="cab" href="five-nights-on-the-shelf/" style="--c1:#3b0f1c;--c2:#0b0914">
+  <canvas id="p11" width="160" height="100" aria-hidden="true"></canvas>
+  <h2>FIVE NIGHTS ON THE SHELF</h2>
+  <p>Survive 12 AM to 6 AM! Watch 6 security cameras, flash hall lights, slam the doors on Logan &amp; Ellie, and distract the Roomba King.</p>
+  <span class="play">PLAY ▸</span></a>
  <a class="cab" href="last-elf-standing/" style="--c1:#3a6ea8;--c2:#14284a">
   <img src="last-elf-standing/thumb.jpg" alt="" width="640" height="400" style="width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border:5px solid #111;border-radius:6px;display:block">
   <h2>LAST ELF STANDING</h2>
@@ -111,7 +126,7 @@ const ELLIE_A=[...EH,"......kkIIIIIIIIIIIIIIkk......",".....kwwIIIIIIIIIIIIIIwwk
 const ELLIE_B=["..............................",...EH.slice(0,6),".krrkk.kwwwwwwwwwwwwwwwk......","..kk..kwwIIIIIIIIIIIIIwwk.....",...EH.slice(9),"......kkIIIIIIIIIIIIIIkk......",".....kwwIIIIIIIIIIIIIIwwk.....","....kWwwwIIIwWwwwWwIIIwwwk....","....kkWWwIIkWrrrrrWkIIwWWk....",".....kkkRWWkrrrrrrrKWwkkkk....",".......kRrrrkIIwkrrrrkIIk.....",".......kRrrrkwWWkrrrrkwWk.....","........kRrrrkkkkrrrrrkk......","........kRrrrrrrrrrrrRk.......","........kRrrrrrrrrrrrRk.......","........kRrrrrrrrrrrrRk.......","........krrrrrk.krrrrrk.......","........krrrrrk..krrrrk.......","........krrrrrk..krrrrrk......","........krrrrrk...krrrrrk.....","........krrrrrrk..krrrrrrk....","........krrrrrrk..krrrrrrk....","........kkkkkkk....kkkkkkk...."];
 const ROOMBA=["....kkkkkkkk....","..kkmmmmmmmmkk..",".kmmmmmxmmmmmmk.","kddddddddddddddk",".kkkkkkkkkkkkkk."];
 const KING=["...y..y..y...","...yyyyyyy...","...kkkkkkk...",".kkmmmmmmmkk.","kmmmmmxmmmmmk","kdddddddddddk",".kkkkkkkkkkk."];
-let t=0;const g1=document.getElementById('p1').getContext('2d'),g2=document.getElementById('p2').getContext('2d'),g7=document.getElementById('p7').getContext('2d'),g8=document.getElementById('p8').getContext('2d');
+let t=0;const g1=document.getElementById('p1').getContext('2d'),g2=document.getElementById('p2').getContext('2d'),g7=document.getElementById('p7').getContext('2d'),g8=document.getElementById('p8').getContext('2d'),g9=document.getElementById('p9').getContext('2d'),g10=document.getElementById('p10').getContext('2d'),g11=document.getElementById('p11').getContext('2d');
 function p1(){const g=g1;g.fillStyle='#163a2d';g.fillRect(0,0,160,100);for(let i=0;i<9;i++){g.fillStyle='#19402f';g.fillRect(((i*20-t*.3)%180+180)%180-20,0,8,74)}
  g.fillStyle='#5a3a22';g.fillRect(14,10,40,34);g.fillStyle='#0b1830';g.fillRect(17,13,34,28);g.fillStyle='#fff';for(let i=0;i<6;i++)g.fillRect(19+(i*7)%30,13+((t*.4+i*9)%28),1,1);
  g.fillStyle='#1d6b3a';for(let k=0;k<3;k++){g.beginPath();g.moveTo(118,18+k*14);g.lineTo(104-k*4,40+k*12);g.lineTo(132+k*4,40+k*12);g.fill()}g.fillStyle='#f2c14e';g.fillRect(116,14,4,4);
@@ -159,8 +174,88 @@ function p8(){const g=g8;
  g.fillStyle='#f2c14e';g.fillRect(sx-11,sy+5,22,2);g.fillStyle='#c8102e';g.fillRect(sx-9,sy,18,6);g.fillStyle='#fff';g.fillRect(sx-2,sy-3,4,4);
  // 3-Elf Switch Wheel indicator bottom-right
  [['#e0243f',134,88],['#ff8a96',143,88],['#7dff9a',152,88]].forEach(([col,cx,cy],i)=>{g.fillStyle=col;g.fillRect(cx-3,cy-3,6,6);if((t>>5)%3===i){g.strokeStyle='#f2c14e';g.strokeRect(cx-4,cy-4,8,8)}})}
+function p9(){const g=g9;
+ // Arctic sky + snow island + ocean
+ g.fillStyle='#1d5ec4';g.fillRect(0,0,160,64);
+ g.fillStyle='#3b82f6';g.fillRect(0,36,160,28);
+ g.fillStyle='#0c355e';g.fillRect(0,64,160,36);
+ // Rolling snowy island + pine trees
+ g.fillStyle='#e8f3ff';g.beginPath();g.moveTo(12,84);g.quadraticCurveTo(80,54,148,84);g.lineTo(154,100);g.lineTo(6,100);g.fill();
+ g.fillStyle='#1b6a3c';[[34,68],[50,64],[116,66],[132,72]].forEach(([tx,ty])=>{g.beginPath();g.moveTo(tx,ty-14);g.lineTo(tx-7,ty);g.lineTo(tx+7,ty);g.fill()});
+ // Built Gingerbread Wall + Candy-Cane Ramp on island
+ g.fillStyle='#a85c2c';g.fillRect(62,72,18,14);g.fillStyle='#fff4e6';g.fillRect(62,72,18,2);g.fillRect(62,79,18,1);
+ g.fillStyle='#d41e26';g.beginPath();g.moveTo(80,86);g.lineTo(96,72);g.lineTo(96,86);g.fill();
+ g.fillStyle='#fff4e6';g.fillRect(88,79,8,2);
+ // Glowing Gift Chest
+ const gl=.45+Math.sin(t*.12)*.25;g.fillStyle=`rgba(247,208,70,${gl})`;g.fillRect(102,64,8,18);
+ g.fillStyle='#d41e26';g.fillRect(103,77,6,5);g.fillStyle='#f7d046';g.fillRect(105,77,2,5);
+ // Santa's Battle Sleigh + candy-cane balloon flying across sky!
+ const bx=((t*.75)%210)-25,by=18+Math.sin(t*.07)*2;
+ g.fillStyle='#d41e26';g.beginPath();g.arc(bx,by-8,7,0,7);g.fill();
+ g.fillStyle='#fff';g.fillRect(bx-2,by-14,4,12);
+ g.fillStyle='#f7d046';g.fillRect(bx-4,by-1,1,4);g.fillRect(bx+3,by-1,1,4);
+ g.fillStyle='#c8102e';g.fillRect(bx-7,by+3,14,5);g.fillStyle='#f7d046';g.fillRect(bx-8,by+7,16,2);
+ // Elf gliding down under Peppermint Umbrella Glider!
+ const gy=32+((t*.45)%34),gx=78+Math.sin(t*.06)*12;
+ g.fillStyle='#d41e26';g.beginPath();g.arc(gx,gy,10,Math.PI,0);g.fill();
+ g.fillStyle='#fff';g.beginPath();g.moveTo(gx,gy-10);g.lineTo(gx-4,gy);g.lineTo(gx+4,gy);g.fill();
+ g.fillStyle='#f7d046';g.fillRect(gx,gy,1,7);
+ g.fillStyle='#d41e26';g.fillRect(gx-2,gy+7,5,6);g.fillStyle='#f5c6b0';g.fillRect(gx-2,gy+5,5,3);g.fillStyle='#fff';g.fillRect(gx-2,gy+7,5,1);
+ // Shrinking purple Blizzard Storm edges
+ const sw=10+Math.sin(t*.04)*4;
+ g.fillStyle='rgba(147,51,234,.45)';g.fillRect(0,0,sw,100);g.fillRect(160-sw,0,sw,100);
+ g.fillStyle='#c084fc';g.fillRect(sw,0,2,100);g.fillRect(158-sw,0,2,100);
+ // #1 Victory badge top-left
+ g.fillStyle='#f7d046';g.font='bold 7px "Press Start 2P",monospace';g.textAlign='left';g.fillText('#1',16,13)}
+function p10(){const g=g10;
+ // Starry night sky + Rooftop Rainbow Road perspective!
+ g.fillStyle='#080b20';g.fillRect(0,0,160,100);
+ g.fillStyle='#fff';for(let i=0;i<22;i++)g.fillRect((i*29+5)%156,(i*13+4)%46,1,1);
+ const rb=['#ff3b52','#ff9f1c','#ffe066','#4ade80','#38bdf8','#a855f7'];
+ rb.forEach((col,i)=>{
+  const f0=i/6,f1=(i+1)/6;
+  g.fillStyle=col;g.beginPath();
+  g.moveTo(64+f0*32,46);g.lineTo(64+f1*32,46);
+  g.lineTo(14+f1*132,100);g.lineTo(14+f0*132,100);g.fill();
+ });
+ // Scrolling speed grid bars
+ g.fillStyle='rgba(255,255,255,.32)';
+ for(let i=0;i<5;i++){const k=((i/5+t*.022)%1),y=46+k*54,w=32+k*100;g.fillRect(80-w/2,y,w,2)}
+ // Spinning ? Gift Box ahead
+ const qb=56+Math.sin(t*.09)*4;g.fillStyle='#f7d046';g.fillRect(75,qb,10,10);g.fillStyle='#fff';g.fillRect(79,qb+2,2,4);g.fillRect(79,qb+7,2,2);
+ // Drifting Red Sleigh Kart + cyan/gold drift sparks!
+ const kx=76+Math.sin(t*.07)*22,ky=74;
+ g.fillStyle='#f7d046';g.fillRect(kx-11,ky+9,22,3);
+ g.fillStyle='#c8102e';g.fillRect(kx-9,ky+2,18,8);
+ g.fillStyle='#f5c6b0';g.fillRect(kx-3,ky-4,6,5);g.fillStyle='#d41e26';g.fillRect(kx-3,ky-8,6,4);g.fillStyle='#fff';g.fillRect(kx-4,ky-4,8,2);
+ for(let i=0;i<3;i++){g.fillStyle=i%2?'#38bdf8':'#f7d046';g.fillRect(kx-13-i*3+((t*3+i*5)%6),ky+9-(i%2)*3,3,2)}
+ g.fillStyle='#f7d046';g.font='bold 7px "Press Start 2P",monospace';g.textAlign='left';g.fillText('1ST',8,13)}
+function p11(){const g=g11;
+ // Dark CCTV night-vision security feed
+ g.fillStyle='#060e0b';g.fillRect(0,0,160,100);
+ g.strokeStyle='rgba(126,224,255,.25)';g.strokeRect(4,4,152,92);
+ // Hallway perspective walls
+ g.strokeStyle='rgba(148,163,184,.25)';g.beginPath();g.strokeRect(44,22,72,56);
+ g.moveTo(4,4);g.lineTo(44,22);g.moveTo(156,4);g.lineTo(116,22);g.moveTo(4,96);g.lineTo(44,78);g.moveTo(156,96);g.lineTo(116,78);g.stroke();
+ // Creepy Logan silhouette peeking closer in the hallway + glowing blue eyes!
+ const step=(t>>5)%3,sc=step===2?1.25:step===1?.95:.7,cy=58+(step*4);
+ g.save();g.translate(80,cy);g.scale(sc,sc);
+ g.fillStyle='#1f0c10';g.fillRect(-14,8,28,28);
+ g.fillStyle='#3b241d';g.beginPath();g.arc(0,-4,14,0,7);g.fill();
+ g.fillStyle='#6b1016';g.beginPath();g.moveTo(-14,-12);g.lineTo(2,-36);g.lineTo(14,-12);g.fill();
+ g.fillStyle='#b8c4cc';g.fillRect(-16,-15,32,6);
+ // Glowing bright blue FNAF eyes!
+ if((t%37)>3){g.fillStyle='#38bdf8';g.fillRect(-7,-6,4,4);g.fillRect(3,-6,4,4);g.fillStyle='#fff';g.fillRect(-6,-5,2,2);g.fillRect(4,-5,2,2)}
+ g.restore();
+ // CRT scanlines + glitch static bar
+ g.fillStyle='rgba(0,0,0,.28)';for(let y=0;y<100;y+=3)g.fillRect(0,y,160,1);
+ if(t%42<4){g.fillStyle='rgba(200,255,230,.32)';g.fillRect(4,(t*19)%90,152,6)}
+ // Blinking REC dot + CAM label
+ if((t>>4)%2===0){g.fillStyle='#ef4444';g.fillRect(10,10,5,5)}
+ g.fillStyle='#e2e8f0';g.font='6px "Press Start 2P",monospace';g.textAlign='left';g.fillText('CAM 2B',18,15);
+ g.fillStyle='#f7d046';g.textAlign='right';g.fillText('3 AM',150,15)}
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function loop(){t++;p1();p2();p7();p8();if(!reduce)requestAnimationFrame(loop)}
+function loop(){t++;p1();p2();p7();p8();p9();p10();p11();if(!reduce)requestAnimationFrame(loop)}
 document.fonts?.ready.then(()=>{}).finally?.(()=>{});loop();
 }
 </script>

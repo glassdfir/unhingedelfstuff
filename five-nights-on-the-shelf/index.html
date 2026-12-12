@@ -1,0 +1,762 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>FIVE NIGHTS ON THE SHELF — Unhinged Elf Stuff</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#05060a;color:#eef2ff;font-family:'Fredoka',system-ui,sans-serif;touch-action:none}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+.back{position:fixed;top:12px;left:12px;z-index:25;color:#dbeafe;text-decoration:none;font:700 13px 'Fredoka',sans-serif;background:rgba(6,8,16,.8);border:1.5px solid rgba(255,255,255,.22);padding:6px 12px;border-radius:999px}
+.back:hover{border-color:#f7d046;color:#f7d046}
+.topR{position:fixed;top:12px;right:12px;z-index:25;display:flex;gap:8px;align-items:center}
+.pill{background:rgba(6,8,16,.8);border:1.5px solid rgba(255,255,255,.22);color:#eef2ff;padding:6px 11px;border-radius:999px;font:700 13px 'Fredoka',sans-serif;cursor:pointer}
+.pill:hover{border-color:#f7d046;color:#f7d046}
+
+/* In-Game Security HUD */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:15;display:none}
+#hud.on{display:block}
+.clockBox{position:fixed;top:52px;right:16px;text-align:right;font-family:'VT323',monospace;text-shadow:0 2px 12px rgba(0,0,0,.95)}
+.clockBox .hr{font-size:44px;line-height:.9;color:#fff;letter-spacing:.04em}
+.clockBox .nt{font-size:24px;color:#f7d046;letter-spacing:.08em}
+.pwrBox{position:fixed;bottom:76px;left:16px;font-family:'VT323',monospace;background:rgba(6,8,16,.74);border:1.5px solid rgba(255,255,255,.18);border-radius:10px;padding:8px 13px;line-height:1.15}
+.pwrBox .pct{font-size:28px;color:#fff}
+.pwrBox .use{display:flex;align-items:center;gap:5px;font-size:20px;color:#cbd5e1;margin-top:3px}
+.bars{display:inline-flex;gap:3px}
+.bar{width:11px;height:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2)}
+.bar.g{background:#22c55e;border-color:#86efac}
+.bar.y{background:#facc15;border-color:#fef08a}
+.bar.r{background:#ef4444;border-color:#fca5a5}
+
+/* Side Door & Light Quick Controls (works cleanly on desktop & mobile!) */
+.sideCtl{position:fixed;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;pointer-events:auto;z-index:18}
+.sideCtl.L{left:12px}.sideCtl.R{right:12px}
+.ctlBtn{width:70px;padding:10px 6px;border-radius:12px;border:2px solid rgba(255,255,255,.28);background:rgba(14,18,30,.82);color:#fff;font:700 12px 'Fredoka',sans-serif;cursor:pointer;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.55);transition:.12s}
+.ctlBtn small{display:block;font-size:10px;opacity:.7;margin-top:2px}
+.ctlBtn.doorOn{background:#b91c1c;border-color:#fca5a5;box-shadow:0 0 18px rgba(239,68,68,.55)}
+.ctlBtn.litOn{background:#d97706;border-color:#fde047;color:#140c06;box-shadow:0 0 18px rgba(250,204,21,.55)}
+
+/* Monitor Flip Bar */
+.monBar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:min(420px,76vw);padding:12px 18px;border-radius:12px;border:2px solid rgba(148,163,184,.65);background:rgba(12,18,32,.84);color:#e2e8f0;font-family:'VT323',monospace;font-size:26px;letter-spacing:.12em;cursor:pointer;pointer-events:auto;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.7);transition:.12s}
+.monBar:hover{border-color:#f7d046;color:#f7d046;background:rgba(20,30,52,.92)}
+.monBar.up{border-color:#38bdf8;color:#7ee0ff}
+
+/* Camera Floorplan Panel (only visible when Monitor is UP) */
+#camPanel{position:fixed;bottom:76px;right:16px;width:min(276px,66vw);background:rgba(6,10,20,.88);border:2px solid rgba(126,224,255,.45);border-radius:12px;padding:10px;pointer-events:auto;display:none;z-index:20}
+#camPanel.on{display:block}
+.camHdr{display:flex;justify-content:space-between;align-items:center;font-family:'VT323',monospace;font-size:21px;color:#7ee0ff;margin-bottom:6px}
+.camGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.camBtn{background:rgba(30,41,59,.85);border:1.5px solid rgba(148,163,184,.4);color:#e2e8f0;padding:7px 6px;border-radius:7px;font-family:'VT323',monospace;font-size:19px;cursor:pointer;text-align:left;line-height:1.05}
+.camBtn small{display:block;font-size:14px;color:#94a3b8}
+.camBtn.on{background:#15803d;border-color:#86efac;color:#fff}
+.camBtn.on small{color:#dcfce7}
+.camBtn.warn{border-color:#ef4444;animation:blink .55s infinite alternate}
+@keyframes blink{from{box-shadow:0 0 0 rgba(239,68,68,0)}to{box-shadow:0 0 12px rgba(239,68,68,.85)}}
+.laserBtn{margin-top:8px;width:100%;padding:9px;border-radius:8px;border:2px solid #f7d046;background:linear-gradient(180deg,#b91c1c,#7f1d1d);color:#fff;font-family:'VT323',monospace;font-size:22px;letter-spacing:.06em;cursor:pointer;display:none}
+.laserBtn.on{display:block}
+.laserBtn:active{transform:scale(.97)}
+
+.phoneMsg{position:fixed;top:52px;left:16px;max-width:min(360px,54vw);background:rgba(6,10,20,.84);border-left:4px solid #f7d046;border-radius:8px;padding:9px 13px;font-size:13px;line-height:1.35;color:#e2e8f0;opacity:0;transition:opacity .3s;pointer-events:none;z-index:19}
+.phoneMsg.on{opacity:1}
+
+/* Overlays */
+.card{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 50% 35%,rgba(28,12,24,.78),rgba(4,5,10,.96));backdrop-filter:blur(5px)}
+.card[hidden]{display:none}
+.in{width:min(610px,95vw);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#121420,#08090f);border:2.5px solid #dc2626;border-radius:20px;padding:24px 22px;box-shadow:0 24px 70px rgba(0,0,0,.9),0 0 40px rgba(220,38,38,.18);text-align:center}
+.in h1{font-family:'Press Start 2P',monospace;font-size:clamp(20px,4.4vw,30px);color:#f7d046;text-shadow:0 4px 0 #991b1b;line-height:1.35}
+.sub{font-family:'VT323',monospace;font-size:24px;color:#f87171;letter-spacing:.1em;margin:6px 0 12px}
+.in p{font-size:14px;color:#cbd5e1;line-height:1.5;margin-bottom:12px}
+.nights{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.nBtn{background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.18);color:#fff;padding:8px 14px;border-radius:10px;font:700 13px 'Fredoka',sans-serif;cursor:pointer}
+.nBtn.on{background:rgba(220,38,38,.32);border-color:#f7d046;color:#f7d046}
+.nBtn:disabled{opacity:.35;cursor:not-allowed}
+.btn{margin-top:10px;background:linear-gradient(180deg,#ef4444,#991b1b);color:#fff;border:2px solid #f7d046;border-radius:12px;padding:13px 30px;font-family:'Press Start 2P',monospace;font-size:14px;cursor:pointer;box-shadow:0 6px 22px rgba(220,38,38,.4)}
+.btn:hover{filter:brightness(1.1)}
+.btn.alt{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);font-family:'Fredoka',sans-serif;font-size:15px;padding:11px 20px;margin-left:8px;box-shadow:none}
+.tips{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px;text-align:left;font-size:12px;color:#cbd5e1}
+@media(max-width:520px){.tips{grid-template-columns:1fr}}
+.tips div{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px 10px}
+.tips b{display:block;color:#f7d046;margin-bottom:2px}
+.winTitle{font-family:'VT323',monospace;font-size:74px;color:#f7d046;text-shadow:0 0 26px rgba(247,208,70,.6);line-height:1}
+</style>
+</head><body>
+<canvas id="view"></canvas>
+<a class="back" href="../">◂ ARCADE</a>
+<div class="topR">
+ <button class="pill" id="pmute">🔊</button>
+ <button class="pill" id="ppause">⏸</button>
+</div>
+
+<div id="hud">
+ <div class="phoneMsg" id="phoneMsg"></div>
+ <div class="clockBox"><div class="hr" id="clockTxt">12 AM</div><div class="nt" id="nightTxt">NIGHT 1</div></div>
+ <div class="pwrBox">
+  <div class="pct" id="pwrTxt">POWER: 100%</div>
+  <div class="use">USAGE: <span class="bars" id="useBars"><span class="bar g"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></span></div>
+ </div>
+ <div class="sideCtl L" id="ctlL">
+  <button class="ctlBtn" id="btnDoorL">DOOR L<small>[A]</small></button>
+  <button class="ctlBtn" id="btnLitL">LIGHT L<small>[Q]</small></button>
+ </div>
+ <div class="sideCtl R" id="ctlR">
+  <button class="ctlBtn" id="btnDoorR">DOOR R<small>[D]</small></button>
+  <button class="ctlBtn" id="btnLitR">LIGHT R<small>[E]</small></button>
+ </div>
+ <div id="camPanel">
+  <div class="camHdr"><span id="camName">CAM 1A · MANTEL SHELF</span><span>● REC</span></div>
+  <div class="camGrid" id="camGrid">
+   <button class="camBtn on" data-c="0">CAM 1A<small>Mantel Shelf</small></button>
+   <button class="camBtn" data-c="1">CAM 1B<small>Xmas Tree</small></button>
+   <button class="camBtn" data-c="2">CAM 2A<small>Kitchen</small></button>
+   <button class="camBtn" data-c="3">CAM 2B<small>Left Hall</small></button>
+   <button class="camBtn" data-c="4">CAM 3A<small>Dining Room</small></button>
+   <button class="camBtn" data-c="5">CAM 3B<small>Right Hall</small></button>
+  </div>
+  <button class="laserBtn" id="btnLaser">🔴 FLASH LASER DISTRACTOR [F]</button>
+ </div>
+ <button class="monBar" id="monBar">▲ SECURITY CAMERAS [SPACE] ▲</button>
+</div>
+
+<div class="card" id="lobby">
+ <div class="in">
+  <h1>FIVE NIGHTS ON THE SHELF</h1>
+  <div class="sub">12:00 AM — 6:00 AM · LIVING ROOM SURVEILLANCE</div>
+  <p>Santa swore they only move when nobody's looking. He lied. Watch the security cameras, flash your hall lights, slam the doors before Logan, Ellie, Valarie, or the Roomba King get in—and don't run out of battery!</p>
+  <div class="nights" id="nights"></div>
+  <button class="btn" id="go">START NIGHT 1</button>
+  <div class="tips">
+   <div><b>A / D — Slam Left &amp; Right Doors</b>Blocks elves at the doorway, but drains battery fast.</div>
+   <div><b>Q / E — Flash Hallway Lights</b>Check if an elf is staring right outside before closing the door!</div>
+   <div><b>SPACE — Toggle Camera Monitor</b>Track Logan, Ellie &amp; Valarie across 6 house cameras.</div>
+   <div><b>CAM 3A + F — Laser Distractor</b>Keep the Roomba King distracted on CAM 3A or he'll rush Right Door!</div>
+  </div>
+ </div>
+</div>
+
+<div class="card" id="pause" hidden>
+ <div class="in" style="max-width:400px">
+  <h1 style="font-size:24px">PAUSED</h1>
+  <p style="margin:12px 0">They definitely aren't moving while paused. Probably.</p>
+  <button class="btn" id="resume">RESUME</button>
+  <button class="btn alt" id="toLobbyP">TITLE SCREEN</button>
+ </div>
+</div>
+
+<div class="card" id="over" hidden>
+ <div class="in" style="max-width:480px">
+  <div id="overBadge" class="winTitle">6:00 AM</div>
+  <h1 id="overT" style="font-size:22px;margin-top:8px">YOU SURVIVED!</h1>
+  <p id="overP" style="margin-top:10px"></p>
+  <button class="btn" id="again">NEXT NIGHT</button>
+  <button class="btn alt" id="toLobby">NIGHT SELECT</button>
+ </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const cv=$('view'),g=cv.getContext('2d');
+let W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,2);
+function resize(){W=innerWidth;H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);g.setTransform(dpr,0,0,dpr,0,0)}
+resize();addEventListener('resize',resize);
+
+// ---------- Audio (Spooky FNAF Ambience + Honk + Slams + Jumpscare!) ----------
+let ac=null,muted=false;
+try{muted=localStorage.getItem('uesMute')==='1'}catch(e){}
+const updMute=()=>{$('pmute').textContent=muted?'🔇':'🔊'};updMute();
+$('pmute').onclick=()=>{muted=!muted;try{localStorage.setItem('uesMute',muted?'1':'0')}catch(e){}updMute()};
+function tone(f,d,type='square',v=.06,slide=0){
+ if(muted)return;
+ try{
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  if(ac.state==='suspended')ac.resume();
+  const o=ac.createOscillator(),gn=ac.createGain();
+  o.type=type;o.frequency.value=f;
+  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,slide),ac.currentTime+d);
+  gn.gain.value=v;o.connect(gn);gn.connect(ac.destination);
+  o.start();gn.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d);
+ }catch(e){}
+}
+function noiseBurst(dur=.12,vol=.06){
+ if(muted)return;
+ try{
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  if(ac.state==='suspended')ac.resume();
+  const len=Math.floor(ac.sampleRate*dur),buf=ac.createBuffer(1,len,ac.sampleRate),ch=buf.getChannelData(0);
+  for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);
+  const src=ac.createBufferSource(),gn=ac.createGain();
+  src.buffer=buf;gn.gain.value=vol;src.connect(gn);gn.connect(ac.destination);src.start();
+ }catch(e){}
+}
+function sfxDoor(shut){tone(shut?130:190,.18,'sawtooth',.08,shut?52:110);noiseBurst(.09,.07)}
+function sfxCam(){noiseBurst(.08,.05);tone(620,.05,'square',.035,880)}
+function sfxHonk(){tone(420,.09,'triangle',.09,540);setTimeout(()=>tone(360,.12,'triangle',.09,280),70)}
+function sfxScare(){
+ noiseBurst(.65,.14);
+ [190,260,340,510,720].forEach((f,i)=>setTimeout(()=>tone(f,.45,'sawtooth',.08,f*.45),i*45));
+}
+function sfxSixAM(){
+ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.32,'triangle',.08),i*220));
+}
+
+// ---------- Progress & Nights ----------
+let maxNight=1,pickedNight=1;
+try{maxNight=Math.max(1,Math.min(5,+localStorage.getItem('fnotsNight')||1))}catch(e){}
+function renderNights(){
+ const box=$('nights');box.innerHTML='';
+ for(let n=1;n<=5;n++){
+  const b=document.createElement('button');
+  b.className='nBtn'+(n===pickedNight?' on':'');
+  b.disabled=n>maxNight;
+  b.textContent=n>maxNight?`🔒 NIGHT ${n}`:`NIGHT ${n}`;
+  b.onclick=()=>{pickedNight=n;renderNights();$('go').textContent=`START NIGHT ${n}`};
+  box.appendChild(b);
+ }
+ $('go').textContent=`START NIGHT ${pickedNight}`;
+}
+renderNights();
+
+// ---------- Camera & Threat Definitions ----------
+const CAMS=[
+ {id:'CAM 1A',name:'MANTEL SHELF'},
+ {id:'CAM 1B',name:'CHRISTMAS TREE'},
+ {id:'CAM 2A',name:'KITCHEN COUNTER'},
+ {id:'CAM 2B',name:'LEFT HALLWAY'},
+ {id:'CAM 3A',name:'DINING ROOM'},
+ {id:'CAM 3B',name:'RIGHT CORRIDOR'},
+];
+// Locations: 0=Shelf, 1=Tree, 2=Kitchen, 3=LeftHall, 4=Dining, 5=RightHall, 6=LEFT_DOOR, 7=RIGHT_DOOR
+const ROUTES={
+ logan:  [0,1,3,6],
+ ellie:  [0,1,2,3,6],
+ valarie:[0,2,5,7],
+};
+const PHONE_TIPS=[
+ '☎️ PHONE ELF: "Uh, hello? Welcome to Night 1! Remember: Logan & Ellie creep down the LEFT door, Valarie takes the RIGHT. Flash lights [Q/E] before closing doors!"',
+ '☎️ PHONE ELF: "Night 2! The Roomba King wakes up in the Dining Room (CAM 3A). Hit the LASER DISTRACTOR [F] whenever his charge meter gets high!"',
+ '☎️ PHONE ELF: "Night 3! They\'re drinking espresso now. Conserve battery—only shut a door when you actually see blue eyes in the light!"',
+ '☎️ PHONE ELF: "Night 4! Ellie keeps flickering the cameras. Don\'t panic, check both lights often, and keep the Roomba distracted!"',
+ '☎️ PHONE ELF: "FINAL NIGHT 5! All four are fully unhinged. Stay frosty till 6:00 AM and Santa will personally clear your Naughty List!"',
+];
+const SCARE_TIPS={
+ logan:  'Logan taped your shoes to the ceiling. TIP: Flash Light L [Q]—when Logan grins in the doorway, slam Door L [A]!',
+ ellie:  'Ellie judged your bedtime from 3 inches away. TIP: Track her on CAM 1B & CAM 2B and close Door L [A] when she arrives!',
+ valarie:'Valarie buried you under 47 wrapped presents. TIP: Check Light R [E] often and slam Door R [D] when she peeks in!',
+ roomba: 'The Roomba King vacuumed up your blanket fort! TIP: Check CAM 3A and press the Laser Distractor [F] before he charges to 100%!',
+ blackout:'The house battery hit 0% and Logan found you in the dark! TIP: Keep doors open when nobody is at them to keep Usage at 1 bar.',
+};
+
+// ---------- Game State ----------
+const NIGHT_SECS=78; // 13s per in-game hour -> crisp, tense 78-second nights!
+let S=null,panX=0,targetPan=0,tGlobal=0;
+
+function startNight(n){
+ pickedNight=n;
+ const ag=0.68+n*0.24; // Escalating AI aggression Nights 1..5
+ S={
+  run:true,paused:false,night:n,t:0,hour:0,
+  power:100,blackout:false,blackT:0,jingleStep:0,
+  mon:false,cam:0,staticT:0,
+  doorL:false,doorR:false,litL:false,litR:false,
+  scare:null, // {who,t}
+  won:false,
+  phoneT:8.5,
+  honks:0,
+  roombaCharge:0,roombaAtDoor:false,roombaWait:0,laserFx:0,
+  threats:{
+   logan:  {name:'LOGAN',  idx:0,loc:0,cd:6.5/ag,doorT:0,rate:4.6/ag},
+   ellie:  {name:'ELLIE',  idx:0,loc:0,cd:11.0/ag,doorT:0,rate:5.6/ag},
+   valarie:{name:'VALARIE',idx:0,loc:0,cd:9.0/ag,doorT:0,rate:5.2/ag},
+  }
+ };
+ $('lobby').hidden=true;$('over').hidden=true;$('pause').hidden=true;
+ $('hud').classList.add('on');
+ $('phoneMsg').textContent=PHONE_TIPS[Math.min(4,n-1)];
+ $('phoneMsg').classList.add('on');
+ selectCam(0,true);
+ syncUi();
+ tone(220,.25,'sine',.05,165);
+}
+
+function selectCam(idx,quiet=false){
+ if(!S)return;
+ S.cam=idx;S.staticT=.22;
+ if(!quiet)sfxCam();
+ $('camName').textContent=`${CAMS[idx].id} · ${CAMS[idx].name}`;
+ document.querySelectorAll('.camBtn').forEach(b=>b.classList.toggle('on',+b.dataset.c===idx));
+ $('btnLaser').classList.toggle('on',idx===4);
+}
+function toggleMon(){
+ if(!S||!S.run||S.paused||S.blackout||S.scare)return;
+ S.mon=!S.mon;S.staticT=.25;
+ if(S.mon){S.litL=false;S.litR=false}
+ sfxCam();syncUi();
+}
+function toggleDoor(side){
+ if(!S||!S.run||S.paused||S.blackout||S.scare)return;
+ if(side==='L'){S.doorL=!S.doorL;sfxDoor(S.doorL)}
+ else{S.doorR=!S.doorR;sfxDoor(S.doorR)}
+ syncUi();
+}
+function toggleLit(side){
+ if(!S||!S.run||S.paused||S.blackout||S.scare)return;
+ if(S.mon)return;
+ if(side==='L'){S.litL=!S.litL;if(S.litL)S.litR=false}
+ else{S.litR=!S.litR;if(S.litR)S.litL=false}
+ tone(540,.04,'triangle',.04);syncUi();
+}
+function fireLaser(){
+ if(!S||!S.run||S.paused||S.blackout||!S.mon||S.cam!==4)return;
+ S.roombaCharge=Math.max(0,S.roombaCharge-34);
+ S.laserFx=.45;
+ tone(980,.1,'sine',.06,620);
+}
+
+function syncUi(){
+ if(!S)return;
+ $('btnDoorL').classList.toggle('doorOn',S.doorL);
+ $('btnDoorR').classList.toggle('doorOn',S.doorR);
+ $('btnLitL').classList.toggle('litOn',S.litL);
+ $('btnLitR').classList.toggle('litOn',S.litR);
+ $('camPanel').classList.toggle('on',S.mon&&!S.blackout);
+ $('ctlL').style.display=S.mon?'none':'flex';
+ $('ctlR').style.display=S.mon?'none':'flex';
+ const mb=$('monBar');
+ mb.classList.toggle('up',S.mon);
+ mb.textContent=S.mon?'▼ LOWER CAMERAS [SPACE] ▼':'▲ SECURITY CAMERAS [SPACE] ▲';
+ mb.style.display=S.blackout?'none':'block';
+}
+
+// ---------- Controls ----------
+$('btnDoorL').onclick=()=>toggleDoor('L');
+$('btnDoorR').onclick=()=>toggleDoor('R');
+$('btnLitL').onclick=()=>toggleLit('L');
+$('btnLitR').onclick=()=>toggleLit('R');
+$('monBar').onclick=toggleMon;
+$('btnLaser').onclick=fireLaser;
+document.querySelectorAll('.camBtn').forEach(b=>b.onclick=()=>selectCam(+b.dataset.c));
+
+addEventListener('keydown',e=>{
+ if(e.code==='Space')e.preventDefault();
+ if(!S||!S.run)return;
+ if(e.code==='KeyM'){$('pmute').click();return}
+ if(e.code==='Escape'||e.code==='KeyP'){togglePause();return}
+ if(S.paused||S.scare)return;
+ if(e.code==='Space')toggleMon();
+ if(e.code==='KeyA')toggleDoor('L');
+ if(e.code==='KeyD')toggleDoor('R');
+ if(e.code==='KeyQ')toggleLit('L');
+ if(e.code==='KeyE')toggleLit('R');
+ if(e.code==='KeyF')fireLaser();
+ if(e.code==='ArrowLeft')targetPan=-1;
+ if(e.code==='ArrowRight')targetPan=1;
+ if(e.code>='Digit1'&&e.code<='Digit6'&&S.mon)selectCam(+e.code[5]-1);
+});
+
+cv.addEventListener('pointermove',e=>{
+ if(!S||!S.run||S.mon||S.paused)return;
+ targetPan=Math.max(-1,Math.min(1,(e.clientX/W-.5)*2.4));
+});
+cv.addEventListener('pointerdown',e=>{
+ if(!S||!S.run||S.mon||S.paused||S.scare)return;
+ // Click Rudolph Plush Nose on the center desk for classic FNAF honk easter egg!
+ const offX=-panX*(W*.16);
+ const nx=W*.5+offX,ny=H*.63;
+ if(Math.hypot(e.clientX-nx,e.clientY-ny)<34){
+  S.honks++;sfxHonk();
+  $('phoneMsg').textContent=S.honks>=5?'🦌 RUDOLPH PLUSH: "Stop booping my nose and check the left door!"':'🦌 *HONK!*';
+  $('phoneMsg').classList.add('on');S.phoneT=2.2;
+ }
+});
+
+function togglePause(){if(!S||!S.run||S.scare)return;S.paused=!S.paused;$('pause').hidden=!S.paused}
+$('ppause').onclick=togglePause;$('resume').onclick=togglePause;
+$('go').onclick=()=>startNight(pickedNight);
+const backLobby=()=>{if(S)S.run=false;$('over').hidden=true;$('pause').hidden=true;$('hud').classList.remove('on');$('lobby').hidden=false;renderNights()};
+$('toLobby').onclick=backLobby;$('toLobbyP').onclick=backLobby;
+
+// ---------- Simulation Update ----------
+function triggerScare(who){
+ if(S.scare||S.won)return;
+ S.scare={who,t:0};S.mon=false;syncUi();
+ sfxScare();
+}
+
+function finishNight(won,who='logan'){
+ S.run=false;
+ if(won){
+  S.won=true;
+  if(S.night>=maxNight&&maxNight<5){maxNight=S.night+1;try{localStorage.setItem('fnotsNight',maxNight)}catch(e){}}
+  $('overBadge').textContent='6:00 AM';$('overBadge').style.color='#f7d046';
+  $('overT').textContent=S.night===5?'ALL 5 NIGHTS SURVIVED!':`NIGHT ${S.night} COMPLETE!`;
+  $('overP').textContent=S.night===5?'The sun is up! Logan, Ellie, Valarie and the Roomba King froze back onto the mantel like innocent angels. You are officially Unhinged-Proof!':'The elves scrambled back onto the shelf just before sunrise. Catch your breath—they get faster tomorrow night.';
+  $('again').textContent=S.night<5?`START NIGHT ${S.night+1}`:'REPLAY NIGHT 5';
+  $('again').onclick=()=>startNight(Math.min(5,S.night+1));
+  sfxSixAM();
+ }else{
+  $('overBadge').textContent='BUSTED!';$('overBadge').style.color='#ef4444';
+  $('overT').textContent=`GOTCHA BY ${who==='blackout'?'THE DARK':who.toUpperCase()}!`;
+  $('overP').textContent=SCARE_TIPS[who]||SCARE_TIPS.logan;
+  $('again').textContent=`RETRY NIGHT ${S.night}`;
+  $('again').onclick=()=>startNight(S.night);
+ }
+ $('over').hidden=false;
+}
+
+function update(dt){
+ tGlobal+=dt;
+ if(!S||!S.run||S.paused)return;
+ panX+=(targetPan-panX)*Math.min(1,dt*6);
+ if(S.staticT>0)S.staticT=Math.max(0,S.staticT-dt);
+ if(S.laserFx>0)S.laserFx=Math.max(0,S.laserFx-dt);
+ if(S.phoneT>0&&(S.phoneT-=dt)<=0)$('phoneMsg').classList.remove('on');
+
+ // Active jumpscare animation -> Game Over screen
+ if(S.scare){
+  S.scare.t+=dt;
+  if(S.scare.t>=1.15)finishNight(false,S.scare.who);
+  return;
+ }
+
+ // Advance Night Clock (12 AM -> 6 AM)
+ S.t+=dt;
+ S.hour=Math.floor(S.t/(NIGHT_SECS/6));
+ $('clockTxt').textContent=(S.hour===0?12:S.hour)+' AM';
+ $('nightTxt').textContent='NIGHT '+S.night;
+ if(S.t>=NIGHT_SECS){finishNight(true);return}
+
+ // Power Usage Calculation (1 base + doors + lights + monitor)
+ let usage=1;
+ if(S.doorL)usage++;
+ if(S.doorR)usage++;
+ if(S.litL||S.litR)usage++;
+ if(S.mon)usage++;
+ const drainRate=(0.42+usage*0.58)*(1+(S.night-1)*0.07);
+
+ if(!S.blackout){
+  S.power=Math.max(0,S.power-drainRate*dt);
+  $('pwrTxt').textContent=`POWER: ${Math.ceil(S.power)}%`;
+  const bars=$('useBars').children;
+  for(let i=0;i<4;i++){
+   bars[i].className='bar'+(i<usage?(usage>=4?' r':usage>=3?' y':' g'):'');
+  }
+  if(S.power<=0){
+   S.blackout=true;S.doorL=false;S.doorR=false;S.litL=false;S.litR=false;S.mon=false;S.blackT=0;
+   syncUi();
+   tone(160,.7,'sawtooth',.08,40);
+  }
+ }else{
+  // Classic FNAF Blackout Music-Box Jingle Bells tension!
+  S.blackT+=dt;
+  const notes=[330,330,330,330,330,330,330,392,262,294,330];
+  const step=Math.floor(S.blackT*2.2);
+  if(step>S.jingleStep&&step<notes.length){S.jingleStep=step;tone(notes[step],.22,'sine',.05)}
+  if(S.blackT>6.2)triggerScare('blackout');
+  return;
+ }
+
+ // Update Elf Threats (Logan, Ellie, Valarie)
+ for(const [key,th] of Object.entries(S.threats)){
+  const route=ROUTES[key];
+  const atDoor=(th.loc===6||th.loc===7);
+  if(atDoor){
+   th.doorT+=dt;
+   const doorClosed=(th.loc===6?S.doorL:S.doorR);
+   if(doorClosed && th.doorT>2.4){
+    // Repelled! Bangs on the door and retreats back to Tree/Kitchen!
+    tone(95,.14,'sawtooth',.07,55);noiseBurst(.08,.06);
+    th.idx=1;th.loc=route[1];th.doorT=0;th.cd=th.rate*(1.1+Math.random()*.7);
+   }else if(!doorClosed && th.doorT>(Math.max(2.9,5.4-S.night*.48))){
+    triggerScare(key);return;
+   }
+  }else{
+   th.cd-=dt;
+   // Looking directly at their camera slows them slightly!
+   if(S.mon && S.cam===th.loc)th.cd+=dt*.35;
+   if(th.cd<=0){
+    th.cd=th.rate*(.75+Math.random()*.65);
+    if(Math.random()<.76){
+     th.idx=Math.min(route.length-1,th.idx+1);
+     th.loc=route[th.idx];
+     th.doorT=0;
+     // Subtle creepy footsteps when entering hallways
+     if(th.loc===3||th.loc===5)tone(110,.08,'triangle',.035,70);
+     if(S.mon&&(S.cam===th.loc||S.cam===route[th.idx-1]))S.staticT=.32;
+    }
+   }
+  }
+ }
+
+ // Update Roomba King (activates Night 2+, or slowly on Night 1!)
+ const rRate=S.night===1?2.1:3.6+S.night*1.4;
+ if(!S.roombaAtDoor){
+  S.roombaCharge+=rRate*dt;
+  if(S.roombaCharge>=100){
+   S.roombaAtDoor=true;S.roombaWait=0;
+   tone(140,.35,'sawtooth',.07,320); // Vacuum revving up!
+  }
+ }else{
+  S.roombaWait+=dt;
+  if(S.doorR && S.roombaWait>1.8){
+   // Bonked off the closed Right Door!
+   tone(80,.2,'square',.09,40);noiseBurst(.12,.09);
+   S.roombaAtDoor=false;S.roombaCharge=0;S.power=Math.max(0,S.power-4);
+  }else if(!S.doorR && S.roombaWait>3.2){
+   triggerScare('roomba');return;
+  }
+ }
+ // Flash CAM 3A warning border if Roomba > 70%
+ const c3Btn=document.querySelector('.camBtn[data-c="4"]');
+ if(c3Btn)c3Btn.classList.toggle('warn',S.roombaCharge>70||S.roombaAtDoor);
+}
+
+// ---------- Crisp Procedural Elf-on-the-Shelf & Roomba Character Renderer ----------
+function drawElfChar(ctx,who,cx,cy,sc,creepy=false){
+ ctx.save();ctx.translate(cx,cy);ctx.scale(sc,sc);
+ if(who==='roomba'){
+  ctx.fillStyle='#374151';ctx.beginPath();ctx.ellipse(0,22,42,16,0,0,7);ctx.fill();
+  ctx.fillStyle='#1f2937';ctx.beginPath();ctx.ellipse(0,16,38,13,0,0,7);ctx.fill();
+  // Crown
+  ctx.fillStyle='#f7d046';ctx.beginPath();ctx.moveTo(-16,6);ctx.lineTo(-18,-14);ctx.lineTo(-6,-4);ctx.lineTo(0,-18);ctx.lineTo(6,-4);ctx.lineTo(18,-14);ctx.lineTo(16,6);ctx.closePath();ctx.fill();
+  // Glowing red Roomba eye
+  ctx.fillStyle='#ef4444';ctx.shadowColor='#ef4444';ctx.shadowBlur=16;
+  ctx.beginPath();ctx.arc(0,16,7,0,7);ctx.fill();
+  ctx.restore();return;
+ }
+ const hair=who==='valarie'?'#5e3418':'#381e14';
+ const floppy=who==='ellie';
+ // Red elf suit body + white pointed collar
+ ctx.fillStyle='#c8102e';ctx.beginPath();ctx.roundRect(-24,18,48,54,12);ctx.fill();
+ ctx.fillStyle='#f8fafc';ctx.beginPath();ctx.moveTo(-28,18);ctx.lineTo(0,38);ctx.lineTo(28,18);ctx.lineTo(18,12);ctx.lineTo(-18,12);ctx.closePath();ctx.fill();
+ // Head
+ ctx.fillStyle='#f5c6b0';ctx.beginPath();ctx.arc(0,-8,26,0,7);ctx.fill();
+ // Hair bangs
+ ctx.fillStyle=hair;ctx.beginPath();ctx.arc(0,-12,27,Math.PI,0);ctx.fill();
+ ctx.beginPath();ctx.moveTo(-24,-14);ctx.quadraticCurveTo(-8,-6,0,-16);ctx.quadraticCurveTo(10,-6,24,-14);ctx.lineTo(24,-24);ctx.lineTo(-24,-24);ctx.fill();
+ // Tall or floppy red hat (NO pom-pom, thick white brim!)
+ ctx.fillStyle='#d41e26';ctx.beginPath();
+ if(floppy){ctx.moveTo(-26,-24);ctx.quadraticCurveTo(-8,-66,36,-54);ctx.quadraticCurveTo(46,-42,32,-30);ctx.lineTo(24,-24)}
+ else{ctx.moveTo(-26,-24);ctx.quadraticCurveTo(-6,-78,4,-76);ctx.quadraticCurveTo(18,-62,26,-24)}
+ ctx.closePath();ctx.fill();
+ ctx.fillStyle='#f8fafc';ctx.beginPath();ctx.roundRect(-30,-30,60,13,6);ctx.fill();
+ if(who==='valarie'){ctx.fillStyle='#f7d046';ctx.fillRect(-10,-32,20,8)}
+ // Rosy cheeks
+ ctx.fillStyle='rgba(234,143,141,.7)';ctx.beginPath();ctx.ellipse(-15,-1,6,4,0,0,7);ctx.ellipse(15,-1,6,4,0,0,7);ctx.fill();
+ // Giant bright blue eyes (glowing pinpricks in spooky mode!)
+ [-10,10].forEach(ex=>{
+  if(creepy){
+   ctx.fillStyle='#09090b';ctx.beginPath();ctx.ellipse(ex,-9,7.5,9,0,0,7);ctx.fill();
+   ctx.fillStyle='#38bdf8';ctx.shadowColor='#38bdf8';ctx.shadowBlur=12;
+   ctx.beginPath();ctx.arc(ex,-9,3.2,0,7);ctx.fill();ctx.shadowBlur=0;
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex-1,-10,1.2,0,7);ctx.fill();
+  }else{
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(ex,-9,7,8.5,0,0,7);ctx.fill();
+   ctx.fillStyle='#227ec2';ctx.beginPath();ctx.arc(ex,-9,4.5,0,7);ctx.fill();
+   ctx.fillStyle='#100c12';ctx.beginPath();ctx.arc(ex,-9,2.4,0,7);ctx.fill();
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex-1.8,-11,1.6,0,7);ctx.fill();
+  }
+ });
+ // Mischievous smile (wider when creepy!)
+ ctx.strokeStyle=creepy?'#111':'#8a4538';ctx.lineWidth=creepy?3:2;
+ ctx.beginPath();ctx.arc(0,1,creepy?11:7,0.15*Math.PI,0.85*Math.PI);ctx.stroke();
+ ctx.restore();
+}
+
+// ---------- Scene Renderer (Office vs Security Cameras vs Jumpscare) ----------
+function drawOffice(){
+ const offX=-panX*(W*.16);
+ g.fillStyle='#0c0e16';g.fillRect(0,0,W,H);
+ g.save();g.translate(offX,0);
+
+ // Back living-room wall + festive wallpaper stripes
+ const wallL=-W*.22,wallW=W*1.44;
+ g.fillStyle=S.blackout?'#05060a':'#1c2432';g.fillRect(wallL,0,wallW,H*.76);
+ if(!S.blackout){
+  g.fillStyle='rgba(255,255,255,.025)';
+  for(let x=wallL;x<wallL+wallW;x+=42)g.fillRect(x,0,16,H*.76);
+  // Warm Christmas string lights across ceiling!
+  const cols=['#ef4444','#22c55e','#f7d046','#38bdf8'];
+  g.strokeStyle='#111';g.lineWidth=2;g.beginPath();
+  for(let i=0;i<=16;i++){const x=wallL+i*(wallW/16),y=36+Math.sin(i*1.3)*14;if(i===0)g.moveTo(x,y);else g.lineTo(x,y)}
+  g.stroke();
+  for(let i=1;i<16;i++){
+   const x=wallL+i*(wallW/16),y=36+Math.sin(i*1.3)*14;
+   g.fillStyle=cols[i%4];g.shadowColor=cols[i%4];g.shadowBlur=12;
+   g.beginPath();g.arc(x,y+4,4.5,0,7);g.fill();
+  }
+  g.shadowBlur=0;
+ }
+ // Floor
+ g.fillStyle=S.blackout?'#040508':'#2d1b12';g.fillRect(wallL,H*.76,wallW,H*.24);
+
+ // LEFT DOORWAY (Hallway)
+ const dW=W*.19,dH=H*.62,dLx=W*.02,dRx=W*.79,dY=H*.14;
+ drawDoorway(dLx,dY,dW,dH,S.doorL,S.litL,'L');
+ // RIGHT DOORWAY (Kitchen Corridor)
+ drawDoorway(dRx,dY,dW,dH,S.doorR,S.litR,'R');
+
+ // Center Blanket-Fort Poster ("RULES FOR NIGHT WATCH")
+ if(!S.blackout){
+  const px=W*.38,py=H*.15,pw=W*.24,ph=H*.28;
+  g.fillStyle='#f5ebd6';g.fillRect(px,py,pw,ph);g.strokeStyle='#78350f';g.lineWidth=4;g.strokeRect(px,py,pw,ph);
+  g.fillStyle='#991b1b';g.font='bold 14px Fredoka,sans-serif';g.textAlign='center';
+  g.fillText('NORTH POLE WATCH',px+pw/2,py+24);
+  g.fillStyle='#1f2937';g.font='11px Fredoka,sans-serif';
+  g.fillText('1. DO NOT TOUCH THE ELVES',px+pw/2,py+48);
+  g.fillText('2. CHECK LIGHTS BEFORE DOORS',px+pw/2,py+68);
+  g.fillText('3. IGNORE THE ROOMBA',px+pw/2,py+88);
+  g.fillText('4. BOOP RUDOLPH FOR LUCK',px+pw/2,py+108);
+ }
+
+ // Center Desk + Mug + Honkable Rudolph Plush!
+ const dkX=W*.27,dkY=H*.66,dkW=W*.46,dkH=H*.34;
+ g.fillStyle=S.blackout?'#07080d':'#4c2c18';g.fillRect(dkX,dkY,dkW,dkH);
+ g.fillStyle=S.blackout?'#0b0d14':'#633a20';g.fillRect(dkX-14,dkY,dkW+28,16);
+ if(!S.blackout){
+  // Cocoa mug
+  g.fillStyle='#dc2626';g.fillRect(dkX+40,dkY-28,24,28);g.fillStyle='#fff';g.fillRect(dkX+44,dkY-24,16,6);
+  // Rudolph Plush (boopable nose!)
+  const rx=W*.5,ry=H*.63;
+  g.fillStyle='#784421';g.beginPath();g.arc(rx,ry,22,0,7);g.fill();
+  g.strokeStyle='#451a03';g.lineWidth=3;
+  g.beginPath();g.moveTo(rx-12,ry-18);g.lineTo(rx-20,ry-34);g.moveTo(rx+12,ry-18);g.lineTo(rx+20,ry-34);g.stroke();
+  g.fillStyle='#111';g.beginPath();g.arc(rx-8,ry-6,3,0,7);g.arc(rx+8,ry-6,3,0,7);g.fill();
+  g.fillStyle='#ef4444';g.shadowColor='#ef4444';g.shadowBlur=10;
+  g.beginPath();g.arc(rx,ry+3,7.5,0,7);g.fill();g.shadowBlur=0;
+ }
+ g.restore();
+
+ // Blackout glowing Logan eyes in the left doorway!
+ if(S.blackout && Math.sin(S.blackT*14)>-.25){
+  const ex=W*.12+offX,ey=H*.38;
+  g.fillStyle='#38bdf8';g.shadowColor='#38bdf8';g.shadowBlur=22;
+  g.beginPath();g.arc(ex-14,ey,5,0,7);g.arc(ex+14,ey,5,0,7);g.fill();g.shadowBlur=0;
+ }
+}
+
+function drawDoorway(x,y,w,h,closed,lit,side){
+ // Frame
+ g.fillStyle='#111827';g.fillRect(x-8,y-8,w+16,h+16);
+ // Interior hallway darkness or illuminated hall!
+ const grd=g.createRadialGradient(x+w/2,y+h*.45,10,x+w/2,y+h*.5,w*.95);
+ if(lit){grd.addColorStop(0,'#fef3c7');grd.addColorStop(.65,'#92400e');grd.addColorStop(1,'#1c1917')}
+ else{grd.addColorStop(0,'#090b12');grd.addColorStop(1,'#020306')}
+ g.fillStyle=grd;g.fillRect(x,y,w,h);
+
+ // If light is ON, reveal any elf / Roomba lurking right at the doorway!
+ if(lit && !closed){
+  if(side==='L'){
+   if(S.threats.logan.loc===6)drawElfChar(g,'logan',x+w*.52,y+h*.54,Math.min(w,h)/135,true);
+   else if(S.threats.ellie.loc===6)drawElfChar(g,'ellie',x+w*.5,y+h*.52,Math.min(w,h)/130,true);
+  }else{
+   if(S.roombaAtDoor)drawElfChar(g,'roomba',x+w*.5,y+h*.78,Math.min(w,h)/120,true);
+   else if(S.threats.valarie.loc===7)drawElfChar(g,'valarie',x+w*.5,y+h*.54,Math.min(w,h)/130,true);
+  }
+ }
+ // Heavy metallic candy-striped Security Door!
+ if(closed){
+  g.fillStyle='#334155';g.fillRect(x,y,w,h);
+  g.fillStyle='#1e293b';for(let sy=y+16;sy<y+h;sy+=28)g.fillRect(x+6,sy,w-12,12);
+  g.fillStyle='#dc2626';g.fillRect(x,y+h-26,w,26);
+  g.fillStyle='#f7d046';g.font='bold 14px "Press Start 2P",monospace';g.textAlign='center';
+  g.fillText('LOCKED',x+w/2,y+h-8);
+ }
+}
+
+function drawCameraFeed(){
+ const c=S.cam;
+ // Dark green-tinted CCTV night vision background
+ g.fillStyle='#060d0b';g.fillRect(0,0,W,H);
+ const gr=g.createRadialGradient(W/2,H/2,30,W/2,H/2,Math.max(W,H)*.65);
+ gr.addColorStop(0,'#172924');gr.addColorStop(1,'#040807');
+ g.fillStyle=gr;g.fillRect(0,0,W,H);
+
+ // Room-specific silhouettes
+ g.save();
+ if(c===0){
+  // CAM 1A: Mantel Shelf + stockings
+  g.fillStyle='#2a1a12';g.fillRect(W*.12,H*.56,W*.76,26);
+  g.fillStyle='#451a03';g.fillRect(W*.18,H*.6,W*.64,H*.4);
+  for(let i=0;i<3;i++){g.fillStyle='#7f1d1d';g.fillRect(W*.25+i*W*.22,H*.6,26,48)}
+ }else if(c===1){
+  // CAM 1B: Giant Christmas Tree
+  g.fillStyle='#0d3820';
+  for(let k=0;k<4;k++){g.beginPath();g.moveTo(W*.5,H*.14+k*70);g.lineTo(W*.5-90-k*45,H*.38+k*75);g.lineTo(W*.5+90+k*45,H*.38+k*75);g.fill()}
+ }else if(c===2){
+  // CAM 2A: Kitchen Counter + spilled flour
+  g.fillStyle='#1f2937';g.fillRect(0,H*.62,W,H*.38);
+  g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.ellipse(W*.45,H*.68,110,22,0,0,7);g.fill();
+ }else if(c===3||c===5){
+  // CAM 2B / 3B: Spooky Hallway perspective lines
+  g.strokeStyle='rgba(148,163,184,.22)';g.lineWidth=3;
+  g.strokeRect(W*.28,H*.2,W*.44,H*.56);
+  g.beginPath();g.moveTo(0,0);g.lineTo(W*.28,H*.2);g.moveTo(W,0);g.lineTo(W*.72,H*.2);
+  g.moveTo(0,H);g.lineTo(W*.28,H*.76);g.moveTo(W,H);g.lineTo(W*.72,H*.76);g.stroke();
+ }else if(c===4){
+  // CAM 3A: Dining Room + Roomba Charging Dock + Charge Bar!
+  g.fillStyle='#1e1b24';g.fillRect(W*.15,H*.66,W*.7,24);
+  const pct=Math.min(100,Math.round(S.roombaCharge));
+  g.fillStyle='rgba(0,0,0,.65)';g.fillRect(W*.25,H*.16,W*.5,28);
+  g.fillStyle=pct>75?'#ef4444':pct>45?'#facc15':'#22c55e';
+  g.fillRect(W*.25+4,H*.16+4,(W*.5-8)*(pct/100),20);
+  g.fillStyle='#fff';g.font='20px VT323,monospace';g.textAlign='center';
+  g.fillText(S.roombaAtDoor?'ROOMBA KING HAS LEFT THE DOCK!!':`ROOMBA KING CHARGE: ${pct}%`,W*.5,H*.16-8);
+  if(!S.roombaAtDoor)drawElfChar(g,'roomba',W*.5,H*.56,1.65,true);
+  if(S.laserFx>0){
+   g.fillStyle='#ef4444';g.shadowColor='#ef4444';g.shadowBlur=18;
+   g.beginPath();g.arc(W*.5+Math.sin(tGlobal*28)*95,H*.62,9,0,7);g.fill();g.shadowBlur=0;
+  }
+ }
+
+ // Draw any Elves currently in this camera's room!
+ const here=Object.entries(S.threats).filter(([,th])=>th.loc===c);
+ here.forEach(([key],i)=>{
+  const spread=(i-(here.length-1)/2)*135;
+  const baseY=c===0?H*.48:H*.52;
+  const sc=c===3||c===5?1.9:1.35;
+  drawElfChar(g,key,W*.5+spread,baseY,sc,c!==0);
+ });
+ g.restore();
+
+ // CRT Scanlines + Camera Static burst!
+ g.fillStyle='rgba(0,0,0,.22)';
+ for(let y=0;y<H;y+=4)g.fillRect(0,y,W,2);
+ const stAlpha=S.staticT>0?.48:.06;
+ g.fillStyle=`rgba(220,255,240,${stAlpha})`;
+ for(let i=0;i<(S.staticT>0?260:45);i++)g.fillRect(Math.random()*W,Math.random()*H,16+Math.random()*60,2);
+
+ // Camera REC frame border
+ g.strokeStyle='rgba(126,224,255,.45)';g.lineWidth=3;g.strokeRect(16,16,W-32,H-32);
+ g.fillStyle='#ef4444';if(Math.floor(tGlobal*2)%2===0){g.beginPath();g.arc(40,42,7,0,7);g.fill()}
+ g.fillStyle='#e2e8f0';g.font='26px VT323,monospace';g.textAlign='left';
+ g.fillText(`${CAMS[c].id} — ${CAMS[c].name}`,56,50);
+}
+
+function drawJumpscare(){
+ const sc=S.scare;
+ g.fillStyle=Math.floor(sc.t*28)%2?'#1a0408':'#050508';g.fillRect(0,0,W,H);
+ const jx=(Math.random()-.5)*44,jy=(Math.random()-.5)*44;
+ const zoom=2.2+Math.min(2.6,sc.t*4.5);
+ const who=sc.who==='blackout'?'logan':sc.who;
+ drawElfChar(g,who,W/2+jx,H*.56+jy,zoom,true);
+}
+
+// ---------- Main Render Loop ----------
+let last=performance.now();
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ update(dt);
+ if(S&&S.run){
+  if(S.scare)drawJumpscare();
+  else if(S.mon)drawCameraFeed();
+  else drawOffice();
+ }else{
+  // Creepy lobby backdrop: Mantel shelf with glowing eyes!
+  g.fillStyle='#07080f';g.fillRect(0,0,W,H);
+  drawElfChar(g,'logan',W*.28,H*.55,1.45,Math.sin(now*.004)>.6);
+  drawElfChar(g,'ellie',W*.5,H*.53,1.55,Math.sin(now*.003+1)>.6);
+  drawElfChar(g,'valarie',W*.72,H*.55,1.45,Math.sin(now*.0035+2)>.6);
+ }
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body></html>
