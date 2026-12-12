@@ -12,6 +12,7 @@ DIRS = {  # source folder -> v2 folder
     'shelf-of-doom-remastered': 'shelf-of-doom-remastered',
     'valaries-present-stack': 'present-stack',
     'ellies-workshop': 'workshop',
+    'last-elf-standing': 'last-elf-standing',
 }
 # Specific sentences first (pronouns, story), then general name swaps.
 SPECIFIC = {

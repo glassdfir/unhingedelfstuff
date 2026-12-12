@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Sleigh Mode</title>
+<meta name="claude:search" content="A top-down open-world driving game in a pixel-art North Pole town. Hop into sleighs, snowmobiles, toy cars and a Zamboni, run delivery missions, chase a runaway elf, and outrun candy-cane patrol cars when your Naughty List stars climb. Keyboard and touch controls, minimap and in-car radio.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a 90s top-down crime-caper game, except the crime is drifting through the gingerbread market
+   IDEA: an overhead map of a snowy town, like a Christmas board game
+   PICTURE: the game screen itself, full width
+   COLOUR and TYPE: night navy, candy red, gold, snow white; Press Start 2P + Rubik
+   LAYOUT: back link, title, wide screen, touch controls, how-to strip */
+:root{color-scheme:dark;--bg:#0b0d18;--ink:#f6eadc;--red:#d4213d;--gold:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(10px,2.5vw,28px) max(3vw,8px) 40px}
+.back{font:11px "Press Start 2P",monospace;color:var(--gold);text-decoration:none;display:inline-block;padding:10px 0}
+h1{font:clamp(22px,5vw,44px)/1.15 "Press Start 2P",monospace;margin:4px 0 6px;color:var(--gold);text-shadow:3px 3px 0 var(--red)}
+.sub{margin:0 0 14px;opacity:.8}
+.scr{position:relative;aspect-ratio:384/216;border:6px solid #1a1a22;border-radius:10px;overflow:hidden;background:#000;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.scr::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px)}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block;touch-action:none}
+.ov{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:5%;background:rgba(8,10,24,.84)}
+.ov[hidden]{display:none}
+.ov h2{font:clamp(14px,3vw,28px)/1.4 "Press Start 2P",monospace;color:var(--gold);margin:0;text-shadow:2px 2px 0 var(--red)}
+.ov p{margin:0;max-width:52ch;font-size:clamp(13px,1.9vw,17px)}
+.btn{font:13px "Press Start 2P",monospace;background:var(--gold);color:#2a1712;border:0;border-radius:10px;padding:14px 20px;min-height:44px;cursor:pointer;box-shadow:0 4px 0 #a5791c}
+.btn:focus-visible,.pad button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.pad{display:none;justify-content:space-between;align-items:center;margin-top:12px;gap:10px;user-select:none;-webkit-user-select:none;touch-action:none}
+@media (pointer:coarse){.pad{display:flex}.keys{display:none}}
+.stick{width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);position:relative;touch-action:none;flex:none}
+.knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:var(--gold);box-shadow:0 4px 0 #a5791c}
+.btns{display:grid;grid-template-columns:repeat(2,72px);gap:10px}
+.btns button{height:56px;border:0;border-radius:12px;font:10px "Press Start 2P",monospace;color:#fff;background:#2b2b36;box-shadow:0 4px 0 #111;touch-action:none}
+.btns .gas{background:#1e6b3c}.btns .brk{background:#7a2a1c}.btns .use{background:var(--red)}
+.btns button.on{transform:translateY(3px);box-shadow:0 1px 0 #111}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px 24px;margin:20px 0 0;padding:0;list-style:none;font-size:15px}
+.how b{display:block;color:var(--gold)}
+</style>
+<div class="wrap">
+<a class="back" href="../">← ARCADE</a>
+<h1>SLEIGH MODE</h1>
+<p class="sub">An open North Pole town, a lot of vehicles that aren't yours, and an Elf Patrol with nothing better to do.</p>
+<div class="scr">
+ <canvas id="c" width="384" height="216" aria-label="Game screen"></canvas>
+ <div class="ov" id="title"><h2>SLEIGH MODE</h2><p>Ellie has jobs for you. Logan has other plans. Try to stay off the Naughty List.</p><button class="btn" id="go">START</button><p class="keys" style="font-size:13px;opacity:.7">WASD / arrows drive · E get in or out · Space handbrake · R radio</p></div>
+ <div class="ov" id="busted" hidden><h2>SENT TO THE NAUGHTY CORNER</h2><p id="bustP"></p><button class="btn" id="again">BACK TO TOWN</button></div>
+</div>
+<div class="pad"><div class="stick" id="stick"><div class="knob" id="knob"></div></div>
+ <div class="btns"><button class="use" id="bE">IN/OUT</button><button id="bR">RADIO</button><button class="brk" id="bH">BRAKE</button><button class="gas" id="bG">GAS</button></div></div>
+<ul class="how">
+ <li><b>Get in anything</b>Walk up to a sleigh, snowmobile, toy car or the Zamboni and press E.</li>
+ <li><b>Naughty List</b>Knocking over snowmen, ramming cars and "borrowing" vehicles earns stars. Stars bring the Elf Patrol.</li>
+ <li><b>Lose the Patrol</b>Get out of their sight and the stars fade. If they box you in while you're stopped, it's the Naughty Corner.</li>
+ <li><b>Missions</b>Find Ellie (the gold ! on the map) for jobs.</li>
+</ul>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),C=$('c'),x=C.getContext('2d'),W=384,H=216,T=16,BS=12,NB=8,MW=BS*NB,MH=BS*NB;
+let ac=null;const beep=(f,d,t='square',v=.04,sl)=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;if(sl)o.frequency.exponentialRampToValueAtTime(sl,ac.currentTime+d);g.gain.value=v;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}};
+// ---------- map ----------
+// 0 road 1 sidewalk 2 snow 3 building 4 tree 5 ice 6 factory 7 station 8 candy shop 9 house
+const M=new Uint8Array(MW*MH),RC=new Uint8Array(MW*MH);const mt=(c,r)=>(c<0||r<0||c>=MW||r>=MH)?3:M[r*MW+c];const SOLID=new Set([3,4,6,7,8,9]);
+let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+const ROOF=['#7a2a1c','#2a4a6a','#4a3a5a','#3a5a3a','#6a4a2a'];
+const ZONE={};ZONE['1,1']='factory';ZONE['4,4']='station';ZONE['6,2']='lake';ZONE['6,3']='lake';ZONE['2,6']='candy';ZONE['3,6']='candy';ZONE['5,6']='park';ZONE['1,4']='park';
+const HOUSES=[];
+function gen(){for(let r=0;r<MH;r++)for(let c=0;c<MW;c++){const bc=c%BS,br=r%BS,bx=Math.floor(c/BS),by=Math.floor(r/BS),z=ZONE[bx+','+by];let t;
+  if(bc<3||br<3)t=0;else if(bc===3||br===3||bc===11||br===11)t=1;else{const ic=bc-4,ir=br-4;
+   if(z==='lake')t=(ic>0&&ir>0&&ic<6&&ir<6)||(by===3&&ir<=0)||(by===2&&ir>=6)?5:2;
+   else if(z==='park')t=(rnd()<.18)?4:2;
+   else if(z==='factory')t=6;else if(z==='station')t=(ir<5)?7:2;
+   else if(z==='candy')t=(ic<3&&ir<3)||(ic>3&&ir<3)||(ic<3&&ir>3)||(ic>3&&ir>3)?8:2;
+   else{const h=(bx*7+by*3)%3;if(h===0)t=(ic>=1&&ic<=5&&ir>=0&&ir<=4)?3:(rnd()<.08?4:2);else t=(ir<=2&&(ic<=2||ic>=4))?9:(rnd()<.1?4:2)}}
+  M[r*MW+c]=t;RC[r*MW+c]=(bx*5+by*3)%ROOF.length}
+ // lake spans the road between 6,2 and 6,3: keep the road, it's a bridge
+ for(let by=0;by<NB;by++)for(let bx=0;bx<NB;bx++){const z=ZONE[bx+','+by];if(z||((bx*7+by*3)%3===0))continue;HOUSES.push({x:(bx*BS+5.5)*T,y:(by*BS+7.5)*T,bx,by})}}
+gen();
+// pre-render map
+const MAP=document.createElement('canvas');MAP.width=MW*T;MAP.height=MH*T;const g=MAP.getContext('2d');
+const F=(c,a,b,w,h)=>{g.fillStyle=c;g.fillRect(a,b,w,h)};
+for(let r=0;r<MH;r++)for(let c=0;c<MW;c++){const t=mt(c,r),X=c*T,Y=r*T;
+ if(t===0){F('#3a3d48',X,Y,T,T);const bc=c%BS,br=r%BS;if(bc===1&&br>=3)for(let i=0;i<T;i+=8)F('#f2c14e',X+7,Y+i,2,4);if(br===1&&bc>=3)for(let i=0;i<T;i+=8)F('#f2c14e',X+i,Y+7,4,2);if(rnd()<.25)F('#e8eef8',X+rnd()*12,Y+rnd()*12,3,2);if((bc<3&&br<3))F('#41444f',X,Y,T,T)}
+ else if(t===1){F('#b8bcc8',X,Y,T,T);F('#a4a8b4',X,Y+15,T,1);F('#a4a8b4',X+15,Y,1,T);F('#eef3fb',X+rnd()*10,Y+rnd()*10,5,3)}
+ else if(t===2||t===4){F('#eef3fb',X,Y,T,T);if(rnd()<.4)F('#dfe7f4',X+rnd()*12,Y+rnd()*12,4,3)}
+ else if(t===5){F('#9fd8f0',X,Y,T,T);if(rnd()<.5)F('#e0f6ff',X+rnd()*10,Y+rnd()*12,6,1);F('#8ccbe6',X,Y,T,1)}}
+for(let r=0;r<MH;r++)for(let c=0;c<MW;c++){const t=mt(c,r),X=c*T,Y=r*T;
+ if(t===4){g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(X+10,Y+12,7,4,0,0,7);g.fill();F('#1a0f0a',X+2,Y+1,12,12);F('#1d6b3a',X+3,Y+2,10,10);F('#2f9a52',X+4,Y+3,5,4);F('#f4f8ff',X+5,Y+2,6,2)}
+ if(t===3||t===6||t===7||t===8||t===9){const south=mt(c,r+1)!==t,east=mt(c+1,r)!==t,north=mt(c,r-1)!==t,west=mt(c-1,r)!==t;
+  const roof=t===6?'#5a2a3a':t===7?'#1f3a7a':t===8?((c+r)%2?'#d4213d':'#fff4e6'):t===9?['#8a2a1c','#2a6a4a','#6a4a8a'][RC[r*MW+c]%3]:ROOF[RC[r*MW+c]];
+  F(roof,X,Y,T,T);if(t!==8&&(c+r)%3===0)F('rgba(255,255,255,.08)',X,Y,T,T);F('#f4f8ff',X+((c*5)%9),Y+((r*7)%9),5,3);if(north)F('#f4f8ff',X,Y,T,4);if(west)F('rgba(255,255,255,.12)',X,Y,2,T);if(east)F('rgba(0,0,0,.25)',X+14,Y,2,T);
+  if(south){F('#2a1e1a',X,Y+10,T,6);if((c*3+r)%2===0)F(rnd()<.7?'#f2c14e':'#3a4a70',X+4,Y+11,4,3);if(t===7&&c%4===0)F('#3cb8e6',X+2,Y+11,10,3)}}}
+// labels on special zones
+g.font='8px "Press Start 2P",monospace';g.textAlign='center';const lab=(t,bx,by,col)=>{g.fillStyle='#000a';g.fillRect(bx*BS*T+64-g.measureText(t).width/2-4,by*BS*T+60,g.measureText(t).width+8,14);g.fillStyle=col;g.fillText(t,bx*BS*T+64,by*BS*T+71)};
+setTimeout(()=>{lab('TOY FACTORY',1,1,'#f2c14e');lab('ELF PATROL',4,4,'#9fd0ff');lab('CANDY-CANE DISTRICT',2,6,'#ff6b7a')},300);
+// ---------- sprites ----------
+function car(type){const c=document.createElement('canvas'),d=VT[type];c.width=d.h+4;c.height=d.w+4;const k=c.getContext('2d');const R2=(col,a,b,w,h)=>{k.fillStyle=col;k.fillRect(a+2,b+2,w,h)};const L=d.h,Wd=d.w;
+ R2('#1a0f0a',-1,-1,L+2,Wd+2);
+ if(type==='sleigh'||type==='santa'){R2('#f2c14e',-1,0,L+1,1);R2('#f2c14e',-1,Wd-1,L+1,1);R2(type==='santa'?'#b0101e':'#d4213d',1,1,L-2,Wd-2);R2('#ff6b7a',1,1,L-2,2);R2('#2a1a10',L-7,2,4,Wd-4);if(type==='santa'){R2('#f2c14e',3,3,4,Wd-6);R2('#2f9a52',L-11,2,3,4);R2('#d4213d',L-11,Wd-6,3,4)}}
+ else if(type==='snowmobile'){R2('#3a3a48',0,0,L,Wd);R2('#2a6ad4',2,1,L-5,Wd-2);R2('#c9d4e8',L-5,2,3,Wd-4);R2('#1a1a22',4,2,5,Wd-4)}
+ else if(type==='zamboni'){R2('#2a5aa8',0,0,L,Wd);R2('#e8eef8',2,2,L-10,Wd-4);R2('#9fd8f0',L-8,1,6,Wd-2);R2('#1a1a22',4,4,6,Wd-8)}
+ else if(type==='patrol'){for(let i=0;i<L;i+=4)R2(((i/4)%2)?'#fff4e6':'#d4213d',i,0,4,Wd);R2('#1a2a4a',L-9,1,5,Wd-2);R2('#1a2a4a',2,1,3,Wd-2)}
+ else{R2(d.col||'#2f9a52',0,0,L,Wd);R2('#fff4e6',0,Math.floor(Wd/2)-1,L,2);R2('#9fd8f0',L-8,1,4,Wd-2);R2('#9fd8f0',2,1,3,Wd-2)}
+ return c}
+const VT={sleigh:{w:9,h:16,max:3.0,acc:.07,turn:.055,grip:.88},snowmobile:{w:7,h:13,max:3.8,acc:.09,turn:.065,grip:.84},toy:{w:9,h:15,max:3.2,acc:.075,turn:.055,grip:.92},zamboni:{w:12,h:18,max:1.9,acc:.045,turn:.035,grip:.97,heavy:1},
+ patrol:{w:9,h:16,max:2.95,acc:.08,turn:.06,grip:.92},santa:{w:11,h:19,max:3.05,acc:.08,turn:.06,grip:.9},npc:{w:9,h:15,max:1.6,acc:.05,turn:.06,grip:.95}};
+const TOYCOLS=['#2f9a52','#d4213d','#2a6ad4','#f2c14e','#7a2a8a'];const SPR={};for(const t of ['sleigh','snowmobile','zamboni','patrol','santa'])SPR[t]=car(t);
+const toySpr=TOYCOLS.map(col=>{VT.toy.col=col;return car('toy')});delete VT.toy.col;
+function pix(rows,P){const c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;const k=c.getContext('2d');rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(P[ch]){k.fillStyle=P[ch];k.fillRect(i,j,1,1)}}));return c}
+const EP={k:'#1a0f0a',r:'#d4213d',w:'#fff4e6',s:'#f6c9a8',g:'#2f9a52',y:'#f2c14e',o:'#ff8a3a',b:'#2a1a10'};
+const ME=pix(["..kkk..",".krrrk.","krwrrrk","krrrrrk",".kssk..","kwrrrwk",".krrrk.",".kk.kk."],EP);
+const ELF=[pix(["..kkk..",".kgggk.","kgwgggk",".kssk..","kgggggk",".kk.kk."],EP),pix(["..kkk..",".krrrk.","krwrrrk",".kssk..","kwwwwwk",".kk.kk."],EP)];
+const SNOWMAN=pix(["...kkk...","..kbbbk..","..kwwwk..",".kwkwkwk.",".kwwowwk.","..kwwwk..",".krrrrrk.","kwwwwwwwk","kwwwkwwwk","kwwwwwwwk",".kwwwwwk.","..kkkkk.."],EP);
+const ELLIE=pix(["kk......","kwk.....",".krk....","..kkkkk.","..kwwwk.","..ksssk.","..kskskk","..ksssk.",".krrrrrk","kwrrrrrwk",".krwwwrk.","..kk.kk.."],EP);
+// ---------- state ----------
+let S;const K={};let joy={x:0,y:0},gas=0,brk=0;
+function roadCenter(bxy){return(bxy*BS+1.5)*T}
+function newWorld(){S={t:0,p:{x:(4*BS+1.5)*T,y:(4*BS+6)*T,a:0,vx:0,vy:0,car:null,face:0},cars:[],peds:[],snow:[],stars:0,starT:0,starCool:0,canes:0,parts:[],msg:'',msgT:0,radio:0,radioT:0,radioOn:1,mission:null,bustT:0,patrolCool:0,cam:{x:0,y:0},giver:{x:(4*BS+3.5)*T+20,y:(4*BS+3.5)*T+4},done:{rush:0,chase:0},run:1,sayT:0};
+ const park=[['sleigh',4,4,'s'],['snowmobile',2,2,'s'],['zamboni',6,2,'e'],['toy',3,5,'s'],['sleigh',1,6,'e'],['snowmobile',5,1,'e'],['toy',6,5,'s'],['toy',2,3,'e']];
+ for(const[t,bx,by,side] of park){const X=side==='s'?(bx*BS+6)*T:(bx*BS+1.5)*T,Y=side==='s'?(by*BS+1.5)*T:(by*BS+6)*T;S.cars.push(mk(t,X,Y,side==='s'?0:Math.PI/2,'parked'))}
+ for(let i=0;i<10;i++){const bx=Math.floor(rnd()*NB),by=Math.floor(rnd()*NB),h=rnd()<.5;const c=mk('npc',h?(bx*BS+5+rnd()*4)*T:roadCenter(bx)+4,h?roadCenter(by)+4:(by*BS+5+rnd()*4)*T,h?0:Math.PI/2,'npc');c.dir=h?0:1;c.spr=toySpr[i%toySpr.length];S.cars.push(c)}
+ for(let i=0;i<26;i++){let c,r;do{c=Math.floor(rnd()*MW);r=Math.floor(rnd()*MH)}while(mt(c,r)!==1);S.peds.push({x:c*T+8,y:r*T+8,vx:0,vy:0,t:0,kind:i%2,hey:0})}
+ for(let i=0;i<30;i++){let c,r;do{c=Math.floor(rnd()*MW);r=Math.floor(rnd()*MH)}while(mt(c,r)!==2);S.snow.push({x:c*T+8,y:r*T+8,alive:1})}}
+function mk(type,X,Y,a,ai){return{type,x:X,y:Y,a,vx:0,vy:0,ai,hits:0,stun:0,spr:SPR[type]||toySpr[0],light:0}}
+// ---------- input ----------
+const kmap={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',Space:'h'};
+addEventListener('keydown',e=>{const k=kmap[e.code];if(k){K[k]=1;e.preventDefault()}if(!S||!S.run)return;if(e.code==='KeyE'&&!e.repeat)use();if(e.code==='KeyR'&&!e.repeat)radio()});addEventListener('keyup',e=>{const k=kmap[e.code];if(k)K[k]=0});
+const st=$('stick'),kn=$('knob');let sid=null;st.addEventListener('pointerdown',e=>{sid=e.pointerId;st.setPointerCapture(sid);sk(e)});st.addEventListener('pointermove',e=>{if(e.pointerId===sid)sk(e)});const un=()=>{sid=null;joy={x:0,y:0};kn.style.transform=''};st.addEventListener('pointerup',un);st.addEventListener('pointercancel',un);
+function sk(e){const r=st.getBoundingClientRect();let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;const m=Math.hypot(dx,dy),lim=r.width/2-18;if(m>lim){dx*=lim/m;dy*=lim/m}joy={x:dx/lim,y:dy/lim};kn.style.transform=`translate(${dx}px,${dy}px)`}
+const hb=(id,on,off)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');on()});const o=()=>{b.classList.remove('on');off&&off()};b.addEventListener('pointerup',o);b.addEventListener('pointercancel',o);b.addEventListener('pointerleave',o)};
+hb('bE',()=>S&&S.run&&use());hb('bR',()=>S&&S.run&&radio());hb('bG',()=>gas=1,()=>gas=0);hb('bH',()=>brk=1,()=>brk=0);
+// ---------- radio ----------
+const STATIONS=[{n:'JINGLE 104.5',l:['It\'s 9 degrees and the roads are glass. Drive like Ellie is watching. She is.','Traffic update: a Zamboni is going 2 miles an hour down Main Street. Again.','That was "Sleigh Ride" played on a kazoo. You\'re welcome.'],m:[523,659,784,659,523,392]},
+ {n:'FROSTY FM',l:['Breaking: the Elf Patrol reports someone drifting through the gingerbread market.','Caller says Logan stole their snowmobile. Logan says he is "just holding it."','Reminder: snowmen are people too. Mostly snow.'],m:[392,440,494,440,392,330]},
+ {n:'KANDY KANE KLASSIX',l:['Up next, ninety straight minutes of sleigh bells. No talking. Just bells.','This song goes out to whoever left a candy cane on the dashboard in July.','Ellie wants everyone to know the workshop is not a parking garage.'],m:[659,622,659,784,880,784]},{n:'RADIO OFF',l:[],m:[]}];
+function radio(){S.radio=(S.radio+1)%STATIONS.length;S.radioT=200;const s=STATIONS[S.radio];if(s.m.length)s.m.forEach((f,i)=>setTimeout(()=>beep(f,.12,'triangle',.03),i*120));else beep(200,.05)}
+// ---------- helpers ----------
+const solidAt=(px,py)=>SOLID.has(mt(Math.floor(px/T),Math.floor(py/T)));
+const iceAt=(px,py)=>mt(Math.floor(px/T),Math.floor(py/T))===5;
+function blocked(px,py,r){for(let i=0;i<8;i++){const a=i*Math.PI/4;if(solidAt(px+Math.cos(a)*r,py+Math.sin(a)*r))return 1}return 0}
+function say(t,d=150){S.msg=t;S.msgT=d}
+function addStar(why){if(S.starCool>0)return;S.stars=Math.min(5,S.stars+1);S.starT=0;S.starCool=60;say(`NAUGHTY LIST: ${why}`,110);beep(880,.08);setTimeout(()=>beep(660,.12),90)}
+function puff(px,py,cols,n=10){for(let i=0;i<n;i++)S.parts.push({x:px,y:py,vx:(Math.random()-.5)*2.4,vy:(Math.random()-.5)*2.4,l:30+Math.random()*20,c:cols[i%cols.length]})}
+function use(){const p=S.p;if(p.car){const c=p.car;const ex=c.x-Math.sin(c.a)*12,ey=c.y+Math.cos(c.a)*12;p.x=blocked(ex,ey,3)?c.x+Math.sin(c.a)*12:ex;p.y=blocked(ex,ey,3)?c.y-Math.cos(c.a)*12:ey;c.ai='parked';p.car=null;beep(300,.06);return}
+ let best=null,bd=22;for(const c of S.cars){if(c.ai==='patrol'||c.ai==='logan')continue;const d=Math.hypot(c.x-p.x,c.y-p.y);if(d<bd){bd=d;best=c}}
+ if(best){if(best.ai==='npc'){addStar('Borrowed a stranger\'s car');S.peds.push({x:best.x+10,y:best.y,vx:1,vy:0,t:0,kind:0,hey:60})}else if(best.ai==='parked'&&!best.mine){best.mine=1;if(Math.random()<.5)addStar('"Borrowed" a vehicle')}best.ai='player';p.car=best;beep(520,.08,'square',.04,780);say(best.type==='zamboni'?'THE ZAMBONI. A BOLD CHOICE.':best.type.toUpperCase(),70)}}
+// ---------- driving ----------
+function drive(c,thr,steer,hand){const d=VT[c.type]||VT.toy,fx=Math.cos(c.a),fy=Math.sin(c.a);let fwd=c.vx*fx+c.vy*fy,lat=-c.vx*fy+c.vy*fx;
+ c.a+=steer*d.turn*Math.max(-1,Math.min(1,fwd/1.4));fwd+=thr*d.acc;fwd*=thr?0.995:0.975;if(hand)fwd*=.94;fwd=Math.max(-d.max*.45,Math.min(d.max,fwd));
+ const grip=iceAt(c.x,c.y)?.18:hand?.35:d.grip;lat*=1-grip;const nfx=Math.cos(c.a),nfy=Math.sin(c.a);c.vx=nfx*fwd-nfy*lat;c.vy=nfy*fwd+nfx*lat;
+ const nx=c.x+c.vx,ny=c.y+c.vy,r=d.w/2+1;let hit=0;
+ if(!blocked(nx,ny,r)){c.x=nx;c.y=ny}else if(!blocked(nx,c.y,r)){c.x=nx;c.vy*=-.2;hit=1}else if(!blocked(c.x,ny,r)){c.y=ny;c.vx*=-.2;hit=1}else{c.vx*=-.3;c.vy*=-.3;hit=1}
+ c.x=Math.max(8,Math.min(MW*T-8,c.x));c.y=Math.max(8,Math.min(MH*T-8,c.y));return hit?Math.hypot(c.vx,c.vy):0}
+function steerTo(c,tx,ty){let da=Math.atan2(ty-c.y,tx-c.x)-c.a;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;return Math.max(-1,Math.min(1,da*2.5))}
+function npcStep(c){if(c.stun>0){c.stun--;c.vx*=.9;c.vy*=.9;c.x+=c.vx;c.y+=c.vy;return}
+ const dirs=[[1,0],[0,1],[-1,0],[0,-1]],[dx,dy]=dirs[c.dir],sp=1.1;
+ const cx=Math.floor(c.x/T),cy=Math.floor(c.y/T),onX=cx%BS===1,onY=cy%BS===1;
+ if(onX&&onY){const cxp=cx*T+8,cyp=cy*T+8;if(Math.hypot(c.x-cxp-dy*4,c.y-cyp+dx*4)<2.5&&!c.turned){const opts=[0,1,2,3].filter(o=>o!==(c.dir+2)%4);c.dir=opts[Math.floor(Math.random()*opts.length)];c.turned=1}}else c.turned=0;
+ const [ndx,ndy]=dirs[c.dir];const lx=(ndy!==0)?(Math.floor(c.x/T/BS)*BS+1.5)*T-ndy*4:c.x,ly=(ndx!==0)?(Math.floor(c.y/T/BS)*BS+1.5)*T+ndx*4:c.y;
+ c.x+=ndx*sp+(lx-c.x)*.1;c.y+=ndy*sp+(ly-c.y)*.1;c.a=Math.atan2(ndy,ndx);c.vx=ndx*sp;c.vy=ndy*sp;if(c.x<0)c.x+=MW*T;if(c.y<0)c.y+=MH*T;if(c.x>MW*T)c.x-=MW*T;if(c.y>MH*T)c.y-=MH*T}
+// ---------- missions ----------
+const FACT={x:(1*BS+7.5)*T,y:(1*BS+11.5)*T};
+function startMission(){const done=S.done;if(!done.rush){const hs=[...HOUSES].sort(()=>Math.random()-.5).slice(0,3);S.mission={k:'rush',stage:0,t:95*60,targets:hs};say('ELLIE: "Pick up presents at the Toy Factory, then deliver three. You have 95 seconds."',260)}
+ else if(!done.chase){let sx=(1*BS+1.5)*T,sy=(6*BS+6)*T;const L=mk('santa',sx,sy,Math.PI/2,'logan');L.hp=3;S.cars.push(L);S.mission={k:'chase',logan:L};say('ELLIE: "Logan stole Santa\'s sleigh. Ram him three times. Gently."',260)}
+ else say('ELLIE: "That\'s all the jobs in this demo. Go cause problems."',200);beep(660,.1);setTimeout(()=>beep(880,.15),110)}
+function missionStep(){const m=S.mission,p=S.p,px=p.car?p.car.x:p.x,py=p.car?p.car.y:p.y;if(!m)return;
+ if(m.k==='rush'){m.t--;if(m.t<=0){say('ELLIE: "Too slow. The presents are now regifts."',200);S.mission=null;return}
+  if(m.stage===0&&Math.hypot(px-FACT.x,py-FACT.y)<26){m.stage=1;say('3 PRESENTS LOADED. GO!',100);beep(784,.12)}
+  else if(m.stage>=1){for(const h of m.targets)if(!h.got&&Math.hypot(px-h.x,py-h.y)<28){h.got=1;m.stage++;S.canes+=10;puff(h.x,h.y,['#d4213d','#f2c14e','#fff4e6'],16);beep(988,.1);say(m.stage===4?'':`DELIVERED! ${4-m.stage} TO GO`,80)}
+   if(m.stage===4){S.done.rush=1;S.canes+=25;S.mission=null;say('ELLIE: "All delivered. I am almost impressed." +25 CANDY CANES',220);S.stars=Math.max(0,S.stars-1)}}}
+ if(m.k==='chase'){const L=m.logan;if(L.hp<=0){S.done.chase=1;S.canes+=40;S.mission=null;L.ai='parked';say('LOGAN IS CAUGHT. HE SAYS HE WAS "TAKING IT FOR A WASH." +40',240);return}}}
+function loganStep(L){const p=S.p,px=p.car?p.car.x:p.x,py=p.car?p.car.y:p.y;if(L.stun>0){L.stun--;drive(L,0,0,1);return}
+ // flee: pick an intersection away from the player
+ if(!L.goal||Math.hypot(L.x-L.goal.x,L.y-L.goal.y)<20){let best=null,bs=-1;for(let i=0;i<14;i++){const gx=roadCenter(Math.floor(Math.random()*NB)),gy=roadCenter(Math.floor(Math.random()*NB)),s=Math.hypot(gx-px,gy-py)-Math.hypot(gx-L.x,gy-L.y)*.4;if(s>bs){bs=s;best={x:gx,y:gy}}}L.goal=best}
+ const gx=Math.abs(L.x-L.goal.x)>Math.abs(L.y-L.goal.y)?L.goal.x:L.x+(Math.floor(L.x/T)%BS===1?0:0),wx=Math.floor(L.y/T)%BS<3?L.goal.x:roadCenter(Math.floor(L.x/T/BS)),wy=Math.floor(L.x/T)%BS<3?L.goal.y:roadCenter(Math.floor(L.y/T/BS));
+ const tx=(Math.floor(L.y/T)%BS<3)?wx:roadCenter(Math.round((L.x/T-1.5)/BS)),ty=(Math.floor(L.x/T)%BS<3)?wy:roadCenter(Math.round((L.y/T-1.5)/BS));
+ const hit=drive(L,.85,steerTo(L,tx,ty),0);if(hit>.5)L.stuck=(L.stuck||0)+1;else L.stuck=0;if(L.stuck>40){L.a+=Math.PI;L.stuck=0;L.goal=null}}
+// ---------- update ----------
+function update(){S.t++;const p=S.p;let thr=(K.u?1:0)-(K.d?1:0)+(gas?1:0)-(brk&&!p.car?0:brk?1:0),steer=(K.r?1:0)-(K.l?1:0)+joy.x;
+ if(p.car){const c=p.car;if(Math.abs(joy.y)>.3&&!gas&&!brk)thr+=-joy.y;const crash=drive(c,Math.max(-1,Math.min(1,thr)),Math.max(-1,Math.min(1,steer)),K.h||brk&&Math.hypot(c.vx,c.vy)>.5);if(crash>1.6){S.shake=6;beep(90,.15,'sawtooth',.05);puff(c.x,c.y,['#c9c4bc','#fff'],6)}
+  if(Math.random()<.5&&Math.hypot(c.vx,c.vy)>2.2&&(K.h||iceAt(c.x,c.y)))S.parts.push({x:c.x-Math.cos(c.a)*8,y:c.y-Math.sin(c.a)*8,vx:0,vy:0,l:40,c:'rgba(255,255,255,.6)'})}
+ else{let mx=(K.r?1:0)-(K.l?1:0)+joy.x,my=(K.d?1:0)-(K.u?1:0)+joy.y;const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}const sp=1.15;const nx=p.x+mx*sp,ny=p.y+my*sp;if(!blocked(nx,p.y,3))p.x=nx;if(!blocked(p.x,ny,3))p.y=ny;if(l>.1)p.face=Math.atan2(my,mx)}
+ const px=p.car?p.car.x:p.x,py=p.car?p.car.y:p.y,pv=p.car?Math.hypot(p.car.vx,p.car.vy):0;
+ // vehicles
+ for(const c of S.cars){if(c===p.car)continue;if(c.ai==='npc')npcStep(c);else if(c.ai==='patrol'){c.light++;if(c.stun>0){c.stun--;drive(c,0,0,1)}else{const d=Math.hypot(px-c.x,py-c.y);drive(c,d>30?1:.4,steerTo(c,px+(p.car?p.car.vx*12:0),py+(p.car?p.car.vy*12:0)),0)}}
+  else if(c.ai==='logan')loganStep(c);else if(c.ai==='parked'){c.vx*=.9;c.vy*=.9}}
+ // car vs car
+ for(let i=0;i<S.cars.length;i++)for(let j=i+1;j<S.cars.length;j++){const a=S.cars[i],b=S.cars[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),min=(VT[a.type].w+VT[b.type].w)/2+3;if(d<min&&d>0){const nx=dx/d,ny=dy/d,push=(min-d)/2;a.x-=nx*push;a.y-=ny*push;b.x+=nx*push;b.y+=ny*push;const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){a.vx+=rv*nx*.6;a.vy+=rv*ny*.6;b.vx-=rv*nx*.6;b.vy-=rv*ny*.6}
+  const pl=a===p.car?a:b===p.car?b:null,ot=pl===a?b:pl===b?a:null;if(pl&&-rv>1.1){S.shake=5;beep(110,.12,'sawtooth',.05);ot.stun=40;if(ot.ai==='logan'&&ot.hit<=0){ot.hp--;ot.hit=60;say(ot.hp>0?`HIT! ${ot.hp} MORE`:'',60);puff(ot.x,ot.y,['#d4213d','#f2c14e'],12)}else if(ot.ai==='npc'||ot.ai==='parked')addStar('Fender bender');else if(ot.ai==='patrol')addStar('Bumped the Elf Patrol')}}}
+ for(const c of S.cars)if(c.hit>0)c.hit--;
+ // snowmen + pedestrians
+ for(const s of S.snow){if(!s.alive)continue;if(Math.hypot(s.x-px,s.y-py)<(p.car?9:5)&&pv>.8){s.alive=0;s.back=1800;puff(s.x,s.y,['#fff','#e8eef8','#ff8a3a'],14);addStar('Knocked over a snowman');beep(200,.1,'noise')}}
+ for(const s of S.snow)if(!s.alive&&--s.back<=0)s.alive=1;
+ for(const e of S.peds){const d=Math.hypot(e.x-px,e.y-py);if(p.car&&d<40&&pv>.6){const ax=e.x-px,ay=e.y-py,l=Math.hypot(ax,ay)||1;e.vx=ax/l*2.6;e.vy=ay/l*2.6;if(!e.hey){e.hey=50;if(Math.random()<.3)beep(900,.05,'square',.02)}}
+  else{if(--e.t<=0){e.t=60+Math.random()*120;const a=Math.floor(Math.random()*4)*Math.PI/2;e.vx=Math.cos(a)*.4;e.vy=Math.sin(a)*.4}}
+  const nx=e.x+e.vx,ny=e.y+e.vy,tt=mt(Math.floor(nx/T),Math.floor(ny/T));if(!SOLID.has(tt)&&(tt===1||e.hey)){e.x=nx;e.y=ny}else{e.vx*=-1;e.vy*=-1}if(e.hey>0){e.hey--;e.vx*=.94;e.vy*=.94}}
+ // naughty list + patrol
+ if(S.starCool>0)S.starCool--;const pat=S.cars.filter(c=>c.ai==='patrol');
+ if(S.stars>0){const seen=pat.some(c=>Math.hypot(c.x-px,c.y-py)<150);S.starT=seen?0:S.starT+1;if(S.starT>480){S.stars--;S.starT=0;say(S.stars?`LOST THEM… ${S.stars} STAR${S.stars>1?'S':''} LEFT`:'OFF THE NAUGHTY LIST. FOR NOW.',90)}
+  if(pat.length<Math.min(4,S.stars)&&--S.patrolCool<=0){S.patrolCool=120;for(let k=0;k<20;k++){const bx=Math.floor(Math.random()*NB),by=Math.floor(Math.random()*NB),sx=roadCenter(bx),sy=roadCenter(by),d=Math.hypot(sx-px,sy-py);if(d>200&&d<420){S.cars.push(mk('patrol',sx,sy,Math.atan2(py-sy,px-sx),'patrol'));beep(700,.2,'square',.03,500);break}}}
+  const close=pat.filter(c=>Math.hypot(c.x-px,c.y-py)<20).length;if(close&&pv<.6)S.bustT++;else S.bustT=Math.max(0,S.bustT-2);if(S.bustT>(p.car?90:30))busted()}
+ else{for(const c of pat){if(Math.hypot(c.x-px,c.y-py)>260)c.gone=1}S.cars=S.cars.filter(c=>!c.gone)}
+ // mission giver
+ if(!S.mission&&Math.hypot(px-S.giver.x,py-S.giver.y)<22&&S.sayT<=0){startMission();S.sayT=300}if(S.sayT>0)S.sayT--;
+ missionStep();
+ for(const q of S.parts){q.x+=q.vx;q.y+=q.vy;q.vx*=.95;q.vy*=.95;q.l--}S.parts=S.parts.filter(q=>q.l>0);if(S.msgT>0)S.msgT--;if(S.radioT>0)S.radioT--;if(S.shake>0)S.shake-=.5;
+ if(p.car&&STATIONS[S.radio].l.length&&S.t%900===300){const s=STATIONS[S.radio];S.radioT=240;S.dj=s.l[Math.floor(Math.random()*s.l.length)];s.m.slice(0,3).forEach((f,i)=>setTimeout(()=>beep(f,.1,'triangle',.02),i*110))}
+ const tx=px+(p.car?p.car.vx*30:0)-W/2,ty=py+(p.car?p.car.vy*30:0)-H/2;S.cam.x+=(tx-S.cam.x)*.1;S.cam.y+=(ty-S.cam.y)*.1;S.cam.x=Math.max(0,Math.min(MW*T-W,S.cam.x));S.cam.y=Math.max(0,Math.min(MH*T-H,S.cam.y))}
+function busted(){S.run=0;const lines=['The Elf Patrol confiscated your candy canes and gave you a stern talking-to.','Ellie had to come pick you up. She did not say anything the whole ride.','Logan saw everything and is telling everyone.'];$('bustP').textContent=lines[Math.floor(Math.random()*lines.length)];S.canes=Math.floor(S.canes/2);$('busted').hidden=false;beep(300,.5,'square',.05,80)}
+$('again').onclick=()=>{const p=S.p;if(p.car){p.car.ai='parked';p.car=null}p.x=(4*BS+3.5)*T+40;p.y=(4*BS+10)*T;S.stars=0;S.bustT=0;S.cars=S.cars.filter(c=>c.ai!=='patrol');$('busted').hidden=true;S.run=1};
+// ---------- draw ----------
+function drawCar(c){const sx=Math.round(c.x-S.cam.x),sy=Math.round(c.y-S.cam.y);if(sx<-30||sy<-30||sx>W+30||sy>H+30)return;x.save();x.translate(sx,sy);x.rotate(c.a);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(-c.spr.width/2+2,-c.spr.height/2+2,c.spr.width,c.spr.height);if(c.hit>0&&S.t%6<3)x.globalAlpha=.5;x.drawImage(c.spr,-c.spr.width/2,-c.spr.height/2);
+ if(c.ai==='patrol'){x.fillStyle=c.light%20<10?'#ff3030':'#3a7aff';x.fillRect(-2,-3,4,6)}if(c.ai==='logan'){x.rotate(-c.a);x.drawImage(ELF[1],-4,-12)}x.restore()}
+function draw(){x.imageSmoothingEnabled=false;const cx=Math.round(S.cam.x+(S.shake>0?(Math.random()-.5)*S.shake:0)),cy=Math.round(S.cam.y+(S.shake>0?(Math.random()-.5)*S.shake:0));
+ x.drawImage(MAP,cx,cy,W,H,0,0,W,H);
+ for(const s of S.snow)if(s.alive){const sx=s.x-cx,sy=s.y-cy;if(sx>-10&&sy>-14&&sx<W+10&&sy<H+10)x.drawImage(SNOWMAN,Math.round(sx-4),Math.round(sy-10))}
+ for(const e of S.peds){const sx=e.x-cx,sy=e.y-cy;if(sx>-10&&sy>-10&&sx<W+10&&sy<H+10){x.drawImage(ELF[e.kind],Math.round(sx-3),Math.round(sy-5));if(e.hey>30){x.font='6px "Press Start 2P",monospace';x.fillStyle='#fff';x.fillText('HEY!',sx-8,sy-8)}}}
+ for(const q of S.parts){x.fillStyle=q.c;x.fillRect(Math.round(q.x-cx),Math.round(q.y-cy),2,2)}
+ // markers
+ const mark=(mx,my,col,txt)=>{const sx=Math.round(mx-cx),sy=Math.round(my-cy),b=Math.sin(S.t*.15)*2;x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(sx,sy+4,9,4,0,0,7);x.fill();x.fillStyle=col;x.fillRect(sx-5,sy-20+b,10,12);x.fillStyle='#1a0f0a';x.font='8px "Press Start 2P",monospace';x.textAlign='center';x.fillText(txt,sx+1,sy-10+b);x.textAlign='left'};
+ if(!S.mission){x.drawImage(ELLIE,Math.round(S.giver.x-cx-4),Math.round(S.giver.y-cy-12));if(!S.done.chase)mark(S.giver.x,S.giver.y-6,'#f2c14e','!')}
+ if(S.mission&&S.mission.k==='rush'){if(S.mission.stage===0)mark(FACT.x,FACT.y,'#3cb8e6','P');else for(const h of S.mission.targets)if(!h.got)mark(h.x,h.y,'#d4213d','★')}
+ for(const c of S.cars)drawCar(c);
+ const p=S.p;if(!p.car){x.save();x.translate(Math.round(p.x-cx),Math.round(p.y-cy));x.drawImage(ME,-3,-5);x.restore()}
+ if(S.mission&&S.mission.k==='chase'){const L=S.mission.logan,sx=L.x-cx,sy=L.y-cy;if(sx<0||sy<0||sx>W||sy>H){const a=Math.atan2(sy-H/2,sx-W/2),ex=W/2+Math.cos(a)*(W/2-14),ey=H/2+Math.sin(a)*(H/2-14);x.save();x.translate(ex,ey);x.rotate(a);x.fillStyle='#d4213d';x.beginPath();x.moveTo(8,0);x.lineTo(-6,-6);x.lineTo(-6,6);x.fill();x.restore()}}
+ // HUD
+ x.font='8px "Press Start 2P",monospace';x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,0,W,14);x.fillStyle='#fff4e6';x.fillText(`CANDY CANES ${S.canes}`,4,10);
+ for(let i=0;i<5;i++){x.fillStyle=i<S.stars?(S.t%20<10||S.stars<3?'#f2c14e':'#ff6b7a'):'rgba(255,255,255,.2)';star(W-70+i*13,7)}
+ if(S.mission){x.fillStyle='#9fd0ff';const m=S.mission;x.fillText(m.k==='rush'?(m.stage===0?'GET PRESENTS: TOY FACTORY':`DELIVER ${4-m.stage} · ${Math.ceil(m.t/60)}s`):`CATCH LOGAN · ${m.logan.hp} HITS`,W/2-60,10)}
+ if(S.msgT>0&&S.msg){x.font='7px "Press Start 2P",monospace';const words=S.msg.split(' '),lines=[];let ln='';for(const w of words){if(x.measureText((ln?ln+' ':'')+w).width>W-70){lines.push(ln);ln=w}else ln=(ln?ln+' ':'')+w}lines.push(ln);x.fillStyle='rgba(0,0,0,.65)';x.fillRect(8,18,W-72,lines.length*10+6);x.fillStyle='#fff4e6';lines.forEach((l,i)=>x.fillText(l,12,27+i*10))}
+ if(p.car&&(S.radioT>0)){x.font='6px "Press Start 2P",monospace';x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,H-22,W-66,22);x.fillStyle='#f2c14e';x.fillText('♪ '+STATIONS[S.radio].n,4,H-13);if(S.dj&&S.radioT>40){x.fillStyle='#fff4e6';const t=S.dj.length>58?S.dj.slice(0,56)+'…':S.dj;x.fillText(t,4,H-4)}}
+ // minimap
+ const mm=60,ms=mm/(MW*T);x.fillStyle='rgba(0,0,0,.55)';x.fillRect(W-mm-4,H-mm-4,mm+2,mm+2);x.drawImage(MAP,0,0,MW*T,MH*T,W-mm-3,H-mm-3,mm,mm);
+ const dot=(dx,dy,col,s=2)=>{x.fillStyle=col;x.fillRect(Math.round(W-mm-3+dx*ms-s/2),Math.round(H-mm-3+dy*ms-s/2),s,s)};
+ for(const c of S.cars)if(c.ai==='patrol')dot(c.x,c.y,S.t%20<10?'#ff3030':'#3a7aff');if(!S.mission&&!S.done.chase)dot(S.giver.x,S.giver.y,'#f2c14e',3);
+ if(S.mission&&S.mission.k==='rush'){if(S.mission.stage===0)dot(FACT.x,FACT.y,'#3cb8e6',3);else for(const h of S.mission.targets)if(!h.got)dot(h.x,h.y,'#ff3030',3)}if(S.mission&&S.mission.k==='chase')dot(S.mission.logan.x,S.mission.logan.y,'#ff3030',3);
+ dot(p.car?p.car.x:p.x,p.car?p.car.y:p.y,S.t%10<5?'#fff':'#f2c14e',3)}
+function star(sx,sy){x.beginPath();for(let i=0;i<10;i++){const r=i%2?2.4:5.5,a=-Math.PI/2+i*Math.PI/5;x.lineTo(sx+Math.cos(a)*r,sy+Math.sin(a)*r)}x.fill()}
+function loop(){if(S&&S.run)update();if(S)draw();else{x.drawImage(MAP,(4*BS-8)*T,(4*BS-4)*T,W,H,0,0,W,H)}requestAnimationFrame(loop)}
+$('go').onclick=()=>{$('title').hidden=true;newWorld();say('Find Ellie at the Elf Patrol station (the gold !). Press E near any vehicle to get in.',300)};
+requestAnimationFrame(loop);
+}
+</script>
+</body></html>
