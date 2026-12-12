@@ -101,11 +101,25 @@ function hat(p){const w=p.w*1.25;x.save();x.translate(p.ex,p.ey);x.rotate(p.a+(M
  if(style==='elf'){x.fillStyle='#d4213d';for(let i=0;i<5;i++){x.beginPath();x.arc(-w*.4+i*w*.2,-w*.02,w*.07,Math.PI,0);x.fill()}}
  x.fillStyle='#fff4e6';x.beginPath();x.ellipse(0,0,w*.56,w*.12,0,0,7);x.fill();x.fillStyle='#e6dccb';x.beginPath();x.ellipse(0,w*.04,w*.5,w*.06,0,0,Math.PI);x.fill();
  x.fillStyle=style==='elf'?'#f2c14e':'#fff4e6';x.beginPath();x.arc(w*.64,-w*.52,w*.1,0,7);x.fill();x.restore()}
-function ears(p){const w=p.w;x.fillStyle='#f3c0a0';x.strokeStyle='rgba(120,60,40,.5)';x.lineWidth=w*.012;const ca=Math.cos(p.a),sa=Math.sin(p.a);
- for(const e of [p.earR,p.earL]){const sd=Math.sign((e.x-p.ex)*ca+(e.y-p.ey)*sa)||1;x.save();x.translate(e.x,e.y);x.rotate(p.a);x.scale(sd,1);x.translate(w*.07,-w*.1);
-  x.beginPath();x.moveTo(-w*.02,w*.1);x.quadraticCurveTo(w*.26,w*.02,w*.36,-w*.3);x.quadraticCurveTo(w*.1,-w*.16,-w*.02,-w*.14);x.closePath();x.fill();x.stroke();
-  x.fillStyle='rgba(200,110,90,.45)';x.beginPath();x.moveTo(w*.02,w*.02);x.quadraticCurveTo(w*.18,-w*.02,w*.26,-w*.2);x.quadraticCurveTo(w*.1,-w*.1,w*.02,-w*.08);x.closePath();x.fill();x.fillStyle='#f3c0a0';x.restore()}
- x.fillStyle='rgba(240,110,110,.22)';for(const [e,o] of [[p.eR,-1],[p.eL,1]]){const sd=Math.sign((e.x-p.ex)*ca+(e.y-p.ey)*sa)||o;x.beginPath();x.ellipse(e.x+ca*sd*w*.06-sa*w*.2,e.y+sa*sd*w*.06+ca*w*.2,w*.09,w*.055,p.a,0,7);x.fill()}}
+function ears(p){const w=p.w,[sr,sg,sb]=sampleSkin(p),c=(k,a=1)=>`rgba(${Math.round(sr*k)},${Math.round(sg*k)},${Math.round(sb*k)},${a})`,ca=Math.cos(p.a),sa=Math.sin(p.a);
+ for(const e of [p.earR,p.earL]){const sd=Math.sign((e.x-p.ex)*ca+(e.y-p.ey)*sa)||1;x.save();x.translate(e.x,e.y);x.rotate(p.a);x.scale(sd,1);x.translate(w*.06,-w*.08);
+  const g=x.createLinearGradient(0,w*.1,w*.34,-w*.32);g.addColorStop(0,c(.86));g.addColorStop(.6,c(1.02));g.addColorStop(1,c(1.06));
+  x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=w*.03;x.shadowOffsetY=w*.01;x.fillStyle=g;
+  x.beginPath();x.moveTo(-w*.03,w*.12);x.bezierCurveTo(w*.12,w*.14,w*.22,w*.04,w*.25,-w*.08);x.bezierCurveTo(w*.29,-w*.18,w*.33,-w*.26,w*.38,-w*.36);x.bezierCurveTo(w*.24,-w*.3,w*.12,-w*.2,w*.02,-w*.15);x.bezierCurveTo(-w*.02,-w*.08,-w*.04,w*.04,-w*.03,w*.12);x.fill();x.shadowColor='transparent';
+  const ig=x.createLinearGradient(w*.03,w*.06,w*.25,-w*.22);ig.addColorStop(0,c(.62,.85));ig.addColorStop(1,c(.8,.5));x.fillStyle=ig;
+  x.beginPath();x.moveTo(w*.03,w*.07);x.bezierCurveTo(w*.12,w*.07,w*.18,0,w*.2,-w*.09);x.bezierCurveTo(w*.22,-w*.16,w*.25,-w*.22,w*.29,-w*.28);x.bezierCurveTo(w*.18,-w*.22,w*.09,-w*.14,w*.04,-w*.09);x.closePath();x.fill();
+  x.strokeStyle=c(1.12,.6);x.lineWidth=w*.008;x.beginPath();x.moveTo(w*.25,-w*.08);x.bezierCurveTo(w*.29,-w*.18,w*.33,-w*.26,w*.38,-w*.36);x.stroke();x.restore()}
+ x.fillStyle='rgba(240,110,110,.2)';for(const [e,o] of [[p.eR,-1],[p.eL,1]]){const sd=Math.sign((e.x-p.ex)*ca+(e.y-p.ey)*sa)||o;x.beginPath();x.ellipse(e.x+ca*sd*w*.06-sa*w*.2,e.y+sa*sd*w*.06+ca*w*.2,w*.09,w*.055,p.a,0,7);x.fill()}}
+// photoreal overlays rendered in Blender (assets/), with drawn fallbacks while they load
+const IMG={};fetch('assets/meta.json').then(r=>r.json()).then(m=>{for(const[k,v] of Object.entries(m)){const im=new Image();im.onload=()=>{IMG[k]={...v,im}};im.src=v.f}}).catch(()=>{});
+function yawKey(p){const ca=Math.cos(p.a),sa=Math.sin(p.a),ed=Math.hypot(p.eL.x-p.eR.x,p.eL.y-p.eR.y)||1,off=((p.nose.x-p.ex)*ca+(p.nose.y-p.ey)*sa)/ed;return off>.2?'30':off<-.2?'-30':'0'}
+function hatImg(p){const key=(style==='reindeer'?'antlers':style)+'_'+yawKey(p),a=IMG[key];if(!a)return false;const k=(p.w/2)/a.ppu*1.08;
+ x.save();x.translate(p.ex,p.ey);x.rotate(p.a+(Math.abs(p.a)>Math.PI/2?Math.PI:0));x.translate(0,p.w*.02);x.drawImage(a.im,-a.cx*k,-a.cy*k,a.w*k,a.h*k);x.restore();
+ if(style==='reindeer'){const n=IMG.nose;if(n){const d=p.w*.2,kk=d/n.ppu;x.drawImage(n.im,p.nose.x-n.cx*kk,p.nose.y-n.cy*kk,n.w*kk,n.h*kk)}else{x.fillStyle='#c8102e';x.beginPath();x.arc(p.nose.x,p.nose.y,p.w*.08,0,7);x.fill()}}
+ return true}
+// skin tone sampled from the cheek, so the ears match the person
+const skinCache=new WeakMap();let skinT=0,skin=[230,180,160];
+function sampleSkin(p){if(++skinT%20)return skin;try{const ca=Math.cos(p.a),sa=Math.sin(p.a),cx=p.eR.x-sa*p.w*.18,cy=p.eR.y+ca*p.w*.18,d=x.getImageData(Math.round(cx)-4,Math.round(cy)-4,8,8).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4;skin=[r/n,g/n,b/n]}catch(e){}return skin}
 // snow
 const flakes=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),s:1+Math.random()*3,v:.0015+Math.random()*.003}));
 function snow(){x.fillStyle='rgba(255,255,255,.9)';for(const f of flakes){f.y+=f.v;f.x+=Math.sin(f.y*20+f.s)*.0006;if(f.y>1){f.y=0;f.x=Math.random()}x.beginPath();x.arc(f.x*C.width,f.y*C.height,f.s*C.width/500,0,7);x.fill()}}
@@ -138,7 +152,7 @@ let snapping=false;
 function frame(){if(V.readyState>=2){const vw=V.videoWidth,vh=V.videoHeight,tw=Math.min(900,vw),th=Math.round(tw*vh/vw);if(C.width!==tw||C.height!==th){C.width=tw;C.height=th}
   x.save();if(mirror()){x.translate(tw,0);x.scale(-1,1)}x.drawImage(V,0,0,tw,th);x.restore();
   if(det&&mode!=='sight'){const now=performance.now();if(now-lastDet>60){lastDet=now;try{faces=det.detectForVideo(V,now).detections||[]}catch(e){faces=[]}}}else if(mode!=='sight')faces=[];
-  if(mode==='booth'){if(snowOn)snow();for(const f of faces.slice(0,4)){const p=facePts(f);if(style==='elf')ears(p);hat(p)}if(!faces.length){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,tw,th*.07);x.fillStyle='#fff';x.font=`${Math.round(tw*.024)}px "Press Start 2P",monospace`;x.textAlign='center';x.fillText(det===false?'FACE TRACKING UNAVAILABLE':det?'LOOKING FOR A FACE…':'LOADING FACE TRACKING…',tw/2,th*.045);x.textAlign='left'}
+  if(mode==='booth'){if(snowOn)snow();for(const f of faces.slice(0,4)){const p=facePts(f);if(style==='elf')ears(p);if(!hatImg(p))hat(p)}if(!faces.length){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,tw,th*.07);x.fillStyle='#fff';x.font=`${Math.round(tw*.024)}px "Press Start 2P",monospace`;x.textAlign='center';x.fillText(det===false?'FACE TRACKING UNAVAILABLE':det?'LOOKING FOR A FACE…':'LOADING FACE TRACKING…',tw/2,th*.045);x.textAlign='left'}
    banner(style==='reindeer'?'CERTIFIED REINDEER':style==='santa'?'SANTA IN TRAINING':'CERTIFIED NORTH POLE ELF',`ELF CAM · ${new Date().getFullYear()}`)}
   else if(mode==='scan')drawScan();else drawSight()}
  requestAnimationFrame(frame)}
