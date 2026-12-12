@@ -114,7 +114,7 @@ const IMG={};fetch('assets/meta.json').then(r=>r.json()).then(m=>{for(const[k,v]
 function yawKey(p){const ca=Math.cos(p.a),sa=Math.sin(p.a),ed=Math.hypot(p.eL.x-p.eR.x,p.eL.y-p.eR.y)||1,off=((p.nose.x-p.ex)*ca+(p.nose.y-p.ey)*sa)/ed;return off>.2?'30':off<-.2?'-30':'0'}
 function hatImg(p){const key=(style==='reindeer'?'antlers':style)+'_'+yawKey(p),a=IMG[key];if(!a)return false;const k=(p.w/2)/a.ppu*1.08;
  x.save();x.translate(p.ex,p.ey);x.rotate(p.a+(Math.abs(p.a)>Math.PI/2?Math.PI:0));x.translate(0,p.w*.02);x.drawImage(a.im,-a.cx*k,-a.cy*k,a.w*k,a.h*k);x.restore();
- if(style==='reindeer'){const n=IMG.nose;if(n){const d=p.w*.2,kk=d/n.ppu;x.drawImage(n.im,p.nose.x-n.cx*kk,p.nose.y-n.cy*kk,n.w*kk,n.h*kk)}else{x.fillStyle='#c8102e';x.beginPath();x.arc(p.nose.x,p.nose.y,p.w*.08,0,7);x.fill()}}
+ if(style==='reindeer'){const n=IMG.nose;if(n){const d=p.w*.4,kk=d/n.ppu;x.drawImage(n.im,p.nose.x-n.cx*kk,p.nose.y+p.w*.02-n.cy*kk,n.w*kk,n.h*kk)}else{x.fillStyle='#c8102e';x.beginPath();x.arc(p.nose.x,p.nose.y,p.w*.15,0,7);x.fill()}}
  return true}
 // skin tone sampled from the cheek, so the ears match the person
 const skinCache=new WeakMap();let skinT=0,skin=[230,180,160];
