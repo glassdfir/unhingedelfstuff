@@ -14,6 +14,7 @@ DIRS = {  # source folder -> v2 folder
     'ellies-workshop': 'workshop',
     'last-elf-standing': 'last-elf-standing',
     'elf-cam': 'elf-cam',
+    'ransom-notes': 'ransom-notes',
 }
 # Specific sentences first (pronouns, story), then general name swaps.
 SPECIFIC = {
@@ -27,6 +28,10 @@ SPECIFIC = {
     'elf-cam': [
         ('catch Ellie, Logan and Valarie on camera.', 'catch Mr. Moose and Jack Frost on camera.'),
         ('or "catch" Ellie, Logan and Valarie in your living room.', 'or "catch" Mr. Moose and Jack Frost in your living room.'),
+    ],
+    'ransom-notes': [
+        ('["Valarie","V"],', ''), ('["All three","A"]', '["Both","A"]'),
+        ('DO NOT TELL ELLIE. DO NOT TELL VALARIE. JUST', 'DO NOT TELL MR. MOOSE. JUST'),
     ],
     'index.html': [
         ('or "catch" Ellie, Logan and Valarie in your living room.', 'or "catch" Mr. Moose and Jack Frost in your living room.'),

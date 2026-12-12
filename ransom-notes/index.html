@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logan's Ransom Notes</title>
+<meta name="description" content="Make a cut-out-letter ransom note from Logan the elf, then print it and leave it at the scene.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@500;800&family=Anton&family=Abril+Fatface&family=Bungee&family=Special+Elite&family=Rye&family=Bangers&family=Playfair+Display:ital,wght@1,900&family=Lobster&family=Courier+Prime:wght@700&family=Oswald:wght@700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120c0b;--ink:#f6eadc;--red:#d4213d;--gold:#f2c14e;--cream:#fff4e6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif}
+.wrap{max-width:620px;margin:0 auto;padding:clamp(10px,3vw,24px) max(4vw,10px) 40px}
+.back{font:11px "Press Start 2P",monospace;color:var(--gold);text-decoration:none;display:inline-block;padding:10px 0}
+h1{font:clamp(20px,5.5vw,34px)/1.25 "Press Start 2P",monospace;margin:2px 0 6px;color:var(--cream);text-shadow:3px 3px 0 var(--red)}
+.sub{margin:0 0 14px;opacity:.8}
+.paper{background:#2a1a16;border-radius:14px;padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+#note{width:100%;height:auto;display:block;border-radius:4px;aspect-ratio:3/4;background:#f4efe4}
+label{display:block;font:10px "Press Start 2P",monospace;color:var(--gold);margin:16px 0 8px}
+textarea{width:100%;font:18px/1.4 Rubik,sans-serif;padding:12px;border-radius:10px;border:3px solid #3a2420;background:#fff4e6;color:#2a1712;resize:vertical;min-height:92px}
+textarea:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.count{font-size:13px;opacity:.7;text-align:right;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:14px Rubik,sans-serif;padding:8px 12px;min-height:40px;border-radius:20px;border:2px solid #5a3630;background:#2a1a16;color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--cream);color:#8f0a1f;border-color:var(--cream)}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.btn{font:10px/1.4 "Press Start 2P",monospace;background:var(--gold);color:#2a1712;border:0;border-radius:10px;padding:14px 8px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 #a5791c}
+.btn.alt{background:var(--cream);box-shadow:0 4px 0 #b8a994}
+.btn.red{background:var(--red);color:#fff;box-shadow:0 4px 0 #7a0a1c}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a5791c}
+.tip{font-size:14px;opacity:.75;margin-top:18px}
+#printimg{display:none}
+@media print{
+ @page{size:letter portrait;margin:.4in}
+ body{background:#fff}
+ .wrap>*:not(#printimg){display:none!important}
+ #printimg{display:block!important;width:100%;max-height:10in;object-fit:contain}
+}
+</style></head><body>
+<main class="wrap">
+<a class="back" href="../">&larr; ARCADE</a>
+<h1>LOGAN'S RANSOM NOTES</h1>
+<p class="sub">Logan has taken something hostage. Type the demands, then print the note and leave it at the scene.</p>
+
+<div class="paper"><canvas id="note" width="1200" height="1600" role="img" aria-label="Ransom note preview"></canvas></div>
+
+<label for="msg">THE DEMANDS</label>
+<textarea id="msg" maxlength="160">WE HAVE THE REMOTE. LEAVE 3 OREOS ON THE COUNTER BY BEDTIME OR IT GETS IT</textarea>
+<div class="count"><span id="cnt">0</span>/160</div>
+
+<label>NEED IDEAS?</label>
+<div class="chips" id="ideas"></div>
+
+<label>SIGNED BY</label>
+<div class="chips" id="signers"></div>
+
+<div class="row">
+ <button class="btn alt" id="shuffle">RE-CUT</button>
+ <button class="btn" id="save">SAVE</button>
+ <button class="btn red" id="print">PRINT</button>
+</div>
+<p class="tip">RE-CUT chops new letters out of different magazines. Print it, leave it next to the hostage, and act shocked.</p>
+<img id="printimg" alt="">
+</main>
+<script>
+const IDEAS=[
+ "WE HAVE THE REMOTE. LEAVE 3 OREOS ON THE COUNTER BY BEDTIME OR IT GETS IT",
+ "ELLIE IS NOT IN CHARGE ANYMORE. I AM. SIGNED THE NEW BOSS",
+ "YOUR LEFT SOCK IS SAFE FOR NOW. DEMAND: ONE (1) HOT COCOA WITH EXTRA MARSHMALLOWS",
+ "WE TOOK THE WIFI PASSWORD. ANSWER THIS RIDDLE TO GET IT BACK: WHO IS THE BEST ELF",
+ "THE PHONE CHARGER HAS BEEN RELOCATED. FOLLOW THE CANDY CANES",
+ "DO NOT TELL ELLIE. DO NOT TELL VALARIE. JUST LEAVE THE SPRINKLES",
+ "WE ARE WATCHING YOU EAT THAT CEREAL. PAY THE CEREAL TAX: 5 MARSHMALLOWS",
+ "THE CHRISTMAS TREE STAR IS IN OUR CUSTODY. IT IS BEING TREATED WELL. MOSTLY",
+ "VALARIE SAYS YOUR PRESENT WRAPPING IS A 4 OUT OF 10. FIX IT",
+ "NO ONE GETS HURT IF SOMEONE PUTS ON CHRISTMAS MUSIC RIGHT NOW",
+ "WE HAVE YOUR HAIRBRUSH. IT HAS SEEN THINGS. LEAVE GUMMY BEARS",
+ "THIS IS NOT LOGAN. LOGAN IS VERY NICE AND INNOCENT. LEAVE COOKIES"];
+const SIGNERS={L:"- LOGAN",E:"- ELLIE (SORRY)",V:"- VALARIE",A:"- THE ELVES",N:""};
+const FONTS=[["Anton",1],["Abril Fatface",1],["Bungee",1],["Special Elite",1],["Rye",1],["Bangers",1],["italic 900 ","Playfair Display"],["Lobster",1],["700 ","Courier Prime"],["700 ","Oswald"],["Permanent Marker",1],["900 ","Georgia"],["900 ","Arial Black"],["bold ","Times New Roman"]].map(f=>f[1]===1?["",f[0]]:f);
+// magazine swatches: [paper, ink]
+const SW=[["#fbf6ea","#111"],["#111","#fff"],["#d4213d","#fff"],["#fff","#d4213d"],["#f2c14e","#111"],["#1d5fa8","#fff"],["#fff","#1b6b3a"],["#ffe3ea","#c2185b"],["#e8e0cc","#3a2a1a"],["#1b6b3a","#fff7d6"],["#fff","#111"],["#ff7a1a","#111"],["#cfe8ff","#0b2a55"],["#2a1712","#f2c14e"]];
+const $=id=>document.getElementById(id),cv=$('note'),x=cv.getContext('2d');
+let seed=Date.now()%1e9,signer="L";
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// newsprint-ish paper texture, drawn once
+const tex=document.createElement('canvas');tex.width=1200;tex.height=1600;{const t=tex.getContext('2d'),r=rng(7);t.fillStyle='#f4efe4';t.fillRect(0,0,1200,1600);
+ for(let i=0;i<9000;i++){t.fillStyle=`rgba(${r()<.5?'90,70,40':'255,255,255'},${r()*.06})`;t.fillRect(r()*1200,r()*1600,1+r()*3,1+r()*3)}
+ t.strokeStyle='rgba(120,100,70,.10)';t.lineWidth=2;for(let i=0;i<5;i++){t.beginPath();const y=r()*1600;t.moveTo(0,y);t.bezierCurveTo(400,y+r()*40-20,800,y+r()*40-20,1200,y+r()*30-15);t.stroke()}
+ // folded crease
+ t.strokeStyle='rgba(0,0,0,.06)';t.lineWidth=3;t.beginPath();t.moveTo(0,800);t.lineTo(1200,804);t.stroke();t.strokeStyle='rgba(255,255,255,.5)';t.lineWidth=2;t.beginPath();t.moveTo(0,803);t.lineTo(1200,807);t.stroke();
+ const g=t.createRadialGradient(600,800,500,600,800,1100);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(90,60,20,.16)');t.fillStyle=g;t.fillRect(0,0,1200,1600)}
+function piece(ch,r,size){ // pick a look for one cut-out letter
+ const f=FONTS[r()*FONTS.length|0],sw=SW[r()*SW.length|0],sc=.8+r()*.45;
+ let c=ch;if(/[A-HJKM-Z]/.test(c)&&r()<.35)c=c.toLowerCase();
+ const fs=size*sc,font=`${f[0]}${Math.round(fs)}px "${f[1]}"`;x.font=font;
+ const w=Math.max(x.measureText(c).width,fs*.32);
+ return{c,font,fs,sw,w:w+fs*.24,h:fs*1.12,rot:(r()-.5)*.32,dy:(r()-.5)*fs*.14,jag:Array.from({length:8},()=>r()),flip:r()<.12}}
+function layout(text,size,r,W){
+ const words=text.trim().split(/\s+/).filter(Boolean),lines=[[]];let lw=0;const gap=size*.38;
+ for(const wd of words){const ps=[...wd].map(ch=>piece(ch,r,size));const ww=ps.reduce((a,p)=>a+p.w*.94,0);
+  if(lw&&lw+gap+ww>W){lines.push([]);lw=0}
+  if(lw)lines[lines.length-1].push(null),lw+=gap;
+  lines[lines.length-1].push(...ps);lw+=ww}
+ return lines}
+function draw(){
+ const text=$('msg').value.toUpperCase().replace(/\s+/g,' ').trim()||"...";const sig=SIGNERS[signer];
+ x.drawImage(tex,0,0);
+ const W=1200-170,top=150,bot=sig?1300:1440;let size=170,lines;
+ for(;size>40;size-=6){const r=rng(seed);lines=layout(text,size,r,W);const h=lines.length*size*1.3;if(h<=bot-top&&lines.every(l=>l.reduce((a,p)=>a+(p?p.w*.94:size*.38),0)<=W))break}
+ const r2=rng(seed+99),lh=size*1.3,total=lines.length*lh;let y=top+(bot-top-total)/2+lh*.55;
+ for(const l of lines){const lw=l.reduce((a,p)=>a+(p?p.w*.94:size*.38),0);let cx=600-lw/2;
+  for(const p of l){if(!p){cx+=size*.38;continue}drawPiece(p,cx+p.w*.47,y+p.dy);cx+=p.w*.94}y+=lh}
+ // tape on corners
+ const rt=rng(seed+5);for(const [tx,ty,a] of [[70,60,-.6],[1130,70,.6]]){x.save();x.translate(tx,ty);x.rotate(a+(rt()-.5)*.2);x.fillStyle='rgba(255,250,220,.55)';x.shadowColor='rgba(0,0,0,.12)';x.shadowBlur=6;x.fillRect(-95,-26,190,52);x.restore()}
+ if(sig){const rs=rng(seed+3),ps=[...sig].map(ch=>ch===' '?null:piece(ch,rs,96));const lw=ps.reduce((a,p)=>a+(p?p.w*.94:36),0);let cx=1110-lw;for(const p of ps){if(!p){cx+=36;continue}drawPiece(p,cx+p.w*.47,1400+p.dy);cx+=p.w*.94}}
+ // fingerprint smudge and a candy-cane red doodle elf hat
+ const rf=rng(seed+8);x.save();x.translate(160+rf()*160,1460+rf()*60);x.rotate(rf()*3);x.strokeStyle='rgba(60,40,30,.13)';x.lineWidth=3;for(let i=0;i<9;i++){x.beginPath();x.ellipse(0,0,10+i*5,14+i*6.5,0,.2,5.9);x.stroke()}x.restore();
+ x.save();x.translate(1080,1530);x.rotate(-.25);x.fillStyle='#d4213d';x.beginPath();x.moveTo(-40,0);x.quadraticCurveTo(-10,-70,40,-60);x.quadraticCurveTo(15,-30,34,0);x.fill();x.fillStyle='#fff';x.strokeStyle='#ddd';x.lineWidth=2;x.beginPath();x.roundRect(-48,-6,90,18,9);x.fill();x.stroke();x.beginPath();x.arc(44,-60,11,0,7);x.fill();x.stroke();x.restore();
+ $('cnt').textContent=$('msg').value.length}
+function drawPiece(p,cx,cy){
+ x.save();x.translate(cx,cy);x.rotate(p.rot);const w=p.w,h=p.h,j=p.jag,k=p.fs*.07;
+ x.beginPath();x.moveTo(-w/2+j[0]*k,-h/2+j[1]*k);x.lineTo(w/2-j[2]*k,-h/2+j[3]*k);x.lineTo(w/2-j[4]*k,h/2-j[5]*k);x.lineTo(-w/2+j[6]*k,h/2-j[7]*k);x.closePath();
+ x.shadowColor='rgba(40,20,10,.35)';x.shadowBlur=8;x.shadowOffsetX=3;x.shadowOffsetY=4;x.fillStyle=p.sw[0];x.fill();x.shadowColor='transparent';
+ x.save();x.clip();x.fillStyle='rgba(0,0,0,.05)';for(let i=-h;i<h;i+=7)x.fillRect(-w/2,i,w,2); // halftone-ish lines
+ x.font=p.font;x.textAlign='center';x.textBaseline='middle';x.fillStyle=p.sw[1];x.fillText(p.c,0,p.fs*.06);x.restore();
+ x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=1.5;x.stroke();x.restore()}
+// UI
+function chips(el,items,onPick,isOn){el.innerHTML='';for(const [label,val] of items){const b=document.createElement('button');b.type='button';b.textContent=label;if(isOn)b.setAttribute('aria-pressed',isOn(val));b.onclick=()=>{onPick(val);if(isOn)[...el.children].forEach((c,i)=>c.setAttribute('aria-pressed',isOn(items[i][1])))};el.appendChild(b)}}
+chips($('ideas'),[["Surprise me",-1],["Remote",0],["Coup",1],["Sock",2],["WiFi",3],["Charger",4],["Cereal tax",7-1],["Tree star",7],["Music",9],["Hairbrush",10],["Totally not Logan",11]],v=>{$('msg').value=v<0?IDEAS[Math.random()*IDEAS.length|0]:IDEAS[v];seed++;draw()});
+chips($('signers'),[["Logan","L"],["Ellie","E"],["Valarie","V"],["All three","A"],["Anonymous","N"]],v=>{signer=v;draw()},v=>v===signer);
+let tmr;$('msg').addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(draw,120)});
+$('shuffle').onclick=()=>{seed=(seed*31+7)%1e9;draw()};
+$('save').onclick=()=>{cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ransom-note.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png')};
+$('print').onclick=()=>{const im=$('printimg');im.onload=()=>window.print();im.src=cv.toDataURL('image/png')};
+draw();
+Promise.all(FONTS.filter(f=>!/Georgia|Arial|Times/.test(f[1])).map(f=>document.fonts.load(`${f[0]}40px "${f[1]}"`).catch(()=>{}))).then(draw);
+setTimeout(draw,1500);
+</script>
+</body></html>
