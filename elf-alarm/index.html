@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elf Alarm · Unhinged Elf Stuff</title>
+<meta name="description" content="An Android alarm clock run by Ellie, Logan and Valarie. To turn it off you have to beat an elf game. Every snooze makes it worse.">
+<meta property="og:title" content="Elf Alarm">
+<meta property="og:description" content="An Android alarm clock run by elves. Beat a game to turn it off. Snooze at your own risk.">
+<meta property="og:image" content="https://unhingedelfstuff.com/elf-alarm/thumb.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120c0b;--ink:#f6eadc;--red:#d4213d;--pine:#1b4d36;--gold:#f2c14e;--panel:#1a0f0a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) radial-gradient(circle at 12px 12px,#1f1514 2px,transparent 3px) 0 0/24px 24px;color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+a{color:var(--gold)}
+.wrap{max-width:900px;margin:0 auto;padding:0 max(5vw,16px)}
+.back{display:inline-block;margin:18px 0 0;font:11px "Press Start 2P",monospace;text-decoration:none;opacity:.8}
+.mq{text-align:center;padding:clamp(20px,4vw,40px) 0 10px}
+.sign{display:inline-block;border:4px solid var(--gold);border-radius:14px;padding:clamp(14px,3vw,24px) clamp(18px,4vw,40px);background:var(--panel);box-shadow:0 0 0 6px var(--panel),0 0 0 10px var(--red),0 0 40px rgba(242,193,78,.35)}
+h1{font:clamp(22px,6vw,44px)/1.25 "Press Start 2P",monospace;margin:0;color:var(--gold);text-shadow:3px 3px 0 var(--red)}
+.bulbs{display:flex;justify-content:space-between;gap:6px;margin:12px 0 0}
+.bulbs i{width:10px;height:10px;border-radius:50%;background:var(--gold);animation:blink 1.2s steps(1) infinite}
+.bulbs i:nth-child(2n){animation-delay:.6s;background:var(--red)}
+@keyframes blink{50%{opacity:.25}}
+.tag{margin:22px auto 0;max-width:52ch;font-size:18px}
+.hero{display:block;width:100%;height:auto;border:6px solid #111;border-radius:12px;margin:26px 0 0;box-shadow:0 14px 30px rgba(0,0,0,.5)}
+.get{display:flex;flex-direction:column;align-items:center;gap:10px;margin:28px 0 8px}
+.btn{display:inline-block;font:clamp(12px,2.6vw,15px)/1.4 "Press Start 2P",monospace;background:var(--gold);color:#2a1712;text-decoration:none;border-radius:10px;padding:18px 24px;box-shadow:0 5px 0 #a5791c;text-align:center}
+.btn:hover,.btn:focus-visible{transform:translateY(-2px)}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.fine{font-size:14px;opacity:.7;text-align:center}
+h2{font:clamp(13px,2.4vw,17px)/1.5 "Press Start 2P",monospace;color:var(--gold);margin:48px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.card{background:linear-gradient(170deg,var(--c1,#24694a),var(--c2,#0f2f21));border-radius:14px;padding:18px;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.card h3{font:12px/1.5 "Press Start 2P",monospace;margin:0 0 8px;color:#fff}
+.card p{margin:0;font-size:15px;opacity:.92}
+.voice{display:flex;gap:14px;align-items:center;text-align:left;width:100%;border:0;cursor:pointer;color:inherit;font:inherit}
+.voice .pl{flex:none;width:46px;height:46px;border-radius:50%;background:var(--gold);color:#2a1712;display:grid;place-items:center;font-size:18px;box-shadow:0 3px 0 #a5791c}
+.voice.on .pl{background:#fff}
+.voice b{display:block;font:11px/1.6 "Press Start 2P",monospace;color:#fff}
+.voice q{font-size:15px;opacity:.92}
+.chaos{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.chaos li{display:flex;gap:14px;align-items:center;background:var(--panel);border-radius:12px;padding:12px 16px;border-left:8px solid var(--lv)}
+.chaos .n{flex:none;font:11px "Press Start 2P",monospace;color:var(--lv);width:6.5em}
+ol.steps{padding-left:1.3em;margin:0}
+ol.steps li{margin:0 0 10px}
+.note{background:var(--panel);border:2px dashed #4a3a34;border-radius:12px;padding:14px 18px;margin:18px 0 0;font-size:15px}
+footer{text-align:center;padding:50px 16px 40px;font-size:14px;opacity:.6}
+</style></head><body>
+<div class="wrap">
+<a class="back" href="../">◂ BACK TO THE ARCADE</a>
+<header class="mq">
+ <div class="sign"><h1>ELF ALARM</h1><div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+ <p class="tag">An alarm clock run by Ellie, Logan and Valarie. You can't just hit stop: <strong>beat an elf game to turn it off</strong>. Every snooze makes them worse.</p>
+</header>
+
+<img class="hero" src="thumb.png" alt="Ellie and Valarie bouncing next to a phone showing 6:30, with Logan on the alarm screen above a button that says Beat a game to stop" width="640" height="400">
+
+<div class="get">
+ <a class="btn" href="ElfAlarm.apk" download="ElfAlarm.apk">DOWNLOAD FOR ANDROID ▸</a>
+ <div class="fine">Free · 8 MB · Android 8 or newer · no ads, no accounts, nothing leaves the phone</div>
+</div>
+
+<h2>HEAR THE ELVES</h2>
+<div class="grid">
+ <button class="card voice" data-src="ellie_wake_2.mp3" style="--c1:#e0243f;--c2:#8f0a1f"><span class="pl" aria-hidden="true">▶</span><span><b>ELLIE · WAKE UP</b><q>Up and at 'em! Santa reads the morning reports, you know.</q></span></button>
+ <button class="card voice" data-src="valarie_snooze3_0.mp3" style="--c1:#24694a;--c2:#0f3d22"><span class="pl" aria-hidden="true">▶</span><span><b>VALARIE · SNOOZE 3</b><q>The glitter has been released. There is no going back.</q></span></button>
+ <button class="card voice" data-src="logan_snooze3_0.mp3" style="--c1:#3a6ea8;--c2:#1a3460"><span class="pl" aria-hidden="true">▶</span><span><b>LOGAN · SNOOZE 3</b><q>Aaaaaaaaaaaaaah!</q></span></button>
+</div>
+
+<h2>TO TURN IT OFF, WIN ONE OF THESE</h2>
+<div class="grid">
+ <div class="card" style="--c1:#3a6ea8;--c2:#14284a"><h3>CATCH LOGAN</h3><p>The baby elf is loose on your screen. Tap him enough times before he runs off again.</p></div>
+ <div class="card" style="--c1:#24694a;--c2:#0f3d22"><h3>VALARIE'S BLOCK DROP</h3><p>A tiny red-and-white falling-block puzzle. Clear the lines and Valarie lets you go.</p></div>
+ <div class="card" style="--c1:#7a1c4e;--c2:#2c0a22"><h3>ELF RIDDLES</h3><p>Elf word problems on a number pad. Get them right in a row. Your brain will be awake. Sorry.</p></div>
+</div>
+<p class="fine" style="margin-top:12px">A different game every morning. Stop playing for 20 seconds and the alarm goes back to full blast.</p>
+
+<h2>SNOOZE AT YOUR OWN RISK</h2>
+<ol class="chaos">
+ <li style="--lv:#f6eadc"><span class="n">NO SNOOZE</span><span>Gentle Jingle Bells, a little snow, a polite elf.</span></li>
+ <li style="--lv:#f2c14e"><span class="n">SNOOZE 1</span><span>The elves are annoyed. The music gets faster.</span></li>
+ <li style="--lv:#ef7a3a"><span class="n">SNOOZE 2</span><span>All three elves join in. Red-and-white glitter. The screen starts shaking.</span></li>
+ <li style="--lv:#d4213d"><span class="n">SNOOZE 3+</span><span>Fully unhinged. Full volume, flashing screen, and the games get harder.</span></li>
+</ol>
+<p class="fine" style="margin-top:12px">Plus a Christmas countdown, and a special wake-up on Christmas morning.</p>
+
+<h2>HOW TO INSTALL</h2>
+<div class="card" style="--c1:#2a2220;--c2:#1a1412">
+<ol class="steps">
+ <li>On the Android phone, tap <strong>Download for Android</strong> above.</li>
+ <li>Open the downloaded <strong>ElfAlarm.apk</strong>. If the phone says it can't install apps from this source, tap <strong>Settings</strong>, allow it, and go back.</li>
+ <li>Tap <strong>Install</strong>. (Play Protect may say it doesn't know this app. That's because it's not from the Play Store. Tap <strong>Install anyway</strong>.)</li>
+ <li>Open Elf Alarm, <strong>allow notifications</strong>, and tap any button on the red permissions card if one appears.</li>
+ <li>Set the time and the days, then hit <strong>Test the elves</strong>. In a test, snoozes only last 30 seconds so you can watch them lose it.</li>
+</ol>
+</div>
+<div class="note"><strong>Samsung, Xiaomi or OnePlus?</strong> Go to Settings › Apps › Elf Alarm › Battery and pick <strong>Unrestricted</strong>, or the phone might put the elves to sleep before they can wake you.</div>
+<div class="note"><strong>iPhone?</strong> Sorry, Android only. The elves have not figured out Apple.</div>
+</div>
+<footer>Made at the North Pole, against medical advice.</footer>
+<script>
+{
+let cur=null,btn=null;
+document.querySelectorAll('.voice').forEach(b=>b.addEventListener('click',()=>{
+  if(cur){cur.pause();btn.classList.remove('on');btn.querySelector('.pl').textContent='▶';if(btn===b){cur=null;btn=null;return}}
+  cur=new Audio(b.dataset.src);btn=b;b.classList.add('on');b.querySelector('.pl').textContent='■';
+  cur.addEventListener('ended',()=>{b.classList.remove('on');b.querySelector('.pl').textContent='▶';cur=null;btn=null});
+  cur.play().catch(()=>{});
+}));
+}
+</script>
+</body></html>
