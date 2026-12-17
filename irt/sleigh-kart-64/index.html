@@ -138,6 +138,7 @@ body.coarse .touch.on{display:block}
    <button class="pick" data-r="1"><strong>MONICA</strong><small>Mint Drift Sleigh</small></button>
    <button class="pick" data-r="2"><strong>BRANDON</strong><small>Royal Gift Roadster</small></button>
    <button class="pick" data-r="3"><strong>ROOMBA KING</strong><small>Crowned Turbo Vac</small></button>
+   <button class="pick" data-r="4"><strong>GLASS</strong><small>Incident Command Cruiser</small></button>
   </div>
   <div class="secLbl">2. Pick Your Track</div>
   <div class="grid3" id="tracks">
@@ -381,6 +382,7 @@ const RACERS=[
  {name:'MONICA',       key:'ellie',   top:55, acc:37, hand:1.12, drift:1.18, kartCol:0x16a34a},
  {name:'BRANDON',     key:'valarie', top:56, acc:38, hand:1.06, drift:1.12, kartCol:0x2563eb},
  {name:'ROOMBA KING', key:'roomba',  top:58, acc:33, hand:.96,  drift:1.02, kartCol:0x64748b},
+ {name:'GLASS',       key:'logan',   top:56, acc:36, hand:1.08, drift:1.1,  kartCol:0xf2c14e, paint:0xf2c14e},
 ];
 const TRACKS=[
  {name:'LIVING ROOM CIRCUIT', key:'sk64_t0', fog:0x2a1818, fogD:.0022, roadW:14, roadTex:roadWoodTex, walls:true, groundCol:0x54301c, theme:0,
@@ -450,7 +452,8 @@ async function loadAllAssets(){
 function spawnKartMesh(r){
  const g=new THREE.Group();
  const src=ASSETS[r.key];
- g.add(src?enableShadows(src.clone(true)):new THREE.Mesh(new THREE.BoxGeometry(1.5,.7,2.4),new THREE.MeshStandardMaterial({color:r.kartCol})));
+ const body=src?enableShadows(src.clone(true)):null;if(body&&r.paint)body.traverse(c=>{if(c.isMesh&&c.material&&c.material.name==='KartBody'){c.material=c.material.clone();c.material.color.setHex(r.paint)}});
+ g.add(body?body:new THREE.Mesh(new THREE.BoxGeometry(1.5,.7,2.4),new THREE.MeshStandardMaterial({color:r.kartCol})));
  // Twin Blooming Nitro Exhaust Flames!
  const flM=new THREE.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:.95});
  const flG=new THREE.ConeGeometry(.24,1.35,10);flG.rotateX(-Math.PI/2);
@@ -597,7 +600,7 @@ function buildTrack(tIdx){
 const TOTAL_LAPS=3;
 function initRace(){
  buildTrack(pickedTrack);
- const order=[pickedRacer,...[0,1,2,3].filter(i=>i!==pickedRacer)];
+ const order=[pickedRacer,...RACERS.map((_,i)=>i).filter(i=>i!==pickedRacer)];
  const karts=[];
  order.forEach((rIdx,grid)=>{
   const r=RACERS[rIdx],mesh=spawnKartMesh(r);
@@ -902,7 +905,7 @@ function syncKartTransforms(){
 }
 
 function finishRace(){
- S.run=false;const pk=S.karts[0],ord=['1ST','2ND','3RD','4TH'];
+ S.run=false;const pk=S.karts[0],ord=['1ST','2ND','3RD','4TH','5TH'];
  $('overT').textContent=ord[pk.place-1]+' PLACE!';
  $('overSub').textContent=pk.place===1?'GOLD CUP CHAMPION!':pk.place===2?'SILVER CUP!':'KEEP DRIFTING FOR GOLD!';
  let recTxt=`TIME: ${fmtTime(pk.finTime)}`;
@@ -918,7 +921,7 @@ function finishRace(){
 // ---------- HUD + Track Minimap ----------
 const mmC=$('minimap'),mg=mmC.getContext('2d');
 function updateHud(){
- const pk=S.karts[0],suf=['ST','ND','RD','TH'];
+ const pk=S.karts[0],suf=['ST','ND','RD','TH','TH'];
  $('posBox').innerHTML=`${pk.place}<small>${suf[pk.place-1]}</small>`;
  $('lapTxt').textContent=`LAP ${Math.min(TOTAL_LAPS,Math.max(1,pk.lap+1))}/${TOTAL_LAPS}`;
  $('timeTxt').textContent=fmtTime(S.raceT);

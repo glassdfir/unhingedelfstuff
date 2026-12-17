@@ -120,8 +120,9 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
   <button class="wbtn on" data-i="0">1 MILES<small>Chaos</small></button>
   <button class="wbtn" data-i="1">2 MONICA<small>Enforcer</small></button>
   <button class="wbtn" data-i="2">3 BRANDON<small>Stacker</small></button>
+  <button class="wbtn" data-i="3">4 GLASS<small>Commander</small></button>
  </div>
- <div class="whint">TAB / 1-3: SKY-ZOOM SWITCH</div>
+ <div class="whint">TAB / 1-4: SKY-ZOOM SWITCH</div>
 </div>
 <div class="bustbar" id="bustbar"><b>BUSTED WARNING! FLOOR IT!</b><div><i id="bustfill"></i></div></div>
 <div class="prompt" id="prompt"></div>
@@ -905,6 +906,7 @@ const ELF_DEFS=[
  {name:'MILES',color:'#e0243f',hair:0x381e14,scale:.82,floppy:false,bow:false,spawn:[-10,18],quip:'Miles was eyeing Santa\'s Sleigh.'},
  {name:'MONICA',color:'#ff8a96',hair:0x1a0e08,skin:0x6b4128,scale:1.0,floppy:true,bow:false,spawn:[-36,24],quip:'Monica was glaring at an illegally parked Roomba.'},
  {name:'BRANDON',color:'#7dff9a',hair:0x5e3418,scale:.94,floppy:false,bow:true,spawn:[36,-20],quip:'Brandon was measuring a present stack in traffic.'},
+ {name:'GLASS',color:'#f2c14e',hair:0x381e14,scale:.9,floppy:false,bow:false,spawn:[-22,18],quip:'Glass was writing up an incident report on the Roomba.'},
 ];
 
 function addCar(kind,px,pz,ang,ai=null){
@@ -1053,10 +1055,11 @@ addEventListener('keydown',e=>{
  if(e.code==='KeyM'){$('pmute').click();return}
  if(e.code==='KeyR'){cycleRadio();return}
  if(S.paused)return;
- if(e.code==='Tab'){switchElf((S.active+1)%3);return}
+ if(e.code==='Tab'){switchElf((S.active+1)%S.elves.length);return}
  if(e.code==='Digit1'){switchElf(0);return}
  if(e.code==='Digit2'){switchElf(1);return}
  if(e.code==='Digit3'){switchElf(2);return}
+ if(e.code==='Digit4'){switchElf(3);return}
  if(e.code==='KeyE'||e.code==='Enter')toggleCar();
  if(e.code==='KeyH')honk();
  if(e.code==='KeyF')if(!curElf().car)tossCane();

@@ -77,6 +77,26 @@ def specific(text, key):
                     '   <button class="skin" data-s="3"><span>GLASS<small>Incident Commander</small></span></button>\n', key)
         text = must(text, " {name:'VALARIE',key:'valarie'},\n", " {name:'VALARIE',key:'valarie'},\n {name:'GLASS',key:'logan'},\n", key)
         text = must(text, '.skins{display:grid;grid-template-columns:repeat(3,1fr)', '.skins{display:grid;grid-template-columns:repeat(2,1fr)', key)
+    if key == 'sleigh-kart-64':
+        # Glass races Logan's kart model with a gold paint job.
+        roomba_btn = '   <button class="pick" data-r="3"><strong>ROOMBA KING</strong><small>Crowned Turbo Vac</small></button>\n'
+        text = must(text, roomba_btn, roomba_btn + '   <button class="pick" data-r="4"><strong>GLASS</strong><small>Incident Command Cruiser</small></button>\n', key)
+        roomba = " {name:'ROOMBA KING', key:'roomba',  top:58, acc:33, hand:.96,  drift:1.02, kartCol:0x64748b},\n"
+        text = must(text, roomba, roomba + " {name:'GLASS',       key:'logan',   top:56, acc:36, hand:1.08, drift:1.1,  kartCol:0xf2c14e, paint:0xf2c14e},\n", key)
+        text = must(text, "g.add(src?enableShadows(src.clone(true)):",
+                    "const body=src?enableShadows(src.clone(true)):null;if(body&&r.paint)body.traverse(c=>{if(c.isMesh&&c.material&&c.material.name==='KartBody'){c.material=c.material.clone();c.material.color.setHex(r.paint)}});\n g.add(body?body:", key)
+        text = must(text, "[0,1,2,3].filter(i=>i!==pickedRacer)", "RACERS.map((_,i)=>i).filter(i=>i!==pickedRacer)", key)
+        text = must(text, "ord=['1ST','2ND','3RD','4TH']", "ord=['1ST','2ND','3RD','4TH','5TH']", key)
+        text = must(text, "suf=['ST','ND','RD','TH']", "suf=['ST','ND','RD','TH','TH']", key)
+    if key == 'grand-theft-sleigh-v':
+        val_btn = '  <button class="wbtn" data-i="2">3 VALARIE<small>Stacker</small></button>\n'
+        text = must(text, val_btn, val_btn + '  <button class="wbtn" data-i="3">4 GLASS<small>Commander</small></button>\n', key)
+        text = must(text, 'TAB / 1-3: SKY-ZOOM SWITCH', 'TAB / 1-4: SKY-ZOOM SWITCH', key)
+        val = "quip:'Valarie was measuring a present stack in traffic.'},\n"
+        text = must(text, val, val + " {name:'GLASS',color:'#f2c14e',hair:0x381e14,scale:.9,floppy:false,bow:false,spawn:[-22,18],quip:'Glass was writing up an incident report on the Roomba.'},\n", key)
+        text = must(text, "switchElf((S.active+1)%3)", "switchElf((S.active+1)%S.elves.length)", key)
+        d3 = " if(e.code==='Digit3'){switchElf(2);return}\n"
+        text = must(text, d3, d3 + " if(e.code==='Digit4'){switchElf(3);return}\n", key)
     if key == 'grand-theft-sleigh-v':
         text = must(text, 'skinM=MAT({color:0xf5c6b0,', 'skinM=MAT({color:cfg.skin||0xf5c6b0,', key)
         text = must(text, "{name:'ELLIE',color:'#ff8a96',hair:0x381e14,", "{name:'ELLIE',color:'#ff8a96',hair:0x1a0e08,skin:0x6b4128,", key)
@@ -105,6 +125,11 @@ def specific(text, key):
     if key == 'index.html':
         text = must(text, 'or "catch" Ellie, Logan and Valarie in your living room.', 'or "catch" Monica, Miles, Brandon and Glass in the SOC.', key)
         text = must(text, 'Meet Valarie, the newest elf. Stack wobbly presents', 'Brandon is on present duty. Stack wobbly presents', key)
+        text = must(text, 'Sky-zoom switch between Logan, Ellie and Valarie,', 'Sky-zoom switch between Logan, Ellie, Valarie and Glass,', key)
+        text = must(text, '<p>North Pole Battle Royale!', '<p>North Pole Battle Royale as Logan, Ellie, Valarie or Glass!', key)
+        text = must(text, '<p>3D North Pole Grand Prix!', '<p>3D North Pole Grand Prix! Race Glass, Logan, Ellie, Valarie and the Roomba King.', key)
+        text = must(text, 'outlast 19 elves (and Logan)', 'outlast 19 elves (Logan and Glass among them)', key)
+        text = must(text, 'print it and leave it next to the hostage.', 'print it and leave it next to the hostage. Sign it as Glass, or as the whole IRT.', key)
         text = re.sub(r'\n <a class="cab" href="elf-alarm/".*?</a>', '', text, flags=re.S)  # Lila's alarm stays on the main site
         text = must(text, '<title>Unhinged Elf Stuff</title>', '<title>Unhinged Elf Stuff: IRT Edition</title>', key)
         text = must(text, '<p class="tag">', '<p class="tag"><b style="color:#f2c14e">The IRT edition, starring Miles, Monica, Glass and Brandon.</b> ', key)
