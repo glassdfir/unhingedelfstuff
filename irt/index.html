@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unhinged Elf Stuff: IRT Edition</title>
+<meta name="claude:search" content="An arcade home page for a collection of unhinged holiday elf browser games, including a side-scrolling escape runner and a retro first-person shooter. Pixel-art game cards on a dark arcade-carpet backdrop with a glowing marquee.">
+<meta name="description" content="Browser games about elves who have lost the plot. Free to play, no downloads.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a mall arcade at 9pm on Christmas Eve, run by elves who should not be in charge
+   IDEA: an arcade floor: a marquee sign and a row of cabinets you walk up to
+   PICTURE: each cabinet shows a live pixel scene from its game
+   COLOUR and TYPE: night carpet, candy red, pine green, gold; Press Start 2P + Rubik
+   LAYOUT: marquee, cabinet grid, small footer */
+:root{color-scheme:dark;--bg:#120c0b;--ink:#f6eadc;--red:#d4213d;--pine:#1b4d36;--gold:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) radial-gradient(circle at 12px 12px,#1f1514 2px,transparent 3px) 0 0/24px 24px;color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.mq{padding:clamp(28px,5vw,64px) max(5vw,16px) clamp(20px,3vw,36px);text-align:center}
+.sign{display:inline-block;border:4px solid var(--gold);border-radius:14px;padding:clamp(16px,3vw,28px) clamp(18px,4vw,44px);background:#1a0f0a;box-shadow:0 0 0 6px #1a0f0a,0 0 0 10px var(--red),0 0 40px rgba(242,193,78,.25)}
+h1{font:clamp(20px,5vw,46px)/1.25 "Press Start 2P",monospace;margin:0;color:var(--gold);text-shadow:3px 3px 0 var(--red);text-wrap:balance}
+.bulbs{display:flex;justify-content:space-between;gap:6px;margin:12px 0 0}
+.bulbs i{width:10px;height:10px;border-radius:50%;background:var(--gold);animation:blink 1.2s steps(1) infinite}
+.bulbs i:nth-child(2n){animation-delay:.6s;background:var(--red)}
+@keyframes blink{50%{opacity:.25}}
+.tag{margin:22px auto 0;max-width:56ch;font-size:17px;opacity:.85}
+.floor{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:clamp(18px,3vw,32px);max-width:1100px;margin:0 auto;padding:10px max(5vw,16px) 40px}
+.cab{display:flex;flex-direction:column;text-decoration:none;color:inherit;border-radius:16px 16px 10px 10px;padding:14px;background:linear-gradient(170deg,var(--c1),var(--c2));box-shadow:0 14px 30px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.2);transition:transform .15s}
+.cab:hover,.cab:focus-visible{transform:translateY(-4px)}
+.cab:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.cab canvas{width:100%;aspect-ratio:8/5;image-rendering:pixelated;border:5px solid #111;border-radius:6px;background:#000;display:block}
+.cab h2{font:clamp(13px,1.6vw,16px)/1.4 "Press Start 2P",monospace;margin:14px 0 6px;color:#fff}
+.cab p{margin:0 0 14px;font-size:15px;opacity:.9}
+.play{margin-top:auto;align-self:flex-start;font:12px "Press Start 2P",monospace;background:var(--gold);color:#2a1712;border-radius:8px;padding:12px 16px;box-shadow:0 4px 0 #a5791c}
+.soon{--c1:#2a2220;--c2:#1a1412;opacity:.75}
+.soon .play{background:#4a3a34;color:#cbb;box-shadow:0 4px 0 #2a1f1b}
+footer{text-align:center;padding:10px 16px 40px;font-size:14px;opacity:.6}
+</style>
+<header class="mq"><div class="sign"><h1>UNHINGED ELF STUFF</h1><div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<p class="tag"><b style="color:#f2c14e">The IRT edition, starring Miles, Monica, Glass and Brandon.</b> Games about elves who have completely lost the plot. Free to play in your browser, on a phone or a computer.</p></header>
+<main class="floor">
+ <a class="cab" href="great-escape/" style="--c1:#e0243f;--c2:#8f0a1f">
+  <canvas id="p1" width="160" height="100" aria-hidden="true"></canvas>
+  <h2>MILES'S GREAT ESCAPE</h2>
+  <p>Baby Miles has fled the shelf. Jump the Roomba, dodge the cat, outrun Monica.</p>
+  <span class="play">PLAY ▸</span></a>
+ <a class="cab" href="great-escape-2/" style="--c1:#2a4a8a;--c2:#13234a">
+  <img src="great-escape-2/thumb.png" alt="" width="352" height="272" style="width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;image-rendering:pixelated;border:5px solid #111;border-radius:6px;display:block">
+  <h2>MILES'S GREAT ESCAPE 2</h2>
+  <p>The sequel. Two worlds, six levels: the kitchen, the tree, the roof, the garage, the backyard and the frozen pond. Beat the Roomba King and a giant Mr. Bear.</p>
+  <span class="play">PLAY ▸</span></a>
+ <a class="cab" href="shelf-of-doom/" style="--c1:#24694a;--c2:#0f2f21">
+  <canvas id="p2" width="160" height="100" aria-hidden="true"></canvas>
+  <h2>SHELF OF DOOM</h2>
+  <p>A first-person rampage through the workshop. Candy-cane blaster. The Roomba King awaits.</p>
+  <span class="play">PLAY ▸</span></a>
+ <a class="cab" href="shelf-of-doom-remastered/" style="--c1:#3a1a10;--c2:#140806">
+  <img src="shelf-of-doom-remastered/thumb.jpg" alt="" width="640" height="400" style="width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border:5px solid #111;border-radius:6px;display:block">
+  <h2>SHELF OF DOOM: REMASTERED</h2>
+  <p>Same nightmare, now in terrifying 3D. Firelight, real shadows and life-size gingerbread men.</p>
+  <span class="play">PLAY ▸</span></a>
+ <a class="cab" href="present-stack/" style="--c1:#24694a;--c2:#0f3d22">
+  <img src="present-stack/thumb.png" alt="" width="240" height="400" style="width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;object-position:50% 78%;image-rendering:pixelated;border:5px solid #111;border-radius:6px;display:block">
+  <h2>BRANDON'S PRESENT STACK</h2>
+  <p>Brandon is on present duty. Stack wobbly presents as high as you can while Miles and the gingerbread men try to knock them over.</p>
+  <span class="play">PLAY ▸</span></a>
+ <a class="cab" href="workshop/" style="--c1:#3a6ea8;--c2:#1a3460">
+  <img src="workshop/thumb.jpg" alt="" width="640" height="400" style="width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border:5px solid #111;border-radius:6px;display:block">
+  <h2>MONICA'S WORKSHOP</h2>
+  <p>A blocky North Pole to build in. Candy canes, presents, gingerbread and string lights. Miles keeps stealing your blocks.</p>
+  <span class="play">PLAY ▸</span></a>
+ <a class="cab" href="grand-theft-sleigh/" style="--c1:#7a1c4e;--c2:#2c0a22">
+  <canvas id="p7" width="160" height="100" aria-hidden="true"></canvas>
+  <h2>GRAND THEFT SLEIGH</h2>
+  <p>Baby Miles loose in North Pole City. Hijack sleighs, snowplows and Roombas. Outrun Monica and a 5-star Naughty List.</p>
+  <span class="play">PLAY ▸</span></a>
+ <a class="cab" href="grand-theft-sleigh-v/" style="--c1:#1e4d7a;--c2:#0c1836">
+  <canvas id="p8" width="160" height="100" aria-hidden="true"></canvas>
+  <h2>GRAND THEFT SLEIGH V</h2>
+  <p>3D open-world North Pole! Sky-zoom switch between Miles, Monica and Brandon, hit slow-mo stunt ramps, and fly Santa's Sleigh.</p>
+  <span class="play">PLAY ▸</span></a>
+ <a class="cab" href="elfnite/" style="--c1:#1d5ec4;--c2:#0e2254">
+  <canvas id="p9" width="160" height="100" aria-hidden="true"></canvas>
+  <h2>ELFNITE</h2>
+  <p>North Pole Battle Royale! Drop from Santa's Battle Sleigh, loot gift chests, build gingerbread walls, outrun the Blizzard Storm &amp; claim #1.</p>
+  <span class="play">PLAY ▸</span></a>
+ <a class="cab" href="sleigh-kart-64/" style="--c1:#b91c1c;--c2:#4c0d24">
+  <canvas id="p10" width="160" height="100" aria-hidden="true"></canvas>
+  <h2>SLEIGH KART 64</h2>
+  <p>3D North Pole Grand Prix! Drift-boost around the Living Room, Speedway &amp; Rooftop Rainbow Road. Chuck Homing Fruitcakes &amp; Coal Shells.</p>
+  <span class="play">PLAY ▸</span></a>
+ <a class="cab" href="five-nights-on-the-shelf/" style="--c1:#3b0f1c;--c2:#0b0914">
+  <canvas id="p11" width="160" height="100" aria-hidden="true"></canvas>
+  <h2>FIVE NIGHTS ON THE SHELF</h2>
+  <p>Survive 12 AM to 6 AM! Watch 6 security cameras, flash hall lights, slam the doors on Miles &amp; Monica, and distract the Roomba King.</p>
+  <span class="play">PLAY ▸</span></a>
+ <a class="cab" href="last-elf-standing/" style="--c1:#3a6ea8;--c2:#14284a">
+  <img src="last-elf-standing/thumb.jpg" alt="" width="640" height="400" style="width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border:5px solid #111;border-radius:6px;display:block">
+  <h2>LAST ELF STANDING</h2>
+  <p>A 3D snowball battle royale. Drop from Santa's sleigh, build snow walls and ramps, and outlast 19 elves (and Miles) as the blizzard closes in.</p>
+  <span class="play">PLAY ▸</span></a>
+ <a class="cab" href="elf-cam/" style="--c1:#e0243f;--c2:#8f0a1f">
+  <img src="elf-cam/thumb.png" alt="" width="640" height="400" style="width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;image-rendering:pixelated;border:5px solid #111;border-radius:6px;display:block">
+  <h2>ELF CAM</h2>
+  <p>Not a game: a Christmas camera. Wear an elf hat, get scanned for naughtiness, or "catch" Monica, Miles, Brandon and Glass in the SOC. Nothing leaves your phone.</p>
+  <span class="play">OPEN ▸</span></a>
+ <a class="cab" href="ransom-notes/" style="--c1:#e8e0cc;--c2:#6b5a44">
+  <img src="ransom-notes/thumb.jpg" alt="" width="640" height="400" style="width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border:5px solid #111;border-radius:6px;display:block">
+  <h2>MILES'S RANSOM NOTES</h2>
+  <p>Not a game: a crime kit. Type Miles's demands, get a cut-out-letter ransom note, print it and leave it next to the hostage.</p>
+  <span class="play">OPEN ▸</span></a>
+</main>
+<footer>Made at the North Pole SOC, against medical advice. Severity: festive.</footer>
+<script>
+{
+const PAL={'1':'#8a5a3b','2':'#6b4128','3':'#a06a46','4':'#b4584c',k:'#2a1610',K:'#100c12',M:'#a86050',r:'#d41e26',R:'#981118',L:'#ef4850',I:'#ffffff',w:'#f5f2ee',W:'#ccc6c0',s:'#f5c6b0',S:'#de9e86',F:'#fde2d2',p:'#ea8f8d',b:'#227ec2',Q:'#6ec0f5',D:'#381e14',E:'#543022',H:'#381e14',A:'#543022',B:'#2a150e',g:'#2f9a52',G:'#1b5a30',y:'#f2c14e',m:'#6a6a76',d:'#2c2c34',x:'#ff3030',o:'#c8783a'};
+const draw=(g,rows,ox,oy,map={})=>rows.forEach((r,j)=>[...r].forEach((ch,i)=>{const c=PAL[map[ch]||ch];if(c){g.fillStyle=c;g.fillRect(ox+i,oy+j,1,1)}}));
+const LH=[".........kk...............","........krrk..............",".......krrLrk.............",".......krrLrrk............","......kRrrLrrrk...........","......kRrrrrrrrk..........",".....kRrrrrrrrrrk.........",".....kRrrrrrrrrrrk........","....kkwwwwwwwwwwwwkk......","...kwwIIIIIIIIIIIIwwk.....","..kwWIkkkkDDDDkkkkIWwk....","..kwWkDDEDDDDDDDEDkWwk....","..kwkDDDEDDDkDDkDDDkWk....","..kWkDDkDDskskksksDkWk....","..kskDksFskIIssKIIsFsk....",".kFskksFsIbKIsFbKIKssk....",".ksMsksFsIQbIsFQbIsssk....","..kkksssppIIsssIIssppk....","....kSsspppsssMsssppk.....",".....kkSssssMMMssskk......"];
+const LOGAN_A=[...LH,".....kkIIIIIIIIIIIIkk.....","....kwwIIIIIIIIIIIIwwk....","....kWwwIIwWwwWwIIwwWk....","...krrkkWWkrrrkkWWkrrk....","..kIIwkRrrrrrrrrrrkrrwk...","..kwWWkRrrrrrrrrrrkwIIk...","...kkkkRrrrrrrrrrrkWWk....","......kRrrrrrrrrrRkkk.....",".....krrrrkk...kkrrrk.....","....krrrrk.......krrrrk...","....krrrrrk.......krrrrk..",".....kkkkk.........kkkkk.."];
+const LOGAN_J=[...LH.slice(0,17),"..kkksssppIIsssIIssppk.kkk","....kSsspppsssMsssppk.kIIk",".....kkSssssMMMssskk..kIIk",".....kkIIIIIIIIIIIIkkkwWWk","....kwwIIIIIIIIIIIIwwkrrk.","....kWwwIIwWwwWwIIwwWrrk..","...krrkkWWkrrrkkWWkrrrkk..","..kIIwkRrrrrrrrrrrrrkk....","..kwWWkRrrrrrrrrrrrRk.....","...kkkkRrrrrrrrrrrRk......","......krrrrkk..kkrrrk.....",".....krrrrk......krrrrk...",".....krrrrk.......krrrrk..","......kkkk.........kkkkk..",".........................."];
+const EH=[".........kkkkkkk..............","......kkrrLLrrrrkk............","....kkrrLLrrrrrrrrk...........","...krrRrrrrrrrrrrrrk..........","..krrRrrrrrrrrrrrrrrk.........",".krrRrrrrrrrrrrrrrrrrk........",".krrkk.kRrrrrrrrrrrrrrk.......","..kk...kwwwwwwwwwwwwwwwk......","......kwwIIIIIIIIIIIIIwwk.....",".....kwWIkkkHHHHHHHkkkIWwk....","....kwWkHHAAHH11HHAAHHkWwk....","....kwkHAAHH111111HHAAHkWk....","...kWkHAAH1111111111HHAAkWk...","...kHkHAHMkM1111MMk11HAAk.....","...kHkH1KIIk1111KIIK11H1k.....","..k31kH1IbKI1313bKIKK1k1k.....","..k1M1k1IQbI1313QbIK1k1k......","...kkk1144II1111II1144k.......",".....k21444411M1111444k.......",".....kD211111111111kk.........","......kk21111MMM112kk.........","........kkkkkkkkkkkk.........."];
+const ELLIE_A=[...EH,"......kkIIIIIIIIIIIIIIkk......",".....kwwIIIIIIIIIIIIIIwwk.....","....kWwwwIIIwWwwwWwIIIwwwk....","....kkWWwIIkWrrrrrWkIIwWWk....","...krrkkkWWkrrrrrrrKWwkkrrkk..","..kIIwkRrrrrrrrrrrrrrrkrrrIIk.","..kwWWkRrrrrrrrrrrrrrrkrrwIIk.","...kkkk.kRrrrrrrrrrrrRkkkwWWk.","........kRrrrrrrrrrrrRk..kkkk.","........kRrrrrrrrrrrrRk.......",".......kRrrrrrrrrrrrrRk.......",".......krrrrkk...kkrrrrk......","......krrrrrk......krrrrk.....",".....krrrrrk........krrrrk....","....krrrrrk..........krrrrk...","....krrrrrrk.........krrrrrk..","....krrrrrrk.........krrrrrrk.",".....kkkkkk...........kkkkkkk."];
+const ELLIE_B=["..............................",...EH.slice(0,6),".krrkk.kwwwwwwwwwwwwwwwk......","..kk..kwwIIIIIIIIIIIIIwwk.....",...EH.slice(9),"......kkIIIIIIIIIIIIIIkk......",".....kwwIIIIIIIIIIIIIIwwk.....","....kWwwwIIIwWwwwWwIIIwwwk....","....kkWWwIIkWrrrrrWkIIwWWk....",".....kkkRWWkrrrrrrrKWwkkkk....",".......kRrrrkIIwkrrrrkIIk.....",".......kRrrrkwWWkrrrrkwWk.....","........kRrrrkkkkrrrrrkk......","........kRrrrrrrrrrrrRk.......","........kRrrrrrrrrrrrRk.......","........kRrrrrrrrrrrrRk.......","........krrrrrk.krrrrrk.......","........krrrrrk..krrrrk.......","........krrrrrk..krrrrrk......","........krrrrrk...krrrrrk.....","........krrrrrrk..krrrrrrk....","........krrrrrrk..krrrrrrk....","........kkkkkkk....kkkkkkk...."];
+const ROOMBA=["....kkkkkkkk....","..kkmmmmmmmmkk..",".kmmmmmxmmmmmmk.","kddddddddddddddk",".kkkkkkkkkkkkkk."];
+const KING=["...y..y..y...","...yyyyyyy...","...kkkkkkk...",".kkmmmmmmmkk.","kmmmmmxmmmmmk","kdddddddddddk",".kkkkkkkkkkk."];
+let t=0;const g1=document.getElementById('p1').getContext('2d'),g2=document.getElementById('p2').getContext('2d'),g7=document.getElementById('p7').getContext('2d'),g8=document.getElementById('p8').getContext('2d'),g9=document.getElementById('p9').getContext('2d'),g10=document.getElementById('p10').getContext('2d'),g11=document.getElementById('p11').getContext('2d');
+function p1(){const g=g1;g.fillStyle='#163a2d';g.fillRect(0,0,160,100);for(let i=0;i<9;i++){g.fillStyle='#19402f';g.fillRect(((i*20-t*.3)%180+180)%180-20,0,8,74)}
+ g.fillStyle='#5a3a22';g.fillRect(14,10,40,34);g.fillStyle='#0b1830';g.fillRect(17,13,34,28);g.fillStyle='#fff';for(let i=0;i<6;i++)g.fillRect(19+(i*7)%30,13+((t*.4+i*9)%28),1,1);
+ g.fillStyle='#1d6b3a';for(let k=0;k<3;k++){g.beginPath();g.moveTo(118,18+k*14);g.lineTo(104-k*4,40+k*12);g.lineTo(132+k*4,40+k*12);g.fill()}g.fillStyle='#f2c14e';g.fillRect(116,14,4,4);
+ g.fillStyle='#6b4226';g.fillRect(0,74,160,26);g.fillStyle='#1a0f0a';g.fillRect(0,74,160,1);
+ const j=Math.abs(Math.sin(t*.06))*15;draw(g,j>4?LOGAN_J:LOGAN_A,58,Math.round(42-j));draw(g,Math.floor(t/9)%2?ELLIE_B:ELLIE_A,12,34);draw(g,ROOMBA,((150-t*.8)%200+200)%200-30,69)}
+function p2(){const g=g2;g.fillStyle='#0b1a14';g.fillRect(0,0,160,50);g.fillStyle='#4a2c1d';g.fillRect(0,50,160,50);
+ const wl=(x0,x1,h,c1,c2)=>{for(let x=x0;x<x1;x++){g.fillStyle=((x>>2)+(t>>3))%2?c1:c2;g.fillRect(x,50-h/2,1,h)}};
+ wl(0,40,70,'#d4213d','#fff4e6');wl(120,160,70,'#d4213d','#fff4e6');g.fillStyle='#7a2417';g.fillRect(40,30,80,40);g.fillStyle='#cdb999';for(let y=30;y<70;y+=8)g.fillRect(40,y,80,1);
+ const s=1+Math.sin(t*.05)*.15;g.save();g.translate(80,62);g.scale(2*s,2*s);draw(g,KING,-6,-7);g.restore();
+ g.fillStyle='#1a0f0a';g.fillRect(73,72,14,28);for(let i=0;i<5;i++){g.fillStyle=i%2?'#fff4e6':'#d4213d';g.fillRect(74,73+i*5,12,5)}g.fillStyle='#f2c14e';g.fillRect(72,71,16,2);
+ if(t%40<4){g.fillStyle='#fff1a8';g.fillRect(76,62,8,8)}}
+function p7(){const g=g7,ox=(t*1.4)%80;g.fillStyle='#cfdce8';g.fillRect(0,0,160,100);
+ g.fillStyle='#242834';g.fillRect(0,30,160,40);for(let i=-1;i<3;i++){const x=i*80-ox;g.fillStyle='#242834';g.fillRect(x+56,0,24,100);
+  g.fillStyle='#b82032';g.fillRect(x+4,4,46,20);g.fillStyle='#eef5ff';g.fillRect(x+6,2,46,18);g.fillStyle='#f2c14e';g.fillRect(x+8,4,42,2);
+  g.fillStyle='#1f6a42';g.fillRect(x+4,76,46,22);g.fillStyle='#eef5ff';g.fillRect(x+6,78,46,18);g.fillStyle='#d41e26';g.fillRect(x+8,80,42,2)}
+ g.fillStyle='#f2c14e';for(let x=-ox%16;x<160;x+=16)g.fillRect(x,49,8,2);
+ // Miles drifting in Santa's Sleigh
+ const sy=46+Math.sin(t*.09)*6;g.fillStyle='#f2c14e';g.fillRect(102,sy-1,18,12);g.fillStyle='#c8102e';g.fillRect(104,sy,15,10);g.fillStyle='#fff';g.fillRect(108,sy+3,4,4);
+ for(let i=0;i<3;i++){g.fillStyle='#f2c14e';g.fillRect(94-i*5,sy+3+(i%2)*3,2,2)}
+ // Flashing red/green Elf Patrol Car in hot pursuit!
+ const cy=48+Math.sin(t*.09-.9)*5,fl=(t>>2)%2;g.fillStyle='#f5f2ee';g.fillRect(36,cy,18,10);g.fillStyle='#d41e26';g.fillRect(36,cy,4,10);g.fillRect(50,cy,4,10);
+ g.fillStyle=fl?'#ff3030':'#2ecc71';g.fillRect(43,cy+1,4,4);g.fillStyle=fl?'#2ecc71':'#ff3030';g.fillRect(43,cy+5,4,4);
+ g.fillStyle=fl?'rgba(255,48,48,.28)':'rgba(46,204,113,.28)';g.beginPath();g.arc(45,cy+5,14,0,7);g.fill();
+ // Naughty stars top-right
+ g.fillStyle='#f2c14e';for(let i=0;i<5;i++)g.fillRect(118+i*7,5,4,4)}
+function p8(){const g=g8;
+ g.fillStyle='#081024';g.fillRect(0,0,160,52);
+ g.fillStyle='#fff';for(let i=0;i<18;i++)g.fillRect((i*23+7)%156,(i*11+3)%34,1,1);
+ // Snowy hill + NORTH POLE hillside sign
+ g.fillStyle='#c8dcf4';g.beginPath();g.moveTo(20,52);g.lineTo(80,22);g.lineTo(140,52);g.fill();
+ g.fillStyle='#fff';g.font='6px "Press Start 2P",monospace';g.textAlign='center';g.fillText('NORTH POLE',80,38);
+ // 3D Perspective boulevard + snow sidewalks
+ g.fillStyle='#d6e4f2';g.fillRect(0,52,160,48);
+ g.fillStyle='#242836';g.beginPath();g.moveTo(64,52);g.lineTo(96,52);g.lineTo(138,100);g.lineTo(22,100);g.fill();
+ // Scrolling center road dashes
+ g.fillStyle='#f2c14e';for(let i=0;i<5;i++){const k=((i/5+(t*.015))%1),y=52+k*48,h=2+k*6;g.fillRect(79-k*.5,y,1+k*2,h)}
+ // Side glowing buildings
+ g.fillStyle='#9c1c2c';g.fillRect(0,30,36,44);g.fillStyle='#1f5a3e';g.fillRect(124,26,36,48);
+ g.fillStyle='#ffe496';for(let r=0;r<3;r++)for(let c=0;c<2;c++){g.fillRect(6+c*12,36+r*11,6,6);g.fillRect(132+c*12,32+r*11,6,6)}
+ // Stunt ramp + flying Santa Sleigh!
+ g.fillStyle='#c8102e';g.beginPath();g.moveTo(66,86);g.lineTo(94,86);g.lineTo(88,74);g.lineTo(72,74);g.fill();
+ g.fillStyle='#f2c14e';g.fillRect(74,77,12,2);g.fillRect(70,82,20,2);
+ const fly=Math.abs(Math.sin(t*.05))*24,sx=80+Math.sin(t*.05)*10,sy=66-fly;
+ g.fillStyle='#f2c14e';for(let i=1;i<=4;i++)g.fillRect(sx-i*4,sy+4+i*2,2,2);
+ g.fillStyle='#f2c14e';g.fillRect(sx-11,sy+5,22,2);g.fillStyle='#c8102e';g.fillRect(sx-9,sy,18,6);g.fillStyle='#fff';g.fillRect(sx-2,sy-3,4,4);
+ // 3-Elf Switch Wheel indicator bottom-right
+ [['#e0243f',134,88],['#ff8a96',143,88],['#7dff9a',152,88]].forEach(([col,cx,cy],i)=>{g.fillStyle=col;g.fillRect(cx-3,cy-3,6,6);if((t>>5)%3===i){g.strokeStyle='#f2c14e';g.strokeRect(cx-4,cy-4,8,8)}})}
+function p9(){const g=g9;
+ // Arctic sky + snow island + ocean
+ g.fillStyle='#1d5ec4';g.fillRect(0,0,160,64);
+ g.fillStyle='#3b82f6';g.fillRect(0,36,160,28);
+ g.fillStyle='#0c355e';g.fillRect(0,64,160,36);
+ // Rolling snowy island + pine trees
+ g.fillStyle='#e8f3ff';g.beginPath();g.moveTo(12,84);g.quadraticCurveTo(80,54,148,84);g.lineTo(154,100);g.lineTo(6,100);g.fill();
+ g.fillStyle='#1b6a3c';[[34,68],[50,64],[116,66],[132,72]].forEach(([tx,ty])=>{g.beginPath();g.moveTo(tx,ty-14);g.lineTo(tx-7,ty);g.lineTo(tx+7,ty);g.fill()});
+ // Built Gingerbread Wall + Candy-Cane Ramp on island
+ g.fillStyle='#a85c2c';g.fillRect(62,72,18,14);g.fillStyle='#fff4e6';g.fillRect(62,72,18,2);g.fillRect(62,79,18,1);
+ g.fillStyle='#d41e26';g.beginPath();g.moveTo(80,86);g.lineTo(96,72);g.lineTo(96,86);g.fill();
+ g.fillStyle='#fff4e6';g.fillRect(88,79,8,2);
+ // Glowing Gift Chest
+ const gl=.45+Math.sin(t*.12)*.25;g.fillStyle=`rgba(247,208,70,${gl})`;g.fillRect(102,64,8,18);
+ g.fillStyle='#d41e26';g.fillRect(103,77,6,5);g.fillStyle='#f7d046';g.fillRect(105,77,2,5);
+ // Santa's Battle Sleigh + candy-cane balloon flying across sky!
+ const bx=((t*.75)%210)-25,by=18+Math.sin(t*.07)*2;
+ g.fillStyle='#d41e26';g.beginPath();g.arc(bx,by-8,7,0,7);g.fill();
+ g.fillStyle='#fff';g.fillRect(bx-2,by-14,4,12);
+ g.fillStyle='#f7d046';g.fillRect(bx-4,by-1,1,4);g.fillRect(bx+3,by-1,1,4);
+ g.fillStyle='#c8102e';g.fillRect(bx-7,by+3,14,5);g.fillStyle='#f7d046';g.fillRect(bx-8,by+7,16,2);
+ // Elf gliding down under Peppermint Umbrella Glider!
+ const gy=32+((t*.45)%34),gx=78+Math.sin(t*.06)*12;
+ g.fillStyle='#d41e26';g.beginPath();g.arc(gx,gy,10,Math.PI,0);g.fill();
+ g.fillStyle='#fff';g.beginPath();g.moveTo(gx,gy-10);g.lineTo(gx-4,gy);g.lineTo(gx+4,gy);g.fill();
+ g.fillStyle='#f7d046';g.fillRect(gx,gy,1,7);
+ g.fillStyle='#d41e26';g.fillRect(gx-2,gy+7,5,6);g.fillStyle='#f5c6b0';g.fillRect(gx-2,gy+5,5,3);g.fillStyle='#fff';g.fillRect(gx-2,gy+7,5,1);
+ // Shrinking purple Blizzard Storm edges
+ const sw=10+Math.sin(t*.04)*4;
+ g.fillStyle='rgba(147,51,234,.45)';g.fillRect(0,0,sw,100);g.fillRect(160-sw,0,sw,100);
+ g.fillStyle='#c084fc';g.fillRect(sw,0,2,100);g.fillRect(158-sw,0,2,100);
+ // #1 Victory badge top-left
+ g.fillStyle='#f7d046';g.font='bold 7px "Press Start 2P",monospace';g.textAlign='left';g.fillText('#1',16,13)}
+function p10(){const g=g10;
+ // Starry night sky + Rooftop Rainbow Road perspective!
+ g.fillStyle='#080b20';g.fillRect(0,0,160,100);
+ g.fillStyle='#fff';for(let i=0;i<22;i++)g.fillRect((i*29+5)%156,(i*13+4)%46,1,1);
+ const rb=['#ff3b52','#ff9f1c','#ffe066','#4ade80','#38bdf8','#a855f7'];
+ rb.forEach((col,i)=>{
+  const f0=i/6,f1=(i+1)/6;
+  g.fillStyle=col;g.beginPath();
+  g.moveTo(64+f0*32,46);g.lineTo(64+f1*32,46);
+  g.lineTo(14+f1*132,100);g.lineTo(14+f0*132,100);g.fill();
+ });
+ // Scrolling speed grid bars
+ g.fillStyle='rgba(255,255,255,.32)';
+ for(let i=0;i<5;i++){const k=((i/5+t*.022)%1),y=46+k*54,w=32+k*100;g.fillRect(80-w/2,y,w,2)}
+ // Spinning ? Gift Box ahead
+ const qb=56+Math.sin(t*.09)*4;g.fillStyle='#f7d046';g.fillRect(75,qb,10,10);g.fillStyle='#fff';g.fillRect(79,qb+2,2,4);g.fillRect(79,qb+7,2,2);
+ // Drifting Red Sleigh Kart + cyan/gold drift sparks!
+ const kx=76+Math.sin(t*.07)*22,ky=74;
+ g.fillStyle='#f7d046';g.fillRect(kx-11,ky+9,22,3);
+ g.fillStyle='#c8102e';g.fillRect(kx-9,ky+2,18,8);
+ g.fillStyle='#f5c6b0';g.fillRect(kx-3,ky-4,6,5);g.fillStyle='#d41e26';g.fillRect(kx-3,ky-8,6,4);g.fillStyle='#fff';g.fillRect(kx-4,ky-4,8,2);
+ for(let i=0;i<3;i++){g.fillStyle=i%2?'#38bdf8':'#f7d046';g.fillRect(kx-13-i*3+((t*3+i*5)%6),ky+9-(i%2)*3,3,2)}
+ g.fillStyle='#f7d046';g.font='bold 7px "Press Start 2P",monospace';g.textAlign='left';g.fillText('1ST',8,13)}
+function p11(){const g=g11;
+ // Dark CCTV night-vision security feed
+ g.fillStyle='#060e0b';g.fillRect(0,0,160,100);
+ g.strokeStyle='rgba(126,224,255,.25)';g.strokeRect(4,4,152,92);
+ // Hallway perspective walls
+ g.strokeStyle='rgba(148,163,184,.25)';g.beginPath();g.strokeRect(44,22,72,56);
+ g.moveTo(4,4);g.lineTo(44,22);g.moveTo(156,4);g.lineTo(116,22);g.moveTo(4,96);g.lineTo(44,78);g.moveTo(156,96);g.lineTo(116,78);g.stroke();
+ // Creepy Miles silhouette peeking closer in the hallway + glowing blue eyes!
+ const step=(t>>5)%3,sc=step===2?1.25:step===1?.95:.7,cy=58+(step*4);
+ g.save();g.translate(80,cy);g.scale(sc,sc);
+ g.fillStyle='#1f0c10';g.fillRect(-14,8,28,28);
+ g.fillStyle='#3b241d';g.beginPath();g.arc(0,-4,14,0,7);g.fill();
+ g.fillStyle='#6b1016';g.beginPath();g.moveTo(-14,-12);g.lineTo(2,-36);g.lineTo(14,-12);g.fill();
+ g.fillStyle='#b8c4cc';g.fillRect(-16,-15,32,6);
+ // Glowing bright blue FNAF eyes!
+ if((t%37)>3){g.fillStyle='#38bdf8';g.fillRect(-7,-6,4,4);g.fillRect(3,-6,4,4);g.fillStyle='#fff';g.fillRect(-6,-5,2,2);g.fillRect(4,-5,2,2)}
+ g.restore();
+ // CRT scanlines + glitch static bar
+ g.fillStyle='rgba(0,0,0,.28)';for(let y=0;y<100;y+=3)g.fillRect(0,y,160,1);
+ if(t%42<4){g.fillStyle='rgba(200,255,230,.32)';g.fillRect(4,(t*19)%90,152,6)}
+ // Blinking REC dot + CAM label
+ if((t>>4)%2===0){g.fillStyle='#ef4444';g.fillRect(10,10,5,5)}
+ g.fillStyle='#e2e8f0';g.font='6px "Press Start 2P",monospace';g.textAlign='left';g.fillText('CAM 2B',18,15);
+ g.fillStyle='#f7d046';g.textAlign='right';g.fillText('3 AM',150,15)}
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function loop(){t++;p1();p2();p7();p8();p9();p10();p11();if(!reduce)requestAnimationFrame(loop)}
+document.fonts?.ready.then(()=>{}).finally?.(()=>{});loop();
+}
+</script>
+</body></html>
